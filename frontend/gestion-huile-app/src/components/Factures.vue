@@ -21,8 +21,8 @@
     <!-- ==================== FACTURATION HUILE ==================== -->
     <div v-if="typeFacture === 'huile'">
       <div class="mb-3">
-        <button class="btn btn-primary" @click="showForm = true" v-if="!showForm">Nouvelle facture</button>
-        <button class="btn btn-secondary" @click="showForm = false" v-if="showForm">Annuler</button>
+        <button class="btn btn-primary" @click="ouvrirNouvelleFacture" v-if="!showForm">Nouvelle facture</button>
+        <button class="btn btn-secondary" @click="annulerEdition" v-if="showForm">Annuler</button>
       </div>
 
       <!-- Formulaire de création / modification (huile) -->
@@ -32,67 +32,115 @@
         </div>
         <div class="card-body">
           <form @submit.prevent="sauvegarderFacture">
-            <div class="row">
-              <div class="col-md-4 mb-3">
-                <label>Client</label>
-                <select class="form-select" v-model="nouvelleFacture.clientId" required>
-                  <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.nom }}</option>
-                </select>
-              </div>
-              <div class="col-md-4 mb-3">
-                <label>Vendeur</label>
-                <select class="form-select" v-model="nouvelleFacture.vendeurId" required>
-                  <option v-for="v in vendeurs" :key="v.id" :value="v.id">{{ v.nom }}</option>
-                </select>
-              </div>
-              <div class="col-md-4 mb-3">
-                <label>Stock concerné</label>
-                <select class="form-select" v-model="nouvelleFacture.siteId" required>
-                  <option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option>
-                </select>
-              </div>
+
+            <div v-if="quantitesVerrouillees" class="alert alert-info">
+              <i class="bi bi-lock me-1"></i>
+              Cette facture est <strong>livrée</strong> : les quantités et conditionnements ne sont plus modifiables.
+              Vous pouvez toujours modifier les prix, remises, échéance, etc.
             </div>
-            <div class="row">
-              <div class="col-md-3 mb-3">
-                <label>Date</label>
-                <input type="date" class="form-control" v-model="nouvelleFacture.date" required>
-              </div>
-              <div class="col-md-3 mb-3">
-                <label>Devise</label>
-                <select class="form-select" v-model="nouvelleFacture.devise" required @change="onDeviseChange">
-                  <option value="USD">USD</option>
-                  <option value="CDF">CDF</option>
-                </select>
-              </div>
-              <div class="col-md-3 mb-3">
-                <label>Tarif</label>
-                <select class="form-select" v-model="nouvelleFacture.tarif" required>
-                  <option value="">-- Sélectionner --</option>
-                  <option v-for="t in tarifsFiltres" :key="t.code" :value="t.code">{{ t.code }} ({{ t.devise }})</option>
-                </select>
-              </div>
-              <div class="col-md-3 mb-3">
-                <label>Échéance</label>
-                <select class="form-select" v-model="nouvelleFacture.echeance">
-                  <option value="livraison">Paiement à la livraison</option>
-                  <option value="30j">Paiement à 30 jours</option>
-                  <option value="60j">Paiement à 60 jours</option>
-                  <option value="90j">Paiement à 90 jours</option>
-                </select>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-md-3 mb-3">
-                <label>Remise</label>
-                <div class="input-group">
-                  <input type="number" step="0.01" class="form-control" v-model.number="nouvelleFacture.remiseMontant" placeholder="Montant">
-                  <select class="form-select" style="max-width: 100px;" v-model="nouvelleFacture.remiseType">
-                    <option value="percent">%</option>
-                    <option value="amount">Montant</option>
-                  </select>
+
+            <!-- Section 1 : Client et vendeur -->
+            <div class="card bg-light mb-3">
+              <div class="card-body py-3">
+                <h6 class="text-muted mb-3"><i class="bi bi-person-badge me-1"></i>Client et vendeur</h6>
+                <div class="row">
+                  <div class="col-md-6 mb-2">
+                    <label class="form-label small">Client *</label>
+                    <select class="form-select" v-model="nouvelleFacture.clientId" required @change="onClientChange">
+                      <option value="">-- Sélectionner --</option>
+                      <option v-for="c in clientsVisibles" :key="c.id" :value="c.id">{{ c.nom }}</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label class="form-label small">Vendeur *</label>
+                    <select class="form-select" v-model="nouvelleFacture.vendeurId" required>
+                      <option v-for="v in vendeurs" :key="v.id" :value="v.id">{{ v.nom }}</option>
+                    </select>
+                    <small v-if="responsableClientInfo" class="text-muted">Responsable du client : {{ responsableClientInfo }}</small>
+                  </div>
                 </div>
-                <small class="text-muted" v-if="nouvelleFacture.remiseType === 'percent'">Saisir le pourcentage</small>
-                <small class="text-muted" v-else>Saisir le montant en {{ nouvelleFacture.devise }}</small>
+                <div class="row">
+                  <div class="col-md-6 mb-2">
+                    <label class="form-label small">Lieu de livraison {{ adresseLivraisonObligatoire ? '*' : '' }}</label>
+                    <template v-if="adresseLivraisonUnique && nouvelleFacture.pointDeVenteId">
+                      <div class="form-control bg-white"><i class="bi bi-check-circle text-success me-1"></i>{{ getNomPointDeVente(nouvelleFacture.pointDeVenteId) }}</div>
+                      <small class="text-muted">Unique lieu pour ce client</small>
+                    </template>
+                    <select v-else class="form-select" v-model="nouvelleFacture.pointDeVenteId" :required="adresseLivraisonObligatoire" @change="onPdvChange" :disabled="!nouvelleFacture.clientId">
+                      <option value="">-- Sélectionner --</option>
+                      <option v-for="pdv in pointsDeVenteClient" :key="pdv.id" :value="pdv.id">{{ pdv.nom }}</option>
+                    </select>
+                    <small v-if="nouvelleFacture.clientId && pointsDeVenteClient.length === 0" class="text-danger">Aucune adresse de livraison (voir Clients).</small>
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label class="form-label small">Contact de livraison {{ contactObligatoire ? '*' : '' }}</label>
+                    <template v-if="contactLivraisonUnique && nouvelleFacture.contactFactureId">
+                      <div class="form-control bg-white"><i class="bi bi-check-circle text-success me-1"></i>{{ getNomContact(nouvelleFacture.contactFactureId) }}</div>
+                      <small class="text-muted">Unique contact pour ce lieu</small>
+                    </template>
+                    <select v-else class="form-select" v-model="nouvelleFacture.contactFactureId" :required="contactObligatoire" :disabled="!nouvelleFacture.pointDeVenteId">
+                      <option value="">-- Aucun --</option>
+                      <option v-for="c in contactsPourPdvSelectionne" :key="c.id" :value="c.id">
+                        {{ c.nom }}{{ c.fonction ? ' (' + c.fonction + ')' : '' }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2 : Détails -->
+            <div class="card bg-light mb-3">
+              <div class="card-body py-3">
+                <h6 class="text-muted mb-3"><i class="bi bi-calendar-check me-1"></i>Détails de la facture</h6>
+                <div class="row">
+                  <div class="col-md-3 mb-2">
+                    <label class="form-label small">Date *</label>
+                    <input type="date" class="form-control" v-model="nouvelleFacture.date" required>
+                  </div>
+                  <div class="col-md-3 mb-2">
+                    <label class="form-label small">Stock concerné *</label>
+                    <select class="form-select" v-model="nouvelleFacture.siteId" required>
+                      <option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3 mb-2">
+                    <label class="form-label small">Devise *</label>
+                    <select class="form-select" v-model="nouvelleFacture.devise" required @change="onDeviseChange">
+                      <option value="USD">USD</option>
+                      <option value="CDF">CDF</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3 mb-2">
+                    <label class="form-label small">Échéance</label>
+                    <select class="form-select" v-model="nouvelleFacture.echeance">
+                      <option value="livraison">Paiement à la livraison</option>
+                      <option value="30j">30 jours</option>
+                      <option value="60j">60 jours</option>
+                      <option value="90j">90 jours</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6 mb-2">
+                    <label class="form-label small">Tarif</label>
+                    <select class="form-select" v-model="nouvelleFacture.tarif" @change="onTarifChange">
+                      <option value="">Aucun (saisie manuelle)</option>
+                      <option v-for="t in tarifsFiltres" :key="t.code" :value="t.code">{{ t.code }} ({{ t.devise }})</option>
+                    </select>
+                    <small v-if="!nouvelleFacture.tarif" class="text-muted">Prix unitaires à saisir manuellement</small>
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label class="form-label small">Remise</label>
+                    <div class="input-group">
+                      <input type="number" step="0.01" class="form-control" v-model.number="nouvelleFacture.remiseMontant" placeholder="Montant">
+                      <select class="form-select" style="max-width: 100px;" v-model="nouvelleFacture.remiseType">
+                        <option value="percent">%</option>
+                        <option value="amount">Montant</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -111,19 +159,24 @@
                 <tbody>
                   <tr v-for="(ligne, idx) in nouvelleFacture.lignes" :key="idx">
                     <td class="text-start">
-                      <select class="form-select" v-model="ligne.conditionnementId" required @change="majPrixUnitaire(ligne)">
+                      <select class="form-select" v-model="ligne.conditionnementId" required @change="majPrixUnitaire(ligne)" :disabled="quantitesVerrouillees">
                         <option v-for="cond in conditionnements" :key="cond.id" :value="cond.id">{{ cond.nom }} ({{ cond.capaciteL }}L)</option>
                       </select>
                     </td>
-                    <td class="text-end"><input type="number" class="form-control text-end" v-model.number="ligne.quantite" min="1" required @input="calculerTotalLigne(ligne)"></td>
-                    <td class="text-end"><input type="number" step="0.01" class="form-control text-end" v-model.number="ligne.prixUnitaire" readonly></td>
+                    <td class="text-end"><input type="number" class="form-control text-end" v-model.number="ligne.quantite" min="1" required @input="calculerTotalLigne(ligne)" :disabled="quantitesVerrouillees"></td>
+                    <td class="text-end">
+                      <input type="number" step="0.01" class="form-control text-end"
+                             v-model.number="ligne.prixUnitaire"
+                             :readonly="!!nouvelleFacture.tarif"
+                             @input="calculerTotalLigne(ligne)">
+                    </td>
                     <td class="text-end">{{ formatMontant(ligne.prixTotal, nouvelleFacture.devise) }}</td>
-                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="supprimerLigneFacture(idx)">🗑️</button></td>
+                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="supprimerLigneFacture(idx)" :disabled="quantitesVerrouillees">🗑️</button></td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <button type="button" class="btn btn-secondary mb-3" @click="ajouterLigneFacture">Ajouter une ligne</button>
+            <button type="button" class="btn btn-secondary mb-3" @click="ajouterLigneFacture" :disabled="quantitesVerrouillees">Ajouter une ligne</button>
 
             <div class="row">
               <div class="col-md-4 offset-md-8">
@@ -151,7 +204,7 @@
     <!-- ==================== FACTURATION AUTRE ==================== -->
     <div v-if="typeFacture === 'autre'">
       <div class="mb-3">
-        <button class="btn btn-primary" @click="showForm = true" v-if="!showForm">Nouvelle facture</button>
+        <button class="btn btn-primary" @click="ouvrirNouvelleFactureAutre" v-if="!showForm">Nouvelle facture</button>
         <button class="btn btn-secondary" @click="showForm = false" v-if="showForm">Annuler</button>
       </div>
 
@@ -269,10 +322,10 @@
                 <td v-if="typeFacture === 'huile'" class="text-center">{{ f.tarif || '-' }}</td>
                 <td class="text-center">{{ formatMontant(f.totalHT, f.devise) }}</td>
                 <td class="text-center">{{ f.devise }}</td>
-                <td class="text-start"><span class="badge" :class="getPaiementClass(f)">{{ getPaiementLabel(f) }}</span></td>
-                <td v-if="typeFacture === 'huile'" class="text-start"><span class="badge" :class="getLivraisonClass(f)">{{ getLivraisonLabel(f) }}</span></td>
+                <td class="text-start"><span class="badge badge-long" :class="getPaiementClass(f)">{{ getPaiementLabel(f) }}</span></td>
+                <td v-if="typeFacture === 'huile'" class="text-start"><span class="badge badge-long" :class="getLivraisonClass(f)">{{ getLivraisonLabel(f) }}</span></td>
                 <td class="text-nowrap">
-                    <div class="btn-group" role="group">
+                    <div class="btn-group action-buttons" role="group">
                       <button class="btn btn-info" @click="voirFacture(f.id)" title="Voir"><i class="bi bi-eye"></i></button>
                       <template v-if="typeFacture === 'huile'">
                         <button class="btn btn-warning" @click="modifierFacture(f.id)" title="Modifier la facture"><i class="bi bi-pencil"></i></button>
@@ -379,34 +432,6 @@
       </div>
     </div>
 
-    <div v-if="showRetourModal" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5>Retour de contenants - Facture {{ facturePourRetour?.numero }}</h5>
-            <button type="button" class="btn-close" @click="showRetourModal = false"></button>
-          </div>
-          <div class="modal-body">
-            <p>Indiquez combien de conditionnements ont été retournés :</p>
-            <table class="table table-sm">
-              <thead><tr><th>Conditionnement</th><th>Quantité vendue</th><th>Quantité retournée</th></tr></thead>
-              <tbody>
-                <tr v-for="(ligne, idx) in retourLignes" :key="idx">
-                  <td>{{ ligne.nom }}</td>
-                  <td>{{ ligne.quantite }}</td>
-                  <td><input type="number" class="form-control" v-model.number="ligne.retourne" min="0" :max="ligne.quantite"></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="modal-footer">
-            <button class="btn btn-secondary" @click="showRetourModal = false">Ignorer</button>
-            <button class="btn btn-primary" @click="enregistrerRetours">Enregistrer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Modal de sélection des lots (création/modification BL) -->
     <div v-if="factureBLOpen" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
       <div class="modal-dialog modal-lg">
@@ -472,6 +497,7 @@
 import { db } from '../db';
 import apiService from '../services/api';
 import { hasPermission } from '../utils/permissions';
+import { totalPayeFacture, convertToFactureCurrency } from '../utils/taux';
 import notificationService from '../services/notificationService';
 
 export default {
@@ -502,6 +528,7 @@ export default {
       lotsCache: [],
       coordonnees: { nom: '', adresse: '', telephone: '', email: '', logo: '', legalInfo: '' },
       factureEnEdition: null,
+      quantitesVerrouillees: false,
       typeFacture: 'huile',
       nouvelleFactureAutre: {
         clientId: '',
@@ -513,6 +540,8 @@ export default {
       },
       nouvelleFacture: {
         clientId: '',
+        pointDeVenteId: '',
+        contactFactureId: '',
         vendeurId: '',
         siteId: '',
         date: new Date().toISOString().slice(0, 10),
@@ -523,9 +552,7 @@ export default {
         remiseMontant: 0,
         lignes: []
       },
-      showRetourModal: false,
-      retourLignes: [],
-      facturePourRetour: null,
+
       articlesFourniture: [],       // pour les retours de conditionnements
       conditionnementComposants: [], // pour retrouver l'article contenant_vide
       stocksFournitures: [],        // pour ajuster les retours
@@ -558,6 +585,48 @@ export default {
     },
     remiseMontantDetail() {
       return this.factureDetail ? this.sousTotalDetail * (this.factureDetail.remise / 100) : 0;
+    },
+    pointsDeVenteClient() {
+      const client = this.clients.find(c => c.id === this.nouvelleFacture.clientId);
+      return (client?.adressesLivraison || []).filter(p => p.actif !== false);
+    },
+    contactsPourPdvSelectionne() {
+      const pdvId = this.nouvelleFacture.pointDeVenteId;
+      if (!pdvId) return [];
+      const client = this.clients.find(c => c.id === this.nouvelleFacture.clientId);
+      if (!client) return [];
+      const adresse = (client.adressesLivraison || []).find(a => a.id === pdvId);
+      if (!adresse) return [];
+      const ids = adresse.contactIds || [];
+      return (client.contacts || []).filter(c => ids.includes(c.id));
+    },
+    contactObligatoire() {
+      return this.contactsPourPdvSelectionne.length > 0;
+    },
+    adresseLivraisonObligatoire() {
+      return this.pointsDeVenteClient.length > 0;
+    },
+    adresseLivraisonUnique() {
+      return this.pointsDeVenteClient.length === 1;
+    },
+    contactLivraisonUnique() {
+      return this.contactsPourPdvSelectionne.length === 1;
+    },
+    clientResponsableInfo() {
+      const client = this.clients.find(c => c.id === this.nouvelleFacture.clientId);
+      if (!client?.responsableId) return null;
+      const u = this.vendeurs.find(v => v.id === client.responsableId);
+      return u ? u.nom : null;
+    },
+    clientsVisibles() {
+      const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const cg = user.clientGroups;
+      const bypass = !cg || Object.keys(cg).length === 0 || cg['*'] === 'ecriture' || cg['*'] === 'lecture';
+      if (bypass) return this.clients;
+      return this.clients.filter(c =>
+        c.responsableId === user.id ||
+        (c.responsableId && cg[c.responsableId] && cg[c.responsableId] !== 'aucun')
+      );
     },
     facturesTriees() {
       let result = [...this.facturesFiltrees];
@@ -601,7 +670,22 @@ export default {
       return result;
     },
     facturesFiltrees() {
-      return this.factures.filter(f => f.typeFacture === this.typeFacture);
+      const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const cg = user.clientGroups;
+      const bypass = !cg || Object.keys(cg).length === 0 || cg['*'] === 'ecriture' || cg['*'] === 'lecture';
+
+      return this.factures.filter(f => {
+        // Filtre type
+        if (this.typeFacture === 'autre' && f.typeFacture !== 'autre') return false;
+        if (this.typeFacture !== 'autre' && f.typeFacture === 'autre') return false;
+        // Filtre clientGroups
+        if (bypass) return true;
+        const client = this.clients.find(c => c.id === f.clientId);
+        if (!client) return false;
+        if (client.responsableId === user.id) return true;
+        if (client.responsableId && cg[client.responsableId] && cg[client.responsableId] !== 'aucun') return true;
+        return false;
+      });
     }
   },
   async mounted() {
@@ -622,6 +706,18 @@ export default {
     this.articlesFourniture = await db.articles_fourniture.toArray();
     this.conditionnementComposants = await db.conditionnement_composants.toArray();
     this.stocksFournitures = await db.stocks_fournitures.toArray();
+
+    // ✅ Ouvrir automatiquement une facture demandée depuis Clients.vue (?voir=<id>)
+    const voirId = this.$route.query.voir;
+    if (voirId) {
+      const facture = this.factures.find(f => f.id === voirId);
+      if (facture) {
+        this.typeFacture = facture.typeFacture === 'autre' ? 'autre' : 'huile';
+        await this.voirFacture(voirId);
+      }
+      // Nettoyer l'URL pour ne pas rouvrir le modal au prochain rechargement
+      this.$router.replace({ path: '/factures' });
+    }
   },
   methods: {
     // ===================== CHARGEMENT =====================
@@ -666,6 +762,67 @@ export default {
     onDeviseChange() {
       this.nouvelleFacture.tarif = '';
     },
+    onClientChange() {
+      // ✅ On mémorise les valeurs courantes pour les préserver si elles
+      //    restent valides (cas d'un chargement en modification où ce
+      //    handler pourrait être déclenché par la réactivité de Vue).
+      const ancienPdvId = this.nouvelleFacture.pointDeVenteId;
+      const ancienContactId = this.nouvelleFacture.contactFactureId;
+
+      this.nouvelleFacture.pointDeVenteId = '';
+      this.nouvelleFacture.contactFactureId = '';
+
+      // Pré-remplir vendeur avec le responsable du client
+      const client = this.clients.find(c => c.id === this.nouvelleFacture.clientId);
+      if (client?.responsableId && this.vendeurs.some(v => v.id === client.responsableId)) {
+        this.nouvelleFacture.vendeurId = client.responsableId;
+      }
+
+      // Auto-sélection si unique
+      const pdvs = this.pointsDeVenteClient;
+      if (pdvs.length === 1) {
+        this.nouvelleFacture.pointDeVenteId = pdvs[0].id;
+        this.onPdvChange();
+        return;
+      }
+
+      // Sinon, préserver l'ancien pdv s'il est toujours valide
+      if (ancienPdvId && pdvs.some(p => p.id === ancienPdvId)) {
+        this.nouvelleFacture.pointDeVenteId = ancienPdvId;
+        // Et préserver le contact s'il reste valide pour ce pdv
+        const contacts = this.contactsPourPdvSelectionne;
+        if (ancienContactId && contacts.some(c => c.id === ancienContactId)) {
+          this.nouvelleFacture.contactFactureId = ancienContactId;
+        }
+      }
+    },
+    onPdvChange() {
+      // ✅ On mémorise le contact courant pour le préserver s'il reste valide
+      //    (cas d'un chargement en modification).
+      const ancienContactId = this.nouvelleFacture.contactFactureId;
+
+      this.nouvelleFacture.contactFactureId = '';
+
+      const contacts = this.contactsPourPdvSelectionne;
+      if (contacts.length === 1) {
+        this.nouvelleFacture.contactFactureId = contacts[0].id;
+        return;
+      }
+
+      // Préserver l'ancien contact s'il est encore attaché à ce pdv
+      if (ancienContactId && contacts.some(c => c.id === ancienContactId)) {
+        this.nouvelleFacture.contactFactureId = ancienContactId;
+      }
+    },
+    getNomPointDeVente(id) {
+      const pdv = this.pointsDeVenteClient.find(p => p.id === id);
+      return pdv ? pdv.nom : '-';
+    },
+    getNomContact(id) {
+      const client = this.clients.find(c => c.id === this.nouvelleFacture.clientId);
+      const c = (client?.contacts || []).find(x => x.id === id);
+      return c ? `${c.nom}${c.fonction ? ' (' + c.fonction + ')' : ''}` : '-';
+    },
     getConditionnementNom(id) {
       const cond = this.conditionnements.find(c => c.id === id);
       return cond ? cond.nom : '-';
@@ -681,6 +838,7 @@ export default {
       ligne.prixTotal = ligne.quantite * ligne.prixUnitaire;
     },
     ajouterLigneFacture() {
+      if (this.quantitesVerrouillees) return;
       this.nouvelleFacture.lignes.push({
         conditionnementId: '',
         quantite: 1,
@@ -689,23 +847,41 @@ export default {
       });
     },
     supprimerLigneFacture(idx) {
+      if (this.quantitesVerrouillees) return;
       this.nouvelleFacture.lignes.splice(idx, 1);
     },
 
     // ===================== SAUVEGARDE FACTURE =====================
-    async sauvegarderFacture() {
+    onTarifChange() {
+      // Si on passe à "aucun", on vide les prix pour saisie manuelle
       if (!this.nouvelleFacture.tarif) {
-        alert('Veuillez sélectionner un tarif');
-        return;
+        this.nouvelleFacture.lignes.forEach(l => { l.prixUnitaire = 0; l.prixTotal = 0; });
+      } else {
+        // Sinon on applique les prix du tarif
+        this.nouvelleFacture.lignes.forEach(l => this.majPrixUnitaire(l));
       }
+    },
+
+    async sauvegarderFacture() {
       for (let ligne of this.nouvelleFacture.lignes) {
         if (!ligne.conditionnementId || ligne.quantite <= 0) {
           alert('Veuillez remplir toutes les lignes avec une quantité > 0');
           return;
         }
+        if (ligne.prixUnitaire <= 0) {
+          alert('Veuillez saisir un prix unitaire > 0 pour toutes les lignes (choisissez un tarif ou saisissez manuellement).');
+          return;
+        }
       }
       const annee = new Date(this.nouvelleFacture.date).getFullYear().toString().slice(-2);
-      const count = this.factures.filter(f => f.numero.endsWith(annee)).length + 1;
+      // Numérotation corrigée : ne compter que les factures "huile" de l'année (pas les "autre")
+      const facturesHuileAnnee = this.factures.filter(f =>
+        f.typeFacture !== 'autre' && f.date &&
+        new Date(f.date).getFullYear().toString().slice(-2) === annee
+      );
+      const count = (this.factureEnEdition
+        ? facturesHuileAnnee.filter(f => f.id !== this.factureEnEdition).length
+        : facturesHuileAnnee.length) + 1;
       const numero = `F${count.toString().padStart(2, '0')}/${annee}`;
       const totalHT = this.totalTTC;
       const dateEcheance = this.calculerDateEcheance(this.nouvelleFacture.date, this.nouvelleFacture.echeance);
@@ -715,6 +891,8 @@ export default {
         echeance: this.nouvelleFacture.echeance,
         dateEcheance,
         clientId: this.nouvelleFacture.clientId,
+        pointDeVenteId: this.nouvelleFacture.pointDeVenteId || null,
+        contactFactureId: this.nouvelleFacture.contactFactureId || null,
         vendeurId: this.nouvelleFacture.vendeurId,
         siteId: this.nouvelleFacture.siteId,
         devise: this.nouvelleFacture.devise,
@@ -723,6 +901,7 @@ export default {
         remiseMontant: this.nouvelleFacture.remiseType === 'amount' ? this.nouvelleFacture.remiseMontant : 0,
         remiseType: this.nouvelleFacture.remiseType,
         totalHT,
+        typeFacture: 'huile',
         statutLivraison: 'a_livrer',
         statutPaiement: 'en_attente',
         blSelectionne: false,
@@ -731,21 +910,81 @@ export default {
         notes: '',
         dateCreation: new Date().toISOString()
       };
+      // Préserver l'état existant lors d'une édition (ne pas écraser livraison/paiement)
+      if (this.factureEnEdition) {
+        const existante = await db.factures.get(this.factureEnEdition);
+        if (existante) {
+          factureData.statutLivraison = existante.statutLivraison;
+          factureData.statutPaiement = existante.statutPaiement;
+          factureData.blSelectionne = existante.blSelectionne;
+          factureData.dateLivraison = existante.dateLivraison;
+          factureData.datePaiement = existante.datePaiement;
+          factureData.bonLivraisonId = existante.bonLivraisonId;
+          factureData.dateCreation = existante.dateCreation;
+          factureData.notes = existante.notes || '';
+        }
+      }
       try {
         let factureId;
         if (this.factureEnEdition) {
           factureId = this.factureEnEdition;
-          await apiService.modifier('factures', factureId, factureData, { audit: true });
-          await db.facture_lignes.where('factureId').equals(factureId).delete();
-          for (let ligne of this.nouvelleFacture.lignes) {
-            await apiService.ajouter('facture_lignes', {
-              factureId,
-              conditionnementId: ligne.conditionnementId,
-              quantite: ligne.quantite,
-              prixUnitaire: ligne.prixUnitaire,
-              prixTotal: ligne.prixTotal,
-              remiseLigne: 0
-            });
+          
+          // --- STRATÉGIE A : VERROU OPTIMISTE ---
+          // On utilise la date mémorisée à l'OUVERTURE du formulaire (dans modifierFacture).
+          // Ne PAS relire la DB ici, sinon une synchro intervenue entre-temps
+          // ferait croire à tort qu'il n'y a pas de conflit.
+          factureData.updatedAt = this.nouvelleFacture.updatedAt;
+
+          try {
+            await apiService.modifier('factures', factureId, factureData, { audit: true });
+          } catch (error) {
+            if (error.message === 'CONFLIT') {
+              // 🚨 Conflit détecté par le serveur
+              const forcer = confirm(
+                "⚠️ Conflit détecté !\n\n" +
+                "Cette facture a été modifiée par un autre utilisateur pendant que vous l'éditiez.\n\n" +
+                "Voulez-vous écraser sa version avec la vôtre ? (Annuler pour abandonner vos modifications)"
+              );
+              
+              if (!forcer) return; // L'utilisateur abandonne
+
+              // L'utilisateur force : on récupère la version la plus récente du serveur pour avoir son "updatedAt"
+              try {
+                const res = await apiService.api.get(`factures/${factureId}`);
+                factureData.updatedAt = res.data.updatedAt;
+                await apiService.modifier('factures', factureId, factureData, { audit: true });
+              } catch (e) {
+                alert("Impossible de récupérer la version serveur. Veuillez réessayer.");
+                return;
+              }
+            } else {
+              throw error; // Autre erreur (réseau, etc.)
+            }
+          }
+          // ---------------------------------------
+
+          if (factureData.statutLivraison === 'livrée') {
+            // Facture livrée : quantités et conditionnements verrouillés.
+            // On met à jour uniquement les prix des lignes existantes (via leur id).
+            for (let ligne of this.nouvelleFacture.lignes) {
+              if (!ligne.id) continue; // ignore toute ligne ajoutée frauduleusement
+              await apiService.modifier('facture_lignes', ligne.id, {
+                prixUnitaire: ligne.prixUnitaire,
+                prixTotal: ligne.prixTotal
+              }, { audit: true });
+            }
+          } else {
+            await db.facture_lignes.where('factureId').equals(factureId).delete();
+            for (let ligne of this.nouvelleFacture.lignes) {
+              await apiService.ajouter('facture_lignes', {
+                factureId,
+                conditionnementId: ligne.conditionnementId,
+                quantite: ligne.quantite,
+                prixUnitaire: ligne.prixUnitaire,
+                prixTotal: ligne.prixTotal,
+                remiseLigne: 0
+              });
+            }
           }
           alert('Facture modifiée');
           this.factureEnEdition = null;
@@ -801,9 +1040,28 @@ export default {
         alert('Erreur');
       }
     },
+    ouvrirNouvelleFacture() {
+      // ✅ Force un formulaire vierge, même si un précédent formulaire
+      //    (création ou édition) avait été abandonné sans reset.
+      this.resetFormulaire();
+      this.showForm = true;
+    },
+    ouvrirNouvelleFactureAutre() {
+      this.nouvelleFactureAutre = {
+        clientId: '',
+        posteBudgetaireId: '',
+        date: new Date().toISOString().slice(0, 10),
+        devise: 'USD',
+        echeance: 'livraison',
+        lignes: []
+      };
+      this.showForm = true;
+    },
     resetFormulaire() {
       this.nouvelleFacture = {
         clientId: '',
+        pointDeVenteId: '',
+        contactFactureId: '',
         vendeurId: '',
         siteId: '',
         date: new Date().toISOString().slice(0, 10),
@@ -812,9 +1070,11 @@ export default {
         echeance: 'livraison',
         remiseType: 'amount',
         remiseMontant: 0,
+        updatedAt: null,
         lignes: []
       };
       this.factureEnEdition = null;
+      this.quantitesVerrouillees = false;
     },
     calculerDateEcheance(dateFacture, echeance) {
       if (echeance === 'livraison') return null;
@@ -831,6 +1091,8 @@ export default {
       const lignes = await db.facture_lignes.where('factureId').equals(id).toArray();
       this.nouvelleFacture = {
         clientId: facture.clientId,
+        pointDeVenteId: facture.pointDeVenteId || '',
+        contactFactureId: facture.contactFactureId || '',
         vendeurId: facture.vendeurId,
         siteId: facture.siteId,
         date: facture.date,
@@ -839,17 +1101,25 @@ export default {
         echeance: facture.echeance,
         remiseType: facture.remiseType || 'amount',
         remiseMontant: facture.remiseType === 'percent' ? facture.remise : facture.remiseMontant,
+        updatedAt: facture.updatedAt || null,   // ← On conserve la date d'ouverture
         lignes: lignes.map(l => ({
+          id: l.id,
           conditionnementId: l.conditionnementId,
           quantite: l.quantite,
           prixUnitaire: l.prixUnitaire,
           prixTotal: l.prixTotal
         }))
       };
+      this.quantitesVerrouillees = facture.statutLivraison === 'livrée';
+      this.quantitesVerrouillees = facture.statutLivraison === 'livrée';
       this.factureEnEdition = id;
       this.showForm = true;
       this.$nextTick(() => {
-        this.$refs.formulaireFacture.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // ✅ Après le rendu, on ré-applique explicitement pdv/contact au cas
+        //    où les handlers @change les auraient effacés pendant la réactivité.
+        this.nouvelleFacture.pointDeVenteId = facture.pointDeVenteId || '';
+        this.nouvelleFacture.contactFactureId = facture.contactFactureId || '';
+        this.$refs.formulaireFacture?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     },
     annulerEdition() {
@@ -1005,26 +1275,6 @@ export default {
         await this.chargerCacheStocksLots();
         this.factureConfirmation = null;
         alert('Livraison confirmée, le stock a été réduit');
-
-        // Proposer les retours
-        const lignesFacture = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
-        const lignesRetour = [];
-        for (const ligne of lignesFacture) {
-          const cond = this.conditionnements.find(c => c.id === ligne.conditionnementId);
-          if (cond && cond.retour_possible) {
-            lignesRetour.push({
-              conditionnementId: cond.id,
-              nom: cond.nom,
-              quantite: ligne.quantite,
-              retourne: 0
-            });
-          }
-        }
-        if (lignesRetour.length > 0) {
-          this.retourLignes = lignesRetour;
-          this.facturePourRetour = facture;
-          this.showRetourModal = true;
-        }
       } catch (error) {
         console.error(error);
         alert('Erreur');
@@ -1130,39 +1380,7 @@ export default {
     },
 
     // ===================== RETOURS =====================
-    async enregistrerRetours() {
-      for (const ligne of this.retourLignes) {
-        if (ligne.retourne > 0) {
-          const composants = this.conditionnementComposants.filter(c => c.conditionnement_id === ligne.conditionnementId);
-          let articleId = null;
-          for (const comp of composants) {
-            const article = this.articlesFourniture.find(a => a.id === comp.article_fourniture_id);
-            if (article && article.type === 'contenant_vide') {
-              articleId = article.id;
-              break;
-            }
-          }
-          if (articleId) {
-            await this.ajusterStockFourniture(articleId, this.facturePourRetour.siteId, ligne.retourne);
-          }
-        }
-        const nonRetourne = ligne.quantite - ligne.retourne;
-        if (nonRetourne > 0) {
-          await db.consignations.add({
-            id: crypto.randomUUID(),
-            factureId: this.facturePourRetour.id,
-            clientId: this.facturePourRetour.clientId,
-            conditionnementId: ligne.conditionnementId,
-            quantite_attendue: nonRetourne,
-            quantite_retournee: 0,
-            dateLivraison: this.facturePourRetour.dateLivraison,
-            statut: 'en_attente'
-          });
-        }
-      }
-      this.showRetourModal = false;
-      await this.chargerDonnees();
-    },
+
     async ajusterStockFourniture(articleId, siteId, delta) {
       let stock = this.stocksFournitures.find(s => s.article_id === articleId && s.site_id === siteId);
       if (stock) {
@@ -1181,11 +1399,13 @@ export default {
       this.factureDetail = await db.factures.get(id);
       this.factureLignes = await db.facture_lignes.where('factureId').equals(id).toArray();
       const paiements = await db.mouvementsCaisse.where({ factureId: id, type: 'entree', status: 'validé' }).toArray();
-      this.paiementsFacture = paiements.map(p => ({
-        ...p,
-        montantConverti: p.montant_converti_facture || 0
-      }));
-      this.paiementsFacture.sort((a, b) => new Date(a.date) - new Date(b.date));
+      // Strategy A : recalcul du montant converti de chaque paiement
+      const paiementsEnrichis = [];
+      for (const p of paiements) {
+        const converted = await convertToFactureCurrency(p.montant, p.devise, this.factureDetail.devise, p.date);
+        paiementsEnrichis.push({ ...p, montantConverti: converted });
+      }
+      this.paiementsFacture = paiementsEnrichis.sort((a, b) => new Date(a.date) - new Date(b.date));
       this.totalPaye = this.paiementsFacture.reduce((sum, p) => sum + (p.montantConverti || 0), 0);
     },
     imprimerFacture(id) {
@@ -1225,60 +1445,175 @@ export default {
       });
     },
     getModeleFactureParDefaut() {
-        return `<html>
-      <head><title>Facture {{ numero }}</title></head>
-      <body>
-        <div style="text-align:center;">
-          {{ coordonnees.logo }}
-          <h2>{{ coordonnees.nom }}</h2>
-          <p>{{ coordonnees.adresse }}<br>{{ coordonnees.telephone }} - {{ coordonnees.email }}</p>
-          <p><small>{{ coordonnees.legalInfo }}</small></p>
-        </div>
-        <hr>
-        <h1>FACTURE N° {{ numero }}</h1>
-        <p><strong>Date :</strong> {{ date }}</p>
-        <p><strong>Client :</strong> {{ client.nom }}</p>
-        <p><strong>Vendeur :</strong> {{ vendeur.nom }}</p>
-        <p><strong>Échéance :</strong> {{ echeance }}</p>
-        <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
-          <thead><tr><th>Conditionnement</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead>
-          <tbody>{{ lignesHtml }}</tbody>
-        </table>
-        <div style="text-align:right;">
-          <p><strong>Sous-total :</strong> {{ sousTotal }}</p>
-          <p><strong>Remise :</strong> {{ remise }}</p>
-          <p><strong>Total :</strong> {{ totalHT }}</p>
-        </div>
-        <hr>
-        <p>Conditions de paiement : {{ conditionsPaiement }}</p>
-      </body>
-      </html>`;
-      },
-      getModeleBLParDefaut() {
-        return `<html>
-      <head><title>Bon de livraison {{ numero }}</title></head>
-      <body>
-        <div style="text-align:center;">
-          {{ coordonnees.logo }}
-          <h2>{{ coordonnees.nom }}</h2>
-          <p>{{ coordonnees.adresse }}<br>{{ coordonnees.telephone }} - {{ coordonnees.email }}</p>
-          <p><small>{{ coordonnees.legalInfo }}</small></p>
-        </div>
-        <hr>
-        <h1>BON DE LIVRAISON N° {{ numero }}</h1>
-        <p><strong>Date :</strong> {{ date }}</p>
-        <p><strong>Facture :</strong> {{ factureNumero }}</p>
-        <p><strong>Client :</strong> {{ client.nom }}</p>
-        <p><strong>Site de livraison :</strong> {{ site.nom }}</p>
-        <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
-          <thead><tr><th>Conditionnement</th><th>Quantité</th><th>Lot</th></tr></thead>
-          <tbody>{{ lignesHtml }}</tbody>
-        </table>
-        <hr>
-        <p>Bon de livraison à conserver.</p>
-      </body>
-      </html>`;
-      },
+      return `<html>
+<head>
+  <meta charset="utf-8">
+  <title>Facture {{ numero }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #222; margin: 20px; font-size: 13px; }
+    .header { text-align: center; margin-bottom: 15px; }
+    .header img { max-width: 150px; }
+    .header h2 { margin: 5px 0; color: #ED1C24; }
+    .header p { margin: 2px 0; font-size: 12px; color: #555; }
+    .title { background: #ED1C24; color: #fff; padding: 8px 15px; margin: 15px 0; }
+    .title h1 { margin: 0; font-size: 20px; }
+    .addresses { display: flex; gap: 15px; margin-bottom: 15px; }
+    .address-box { flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 4px; }
+    .address-box h3 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .address-box.facturation { border-color: #0066cc; }
+    .address-box.facturation h3 { color: #0066cc; }
+    .address-box.livraison { border-color: #28a745; }
+    .address-box.livraison h3 { color: #28a745; }
+    .address-box p { margin: 2px 0; }
+    .meta { margin-bottom: 15px; font-size: 12px; }
+    .meta table { width: 100%; }
+    .meta td { padding: 2px 8px; }
+    table.lignes { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+    table.lignes th { background: #f0f0f0; padding: 8px; border: 1px solid #ddd; text-align: left; font-size: 12px; }
+    table.lignes td { padding: 6px 8px; border: 1px solid #ddd; }
+    table.lignes td.text-end { text-align: right; }
+    .totaux { text-align: right; margin-bottom: 15px; }
+    .totaux table { margin-left: auto; min-width: 300px; }
+    .totaux td { padding: 4px 8px; }
+    .totaux .total-final { border-top: 2px solid #333; font-weight: bold; font-size: 14px; }
+    .footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #ccc; font-size: 11px; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    {{ coordonnees.logo }}
+    <h2>{{ coordonnees.nom }}</h2>
+    <p>{{ coordonnees.adresse }}</p>
+    <p>{{ coordonnees.telephone }} · {{ coordonnees.email }}</p>
+    <p><small>{{ coordonnees.legalInfo }}</small></p>
+  </div>
+  <div class="title">
+    <h1>FACTURE N° {{ numero }}</h1>
+  </div>
+  <div class="addresses">
+    <div class="address-box facturation">
+      <h3>Adresse de facturation</h3>
+      <p><strong>{{ client.nom }}</strong></p>
+      <p>{{ adresseFacturation }}</p>
+    </div>
+    <div class="address-box livraison">
+      <h3>Adresse de livraison</h3>
+      <p><strong>{{ client.nom }}</strong></p>
+      <p>{{ adresseLivraison }}</p>
+      <p><em>Contact : {{ contactLivraison.nom }} {{ contactLivraison.fonction }}</em></p>
+    </div>
+  </div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td><strong>Date :</strong> {{ date }}</td>
+        <td><strong>Vendeur :</strong> {{ vendeur.nom }}</td>
+        <td><strong>Échéance :</strong> {{ echeance }}</td>
+      </tr>
+    </table>
+  </div>
+  <table class="lignes">
+    <thead>
+      <tr>
+        <th>Conditionnement</th>
+        <th style="width: 80px; text-align: right;">Quantité</th>
+        <th style="width: 120px; text-align: right;">Prix unitaire</th>
+        <th style="width: 120px; text-align: right;">Total</th>
+      </tr>
+    </thead>
+    <tbody>{{ lignesHtml }}</tbody>
+  </table>
+  <div class="totaux">
+    <table>
+      <tr><td>Sous-total :</td><td class="text-end">{{ sousTotal }}</td></tr>
+      <tr><td>Remise :</td><td class="text-end">{{ remise }}</td></tr>
+      <tr class="total-final"><td>TOTAL {{ devise }} :</td><td class="text-end">{{ totalHT }}</td></tr>
+    </table>
+  </div>
+  <div class="footer">
+    <p><strong>Conditions de paiement :</strong> {{ conditionsPaiement }}</p>
+    <p>Merci de votre confiance.</p>
+  </div>
+</body>
+</html>`;
+    },
+    getModeleBLParDefaut() {
+      return `<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bon de livraison {{ numero }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #222; margin: 20px; font-size: 13px; }
+    .header { text-align: center; margin-bottom: 15px; }
+    .header img { max-width: 150px; }
+    .header h2 { margin: 5px 0; color: #ED1C24; }
+    .header p { margin: 2px 0; font-size: 12px; color: #555; }
+    .title { background: #28a745; color: #fff; padding: 8px 15px; margin: 15px 0; }
+    .title h1 { margin: 0; font-size: 20px; }
+    .meta { margin-bottom: 15px; font-size: 12px; }
+    .meta table { width: 100%; }
+    .meta td { padding: 2px 8px; }
+    .livraison-box { border: 2px solid #28a745; padding: 12px; border-radius: 4px; margin-bottom: 15px; background: #f4fdf6; }
+    .livraison-box h3 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; color: #28a745; letter-spacing: 0.5px; }
+    .livraison-box p { margin: 2px 0; }
+    .livraison-box .contact { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #28a745; }
+    table.lignes { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+    table.lignes th { background: #f0f0f0; padding: 8px; border: 1px solid #ddd; text-align: left; font-size: 12px; }
+    table.lignes td { padding: 6px 8px; border: 1px solid #ddd; }
+    table.lignes td.text-end { text-align: right; }
+    .signature { margin-top: 40px; display: flex; justify-content: space-between; }
+    .signature div { width: 45%; border-top: 1px solid #333; padding-top: 5px; font-size: 11px; text-align: center; color: #666; }
+    .footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #ccc; font-size: 11px; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    {{ coordonnees.logo }}
+    <h2>{{ coordonnees.nom }}</h2>
+    <p>{{ coordonnees.adresse }}</p>
+    <p>{{ coordonnees.telephone }} · {{ coordonnees.email }}</p>
+    <p><small>{{ coordonnees.legalInfo }}</small></p>
+  </div>
+  <div class="title">
+    <h1>BON DE LIVRAISON N° {{ numero }}</h1>
+  </div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td><strong>Date :</strong> {{ date }}</td>
+        <td><strong>Facture :</strong> {{ factureNumero }}</td>
+        <td><strong>Site :</strong> {{ site.nom }}</td>
+      </tr>
+    </table>
+  </div>
+  <div class="livraison-box">
+    <h3>Adresse de livraison</h3>
+    <p><strong>{{ client.nom }}</strong></p>
+    <p>{{ adresseLivraison }}</p>
+    <div class="contact">
+      <strong>Destinataire :</strong> {{ contactLivraison.nom }} {{ contactLivraison.fonction }}{{ telephoneLivraisonHtml }}
+    </div>
+  </div>
+  <table class="lignes">
+    <thead>
+      <tr>
+        <th>Conditionnement</th>
+        <th>Lot</th>
+        <th style="width: 100px; text-align: right;">Quantité livrée</th>
+      </tr>
+    </thead>
+    <tbody>{{ lignesHtml }}</tbody>
+  </table>
+  <div class="signature">
+    <div>Signature du livreur</div>
+    <div>Signature et cachet du destinataire</div>
+  </div>
+  <div class="footer">
+    <p>Ce bon de livraison doit être conservé. Toute réclamation doit être faite dans les 48h.</p>
+  </div>
+</body>
+</html>`;
+    },
     remplacerVariablesFacture(html, facture, lignes) {
       const clientNom = this.getClientNom(facture.clientId);
       const vendeurNom = this.getVendeurNom(facture.vendeurId);
@@ -1287,11 +1622,22 @@ export default {
       const totalHT = facture.totalHT;
       const lignesHtml = lignes.map(l => `<tr><td>${this.getConditionnementNom(l.conditionnementId)}</td><td>${l.quantite}</td><td>${this.formatMontant(l.prixUnitaire, facture.devise)}</td><td>${this.formatMontant(l.prixTotal, facture.devise)}</td></tr>`).join('');
       const conditionsPaiement = facture.echeance === 'livraison' ? 'Paiement à la livraison' : `Paiement à ${facture.echeance}`;
+      const client = this.clients.find(c => c.id === facture.clientId);
+      const adresseFacturation = facture.adresseFacturationSnapshot ||
+        (client?.adresseFacturation ? `${client.adresseFacturation.adresse}, ${client.adresseFacturation.ville}` : '-');
+      const adresseLivraison = facture.adresseLivraisonSnapshot || '-';
+      const contactLivraison = (client?.contacts || []).find(c => c.id === facture.contactLivraisonId) ||
+        { nom: '-', fonction: '' };
       return html
         .replace(/{{ numero }}/g, facture.numero)
         .replace(/{{ date }}/g, this.formatDate(facture.date))
         .replace(/{{ client\.nom }}/g, clientNom)
         .replace(/{{ vendeur\.nom }}/g, vendeurNom)
+        .replace(/{{ adresseFacturation }}/g, adresseFacturation)
+        .replace(/{{ adresseLivraison }}/g, adresseLivraison)
+        .replace(/{{ contactLivraison\.nom }}/g, contactLivraison.nom)
+        .replace(/{{ contactLivraison\.fonction }}/g, contactLivraison.fonction || '')
+        .replace(/{{ contactLivraison\.telephone }}/g, contactLivraison.telephone || '')
         .replace(/{{ echeance }}/g, conditionsPaiement)
         .replace(/{{ sousTotal }}/g, this.formatMontant(sousTotal, facture.devise))
         .replace(/{{ remise }}/g, remise)
@@ -1309,13 +1655,30 @@ export default {
     remplacerVariablesBL(html, facture, bl, lignes) {
       const clientNom = this.getClientNom(facture.clientId);
       const siteNom = this.getSiteNom(bl.siteId);
-      const lignesHtml = lignes.map(l => `<tr><td>${this.getConditionnementNom(l.conditionnementId)}</td><td>${l.quantiteLivree}</td><td>${this.getLotNumero(l.lotId)}</td></tr>`).join('');
+      const client = this.clients.find(c => c.id === facture.clientId);
+      const lignesHtml = lignes.map(l => `<tr><td>${this.getConditionnementNom(l.conditionnementId)}</td><td>${this.getLotNumero(l.lotId)}</td><td class="text-end">${l.quantiteLivree}</td></tr>`).join('');
+
+      // Adresse de livraison = snapshot de la facture
+      const adresseLivraison = facture.adresseLivraisonSnapshot || '-';
+      // Contact : priorité au contact propre du BL, sinon celui de la facture
+      const contactId = bl.contactLivraisonId || facture.contactLivraisonId;
+      const contactLivraison = (client?.contacts || []).find(c => c.id === contactId)
+        || { nom: '-', fonction: '', telephone: '' };
+      const telephoneLivraisonHtml = contactLivraison.telephone
+        ? ` — Tél. : ${contactLivraison.telephone}`
+        : '';
+
       return html
         .replace(/{{ numero }}/g, bl.numero)
         .replace(/{{ date }}/g, this.formatDate(bl.date))
         .replace(/{{ factureNumero }}/g, facture.numero)
         .replace(/{{ client\.nom }}/g, clientNom)
         .replace(/{{ site\.nom }}/g, siteNom)
+        .replace(/{{ adresseLivraison }}/g, adresseLivraison)
+        .replace(/{{ contactLivraison\.nom }}/g, contactLivraison.nom)
+        .replace(/{{ contactLivraison\.fonction }}/g, contactLivraison.fonction || '')
+        .replace(/{{ contactLivraison\.telephone }}/g, contactLivraison.telephone || '')
+        .replace(/{{ telephoneLivraisonHtml }}/g, telephoneLivraisonHtml)
         .replace(/{{ lignesHtml }}/g, lignesHtml)
         .replace(/{{ coordonnees\.nom }}/g, this.coordonnees?.nom || '')
         .replace(/{{ coordonnees\.adresse }}/g, this.coordonnees?.adresse || '')
@@ -1482,3 +1845,67 @@ export default {
   }
 };
 </script>
+<style scoped>
+/* --- Menu d'actions --- */
+.action-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  background: transparent;
+}
+.action-menu {
+  position: fixed;
+  z-index: 1050;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  min-width: 240px;
+  padding: 0.35rem 0;
+}
+.action-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.9rem;
+  background: none;
+  border: none;
+  font-size: 0.9rem;
+  color: #212529;
+  white-space: nowrap;
+}
+.action-menu-item:hover {
+  background: #f1f3f5;
+}
+.action-menu-item.text-danger { color: #dc3545 !important; }
+.action-menu-item.text-success { color: #198754 !important; }
+
+/* --- Badges qui reviennent à la ligne (sans couper les mots) --- */
+.badge-long {
+  display: inline-block;
+  white-space: normal !important;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  max-width: 180px;
+  line-height: 1.25;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Boutons d'action : padding et border-radius réduits, font-size INCHANGÉ (icônes identiques) */
+.action-buttons .btn {
+  padding: 0.3rem 0.5rem !important;
+  border-radius: 6px !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Annule le hover qui agrandit (transform: translateY(-2px) du .btn global) */
+.action-buttons .btn:hover {
+  transform: none !important;
+}
+
+</style>

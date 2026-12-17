@@ -67,12 +67,29 @@ export default {
         );
 
         if (utilisateur) {
+          // Charger les permissions si absentes (migration)
+          if (!utilisateur.permissions || Object.keys(utilisateur.permissions).length === 0) {
+            const rolesReg = await db.reglages.where('cle').equals('roles').first();
+            const roles = rolesReg?.valeur;
+            let rolePerks = {};
+            if (Array.isArray(roles)) {
+              rolePerks = roles.find(r => r.nom === utilisateur.role)?.permissions || {};
+            } else if (roles && typeof roles === 'object') {
+              rolePerks = roles[utilisateur.role] || {};
+            }
+            utilisateur.permissions = rolePerks;
+          }
+
+          // ⚠️ IMPORTANT : remplacer la table locale par TOUS les utilisateurs serveur
+          // (et pas seulement l'utilisateur qui se connecte) — sinon les responsables
+          // clients deviennent introuvables.
           await db.utilisateurs.clear();
-          await db.utilisateurs.add(utilisateur);
+          await db.utilisateurs.bulkAdd(utilisateurs);
 
           localStorage.setItem('currentUser', JSON.stringify(utilisateur));
           this.$emit('login-success', utilisateur);
-          this.$router.push('/');
+          // On force le rechargement de la page pour que le menu et les permissions se mettent à jour
+          window.location.href = '/';
         } else {
           this.error = 'Identifiants incorrects';
         }

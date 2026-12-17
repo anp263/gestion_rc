@@ -88,6 +88,32 @@ db.version(1).stores({
     mouvements_fournitures: 'id, type_id, site_id, date, type, quantite, source, reference_id, commentaire',
 });
 
+// ==================== v2 : Paie & validations présences ====================
+db.version(2).stores({
+    // Paiements de salaire (verrouille un mois pour un travailleur)
+    paiements_salaires: 'id, travailleur_id, annee, mois, date_paiement, mouvementCaisseId, [travailleur_id+annee+mois]',
+    // Validations de présence par département et par mois
+    validations_presences: 'id, departement, annee, mois, dateValidation, validePar, [departement+annee+mois]',
+});
+
+// ==================== v3 : champs supplémentaires ====================
+db.version(3).stores({
+    presence_suspension: 'id, travailleur_id, annee, mois, [travailleur_id+annee+mois]',
+    travailleurs_historique: 'id, travailleur_id, date_modification, champ, [travailleur_id+date_modification]',
+});
+
+// ==================== v4 : Manuel utilisateur ====================
+db.version(4).stores({
+    manuel: 'id, parent_id, categorie, titre, ordre, actif, [categorie+ordre]',
+    presence_suspension: 'id, travailleur_id, annee, mois, [travailleur_id+annee+mois]',
+    travailleurs_historique: 'id, travailleur_id, date_modification, champ, [travailleur_id+date_modification]',
+});
+
+// ==================== v5 : Analyse analytique enrichie ====================
+db.version(5).stores({
+    parametres_analytiques: 'id, annee, type_analyse, posteId, projetId, pourcentage, nature_charge, categorie_cout, departement, [projetId+annee], [categorie_cout]',
+});
+
 // ==================== POPULATE : Données initiales ====================
 db.on('populate', async () => {
     console.log("Première ouverture de la base v4 – initialisation");
@@ -100,7 +126,10 @@ db.on('populate', async () => {
         { nom: 'Transfert entre caisses', type: 'sortie', lieFacture: false, estRetraitBancaire: false, actif: true, systeme: true, annee: new Date().getFullYear() },
         { nom: 'Change', type: 'sortie', lieFacture: false, estRetraitBancaire: false, actif: true, systeme: true, annee: new Date().getFullYear() },
         { nom: 'Récupération sur justification', type: 'entree', lieFacture: false, estRetraitBancaire: false, actif: true, systeme: true, annee: new Date().getFullYear() },
-        { nom: 'Régularisation justification', type: 'sortie', lieFacture: false, estRetraitBancaire: false, actif: true, systeme: true, annee: new Date().getFullYear() }
+        { nom: 'Régularisation justification', type: 'sortie', lieFacture: false, estRetraitBancaire: false, actif: true, systeme: true, annee: new Date().getFullYear() },
+        // ▼▼▼ NOUVEAUX POSTES ▼▼▼
+        { nom: 'Retrait en liquide', type: 'entree', lieFacture: false, estRetraitBancaire: true, actif: true, systeme: true, annee: new Date().getFullYear() },
+        { nom: 'Dépôt en liquide', type: 'sortie', lieFacture: false, estRetraitBancaire: true, actif: true, systeme: true, annee: new Date().getFullYear() }
     ];
     for (const p of postesSysteme) {
         const exist = await db.postes_budgetaires.where('nom').equals(p.nom).first();
@@ -109,36 +138,36 @@ db.on('populate', async () => {
 
     // Modes de paiement
     await db.modes_paiement.bulkAdd([
-        { id: crypto.randomUUID, nom: 'Liquide', actif: true },
-        { id: crypto.randomUUID, nom: 'Orange Money', actif: true },
-        { id: crypto.randomUUID, nom: 'Airtel Money', actif: true },
-        { id: crypto.randomUUID, nom: 'Carte bancaire', actif: true },
-        { id: crypto.randomUUID, nom: 'Virement', actif: true }
+        { id: crypto.randomUUID(), nom: 'Liquide', actif: true },
+        { id: crypto.randomUUID(), nom: 'Orange Money', actif: true },
+        { id: crypto.randomUUID(), nom: 'Airtel Money', actif: true },
+        { id: crypto.randomUUID(), nom: 'Carte bancaire', actif: true },
+        { id: crypto.randomUUID(), nom: 'Virement', actif: true }
     ]);
 
     // Types de clients
     await db.types_clients.bulkAdd([
-        { id: crypto.randomUUID, nom: 'Boutique', description: '' },
-        { id: crypto.randomUUID, nom: 'Supermarché', description: '' },
-        { id: crypto.randomUUID, nom: 'Privé', description: '' },
-        { id: crypto.randomUUID, nom: 'Autre', description: '' }
+        { id: crypto.randomUUID(), nom: 'Boutique', description: '' },
+        { id: crypto.randomUUID(), nom: 'Supermarché', description: '' },
+        { id: crypto.randomUUID(), nom: 'Privé', description: '' },
+        { id: crypto.randomUUID(), nom: 'Autre', description: '' }
     ]);
 
     // Journaux
     await db.journaux.bulkAdd([
-        { id: crypto.randomUUID, code: 'BQ1', libelle: 'Banque Rawbank USD', type: 'banque' },
-        { id: crypto.randomUUID, code: 'CKI', libelle: 'Caisse Kinshasa USD', type: 'caisse' },
-        { id: crypto.randomUUID, code: 'CAI', libelle: 'Caisse Kinshasa CDF', type: 'caisse' },
-        { id: crypto.randomUUID, code: 'CKA', libelle: 'Caisse Kapangu USD', type: 'caisse' },
-        { id: crypto.randomUUID, code: 'CK$', libelle: 'Caisse Kapangu CDF', type: 'caisse' },
-        { id: crypto.randomUUID, code: 'OD', libelle: 'Opérations diverses', type: 'manuel' }
+        { id: crypto.randomUUID(), code: 'BQ1', libelle: 'Banque Rawbank USD', type: 'banque' },
+        { id: crypto.randomUUID(), code: 'CKI', libelle: 'Caisse Kinshasa USD', type: 'caisse' },
+        { id: crypto.randomUUID(), code: 'CAI', libelle: 'Caisse Kinshasa CDF', type: 'caisse' },
+        { id: crypto.randomUUID(), code: 'CKA', libelle: 'Caisse Kapangu USD', type: 'caisse' },
+        { id: crypto.randomUUID(), code: 'CK$', libelle: 'Caisse Kapangu CDF', type: 'caisse' },
+        { id: crypto.randomUUID(), code: 'OD', libelle: 'Opérations diverses', type: 'manuel' }
     ]);
 
     // Paramètres d'export
     await db.parametres_export.bulkAdd([
-        { id: crypto.randomUUID, cle: 'separateur', valeur: ';' },
-        { id: crypto.randomUUID, cle: 'colonnes', valeur: ['numero', 'journal', 'date', 'compte', 'libelle', 'debit', 'credit'] },
-        { id: crypto.randomUUID, cle: 'comptes_tresorerie', valeur: { BQ1: '521500', CKI: '571200', CAI: '571100', CKA: '572100', 'CK$': '572200' } }
+        { id: crypto.randomUUID(), cle: 'separateur', valeur: ';' },
+        { id: crypto.randomUUID(), cle: 'colonnes', valeur: ['numero', 'journal', 'date', 'compte', 'libelle', 'debit', 'credit'] },
+        { id: crypto.randomUUID(), cle: 'comptes_tresorerie', valeur: { BQ1: '521500', CKI: '571200', CAI: '571100', CKA: '572100', 'CK$': '572200' } }
     ]);
 
     // Utilisateur admin
@@ -149,6 +178,27 @@ db.on('populate', async () => {
         mot_de_passe: 'admin123',
         role: 'superviseur'
     });
+});
+
+// ==================== CATÉGORIES ANALYTIQUES ====================
+db.on('ready', async () => {
+    try {
+        const existe = await db.reglages.where('cle').equals('categories_analytiques').first();
+        if (!existe) {
+            await db.reglages.add({
+                id: crypto.randomUUID(),
+                cle: 'categories_analytiques',
+                valeur: [
+                    { code: 'achat', label: 'Achats', couleur: '#0d6efd' },
+                    { code: 'production', label: 'Production', couleur: '#fd7e14' },
+                    { code: 'vente', label: 'Vente', couleur: '#28a745' },
+                    { code: 'admin', label: 'Administration', couleur: '#6c757d' }
+                ]
+            });
+        }
+    } catch (e) {
+        console.warn('Init categories_analytiques échouée (probablement déjà faite)', e);
+    }
 });
 
 export const initData = async () => {

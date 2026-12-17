@@ -22,12 +22,8 @@
         <!-- ==================== ADMINISTRATION ==================== -->
         <div v-if="activeGroup === 'admin'">
           <ul class="nav nav-tabs">
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-utilisateurs' }" href="#" @click.prevent="sousOnglet = 'admin-utilisateurs'">Utilisateurs</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-roles' }" href="#" @click.prevent="sousOnglet = 'admin-roles'">Rôles</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-departements' }" href="#" @click.prevent="sousOnglet = 'admin-departements'">Départements</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-objectifs' }" href="#" @click.prevent="sousOnglet = 'admin-objectifs'">Objectifs</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-postes-travail' }" href="#" @click.prevent="sousOnglet = 'admin-postes-travail'">Postes de travail</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-conges' }" href="#" @click.prevent="sousOnglet = 'admin-conges'">Congés</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-profils' }" href="#" @click.prevent="sousOnglet = 'admin-profils'">Profils d'accès</a></li>
+
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-notifications' }" href="#" @click.prevent="sousOnglet = 'admin-notifications'">Notifications</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-coordonnees' }" href="#" @click.prevent="sousOnglet = 'admin-coordonnees'">Coordonnées société</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-modeles' }" href="#" @click.prevent="sousOnglet = 'admin-modeles'">Modèles d'impression</a></li>
@@ -36,74 +32,259 @@
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'admin-reset' }" href="#" @click.prevent="sousOnglet = 'admin-reset'">Réinitialisation</a></li>
           </ul>
           <div class="tab-content p-3 bg-white border rounded-bottom">
-            <!-- Utilisateurs -->
-            <div v-show="sousOnglet === 'admin-utilisateurs'">
-              <h4>Gestion des utilisateurs</h4>
-              <button class="btn btn-success mb-3" @click="ouvrirModalUtilisateur(null)">Ajouter un utilisateur</button>
+            <!-- Utilisateurs et permissions -->
+            <div v-show="sousOnglet === 'admin-profils'">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h4 class="mb-0">Utilisateurs et permissions</h4>
+                  <p class="text-muted mb-0 mt-1">
+                    Chaque utilisateur a ses propres droits (permissions par module, groupes de réglages, caisses, sites).
+                  </p>
+                </div>
+                <button class="btn btn-success" @click="ouvrirModalUtilisateur(null)">
+                  <i class="bi bi-plus-circle me-1"></i>Nouvel utilisateur
+                </button>
+              </div>
+
               <div class="table-responsive">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr><th>Nom</th><th>Login</th><th>Rôle</th><th>Caisses accessibles</th><th>Actions</th></tr>
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Nom</th>
+                      <th>Login</th>
+                      <th>Fonction</th>
+                      <th>Travailleur</th>
+                      <th>Résumé des droits</th>
+                      <th style="width: 130px;">Actions</th>
+                    </tr>
                   </thead>
                   <tbody>
                     <tr v-for="u in utilisateurs" :key="u.id">
-                      <td>{{ u.nom }}</td>
-                      <td>{{ u.login }}</td>
-                      <td>{{ u.role }}</td>
+                      <td><strong>{{ u.nom }}</strong></td>
+                      <td><code>{{ u.login }}</code></td>
+                      <td><span class="badge bg-secondary">{{ u.role || u.fonction || '—' }}</span></td>
+                      <td>{{ getTravailleurNom(u.travailleur_id) }}</td>
                       <td>
-                        <span v-for="c in getCaissesForUser(u.id)" :key="c.id" class="badge bg-secondary me-1">{{ c.nom }}</span>
-                        <button class="btn btn-sm btn-outline-primary" @click="gererCaissesUtilisateur(u)">Modifier</button>
+                        <span v-for="mod in modulesAvecDroit(u)" :key="mod.name"
+                              class="badge me-1 mb-1"
+                              :class="mod.level === 'ecriture' ? 'bg-success' : 'bg-info'">
+                          {{ mod.name }}: {{ mod.level === 'ecriture' ? '✏️' : '👁️' }}
+                        </span>
+                        <span v-if="modulesAvecDroit(u).length === 0" class="text-muted small">Aucun droit</span>
                       </td>
-                      <td>
-                        <button class="btn btn-sm btn-warning me-1" @click="ouvrirModalUtilisateur(u)">Modifier</button>
-                        <button class="btn btn-sm btn-danger" @click="supprimerUtilisateur(u.id)">Supprimer</button>
+                      <td class="text-nowrap">
+                        <button class="btn btn-sm btn-warning me-1" @click="ouvrirModalUtilisateur(u)" title="Modifier">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" @click="supprimerUtilisateur(u.id)" title="Supprimer">
+                          <i class="bi bi-trash"></i>
+                        </button>
                       </td>
+                    </tr>
+                    <tr v-if="utilisateurs.length === 0">
+                      <td colspan="6" class="text-center text-muted">Aucun utilisateur</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <!-- Modal utilisateur -->
+
+              <!-- Modal édition utilisateur (avec toutes les permissions) -->
               <teleport to="body">
                 <div v-if="modalUtilisateur" class="modal fade show" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5);">
-                  <div class="modal-dialog">
+                  <div class="modal-dialog modal-xl">
                     <div class="modal-content">
-                      <div class="modal-header">
-                        <h5 class="modal-title">{{ utilisateurEnEdition ? 'Modifier' : 'Ajouter' }} un utilisateur</h5>
-                        <button type="button" class="btn-close" @click="modalUtilisateur = false" aria-label="Close"></button>
+                      <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">
+                          <i class="bi bi-person-gear me-2"></i>
+                          {{ utilisateurEnEdition ? 'Modifier' : 'Nouvel' }} utilisateur
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" @click="modalUtilisateur = false"></button>
                       </div>
                       <div class="modal-body">
                         <form @submit.prevent="enregistrerUtilisateur">
-                          <div class="mb-3">
-                            <label for="userNom" class="form-label">Nom</label>
-                            <input type="text" class="form-control" id="userNom" v-model="utilisateurForm.nom" required>
-                          </div>
-                          <div class="mb-3">
-                            <label for="userLogin" class="form-label">Login</label>
-                            <input type="text" class="form-control" id="userLogin" v-model="utilisateurForm.login" required>
-                          </div>
-                          <div class="mb-3">
-                            <label for="userPassword" class="form-label">Mot de passe</label>
-                            <input type="password" class="form-control" id="userPassword" v-model="utilisateurForm.mot_de_passe" :required="!utilisateurEnEdition">
-                            <small v-if="utilisateurEnEdition" class="text-muted">Laisser vide pour conserver l'ancien mot de passe</small>
-                          </div>
-                          <div class="mb-3">
-                            <label for="userRole" class="form-label">Rôle</label>
-                            <select class="form-select" id="userRole" v-model="utilisateurForm.role">
-                              <option v-for="r in rolesArray" :key="r.nom" :value="r.nom">{{ r.nom }}</option>
-                            </select>
-                          </div>
-                          <div class="mb-3">
-                              <label for="userTravailleur" class="form-label">Travailleur associé</label>
-                              <select class="form-select" id="userTravailleur" v-model="utilisateurForm.travailleur_id">
-                                  <option value="">-- Aucun --</option>
-                                  <option v-for="t in travailleursPourUtilisateur" :key="t.id" :value="t.id">
+
+                          <!-- Section Identité -->
+                          <div class="card mb-3">
+                            <div class="card-header bg-light"><strong><i class="bi bi-person me-1"></i>Identité</strong></div>
+                            <div class="card-body">
+                              <div class="row g-3">
+                                <div class="col-md-4">
+                                  <label class="form-label">Nom *</label>
+                                  <input type="text" class="form-control" v-model="utilisateurForm.nom" required>
+                                </div>
+                                <div class="col-md-4">
+                                  <label class="form-label">Login *</label>
+                                  <input type="text" class="form-control" v-model="utilisateurForm.login" required>
+                                </div>
+                                <div class="col-md-4">
+                                  <label class="form-label">Fonction <small class="text-muted">(libre)</small></label>
+                                  <input type="text" class="form-control" v-model="utilisateurForm.role" placeholder="ex: Vendeur, Caissier, Comptable">
+                                </div>
+                                <div class="col-md-6">
+                                  <label class="form-label">Mot de passe {{ utilisateurEnEdition ? '(vide = inchangé)' : '*' }}</label>
+                                  <input type="password" class="form-control" v-model="utilisateurForm.mot_de_passe" :required="!utilisateurEnEdition">
+                                </div>
+                                <div class="col-md-6">
+                                  <label class="form-label">Travailleur associé</label>
+                                  <select class="form-select" v-model="utilisateurForm.travailleur_id">
+                                    <option value="">-- Aucun --</option>
+                                    <option v-for="t in travailleursPourUtilisateur" :key="t.id" :value="t.id">
                                       {{ t.nom }} {{ t.prenom }}
-                                  </option>
-                              </select>
-                              <small class="text-muted">Lier un travailleur à ce vendeur pour générer automatiquement ses primes.</small>
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                          <div class="d-flex justify-content-end">
-                            <button type="button" class="btn btn-secondary me-2" @click="modalUtilisateur = false">Annuler</button>
+
+                          <!-- Section Permissions (modules + sous-éléments) -->
+                          <div class="card mb-3">
+                            <div class="card-header bg-light"><strong><i class="bi bi-shield-lock me-1"></i>Permissions d'accès</strong></div>
+                            <div class="card-body p-0">
+                              <table class="table table-bordered table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                  <tr>
+                                    <th>Module / Élément</th>
+                                    <th class="text-center" style="width: 100px;">Aucun</th>
+                                    <th class="text-center" style="width: 100px;">Lecture</th>
+                                    <th class="text-center" style="width: 100px;">Écriture</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <template v-for="module in modules" :key="`mod-${module}`">
+
+                                    <!-- Ligne principale du module -->
+                                    <tr>
+                                      <td class="text-capitalize"><strong>{{ module }}</strong></td>
+                                      <td class="text-center">
+                                        <input type="radio" :value="'aucun'"
+                                               :checked="utilisateurForm.permissions[module] === 'aucun'"
+                                               @change="setModuleNiveau(module, 'aucun')">
+                                      </td>
+                                      <td class="text-center">
+                                        <input type="radio" :value="'lecture'"
+                                               :checked="utilisateurForm.permissions[module] === 'lecture'"
+                                               @change="setModuleNiveau(module, 'lecture')">
+                                      </td>
+                                      <td class="text-center">
+                                        <input type="radio" :value="'ecriture'"
+                                               :checked="utilisateurForm.permissions[module] === 'ecriture'"
+                                               @change="setModuleNiveau(module, 'ecriture')">
+                                      </td>
+                                    </tr>
+
+                                    <!-- Sous-lignes Sites (uniquement sous Stocks) -->
+                                    <template v-if="module === 'stocks' && utilisateurForm.permissions.stocks !== 'aucun' && sites.length > 0">
+                                      <tr class="table-light fw-bold">
+                                        <td class="ps-4 text-muted">↳ Tous les sites</td>
+                                        <td class="text-center">
+                                          <input type="radio" :checked="getSitesTousNiveau() === 'aucun'"
+                                                 @change="setSitesTous('aucun')">
+                                        </td>
+                                        <td class="text-center">
+                                          <input type="radio" :checked="getSitesTousNiveau() === 'lecture'"
+                                                 @change="setSitesTous('lecture')">
+                                        </td>
+                                        <td class="text-center">
+                                          <input type="radio" :checked="getSitesTousNiveau() === 'ecriture'"
+                                                 @change="setSitesTous('ecriture')">
+                                        </td>
+                                      </tr>
+                                      <tr v-for="site in sites" :key="`site-${module}-${site.id}`" class="table-light">
+                                        <td class="ps-4 text-muted">↳ {{ site.nom }}</td>
+                                        <td class="text-center">
+                                          <input type="radio" :checked="getNiveauSite(utilisateurForm, site.id) === 'aucun'"
+                                                 @change="setNiveauSite(utilisateurForm, site.id, 'aucun')">
+                                        </td>
+                                        <td class="text-center">
+                                          <input type="radio" :checked="getNiveauSite(utilisateurForm, site.id) === 'lecture'"
+                                                 @change="setNiveauSite(utilisateurForm, site.id, 'lecture')">
+                                        </td>
+                                        <td class="text-center">
+                                          <input type="radio" :checked="getNiveauSite(utilisateurForm, site.id) === 'ecriture'"
+                                                 @change="setNiveauSite(utilisateurForm, site.id, 'ecriture')">
+                                        </td>
+                                      </tr>
+                                    </template>
+
+                                    <!-- Sous-lignes Caisses (uniquement sous Caisses) -->
+                                    <template v-if="module === 'caisses' && utilisateurForm.permissions.caisses !== 'aucun' && caisses.length > 0">
+                                      <tr class="table-light fw-bold">
+                                        <td class="ps-4 text-muted">↳ Toutes les caisses</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.caissesAccessibles['*'] === 'aucun'" @change="setGroupeTous('caissesAccessibles', 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.caissesAccessibles['*'] === 'lecture'" @change="setGroupeTous('caissesAccessibles', 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.caissesAccessibles['*'] === 'ecriture'" @change="setGroupeTous('caissesAccessibles', 'ecriture')"></td>
+                                      </tr>
+                                      <tr v-for="c in caisses" :key="`caisse-${module}-${c.id}`" class="table-light">
+                                        <td class="ps-4 text-muted">↳ {{ c.nom }}</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.caissesAccessibles[c.id] === 'aucun'" @change="setGroupeIndividuel('caissesAccessibles', c.id, 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.caissesAccessibles[c.id] === 'lecture'" @change="setGroupeIndividuel('caissesAccessibles', c.id, 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.caissesAccessibles[c.id] === 'ecriture'" @change="setGroupeIndividuel('caissesAccessibles', c.id, 'ecriture')"></td>
+                                      </tr>
+                                    </template>
+
+                                    <!-- Sous-lignes Groupes de réglages (uniquement sous Réglages) -->
+                                    <template v-if="module === 'reglages' && utilisateurForm.permissions.reglages !== 'aucun'">
+                                      <tr class="table-light fw-bold">
+                                        <td class="ps-4 text-muted">↳ Tous les groupes</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.groupes['*'] === 'aucun'" @change="setGroupeTous('groupes', 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.groupes['*'] === 'lecture'" @change="setGroupeTous('groupes', 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.groupes['*'] === 'ecriture'" @change="setGroupeTous('groupes', 'ecriture')"></td>
+                                      </tr>
+                                      <tr v-for="g in groupesDisponibles" :key="`grp-${module}-${g.id}`" class="table-light">
+                                        <td class="ps-4 text-muted">↳ {{ g.label }}</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.groupes[g.id] === 'aucun'" @change="setGroupeIndividuel('groupes', g.id, 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.groupes[g.id] === 'lecture'" @change="setGroupeIndividuel('groupes', g.id, 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.groupes[g.id] === 'ecriture'" @change="setGroupeIndividuel('groupes', g.id, 'ecriture')"></td>
+                                      </tr>
+                                    </template>
+
+                                    <!-- Sous-lignes Groupes de clients (sous Clients et Factures) -->
+                                    <template v-if="(module === 'clients' || module === 'factures') && utilisateurForm.permissions[module] !== 'aucun'">
+                                      <tr class="table-light fw-bold">
+                                        <td class="ps-4 text-muted">↳ Tous les clients</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.clientGroups['*'] === 'aucun'" @change="setGroupeTous('clientGroups', 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.clientGroups['*'] === 'lecture'" @change="setGroupeTous('clientGroups', 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.clientGroups['*'] === 'ecriture'" @change="setGroupeTous('clientGroups', 'ecriture')"></td>
+                                      </tr>
+                                      <tr v-for="r in responsablesClients" :key="`cg-${module}-${r.id}`" class="table-light">
+                                        <td class="ps-4 text-muted">↳ Clients de {{ r.nom }}{{ r.role ? ' (' + r.role + ')' : '' }}</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.clientGroups[r.id] === 'aucun'" @change="setGroupeIndividuel('clientGroups', r.id, 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.clientGroups[r.id] === 'lecture'" @change="setGroupeIndividuel('clientGroups', r.id, 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.clientGroups[r.id] === 'ecriture'" @change="setGroupeIndividuel('clientGroups', r.id, 'ecriture')"></td>
+                                      </tr>
+                                    </template>
+
+                                    <!-- Sous-lignes Départements (sous Travailleurs) -->
+                                    <template v-if="module === 'travailleurs' && utilisateurForm.permissions.travailleurs !== 'aucun' && departements.length > 0">
+                                      <tr class="table-light fw-bold">
+                                        <td class="ps-4 text-muted">↳ Tous les départements</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.travailleursDepartements['*'] === 'aucun'" @change="setGroupeTous('travailleursDepartements', 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.travailleursDepartements['*'] === 'lecture'" @change="setGroupeTous('travailleursDepartements', 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.travailleursDepartements['*'] === 'ecriture'" @change="setGroupeTous('travailleursDepartements', 'ecriture')"></td>
+                                      </tr>
+                                      <tr v-for="dept in departements" :key="`dept-${module}-${dept}`" class="table-light">
+                                        <td class="ps-4 text-muted">↳ {{ dept }}</td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.travailleursDepartements[dept] === 'aucun'" @change="setGroupeIndividuel('travailleursDepartements', dept, 'aucun')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.travailleursDepartements[dept] === 'lecture'" @change="setGroupeIndividuel('travailleursDepartements', dept, 'lecture')"></td>
+                                        <td class="text-center"><input type="radio" :checked="utilisateurForm.travailleursDepartements[dept] === 'ecriture'" @change="setGroupeIndividuel('travailleursDepartements', dept, 'ecriture')"></td>
+                                      </tr>
+                                    </template>
+
+                                  </template>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+
+
+
+
+
+
+
+                          <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" @click="modalUtilisateur = false">Annuler</button>
                             <button type="submit" class="btn btn-primary">Enregistrer</button>
                           </div>
                         </form>
@@ -112,112 +293,7 @@
                   </div>
                 </div>
               </teleport>
-
-              <!-- Modal caisses utilisateur -->
-              <div v-if="modalCaissesUtilisateur" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
-                <div class="modal-dialog">
-                  <div class="modal-content">
-                    <div class="modal-header">
-                      <h5 class="modal-title">Caisses accessibles pour {{ utilisateurCourant?.nom }}</h5>
-                      <button type="button" class="btn-close" @click="modalCaissesUtilisateur = false"></button>
-                    </div>
-                    <div class="modal-body">
-                      <div v-for="caisse in caisses" :key="caisse.id" class="form-check">
-                        <input class="form-check-input" type="checkbox" :value="caisse.id" v-model="caissesSelectionnees">
-                        <label class="form-check-label">{{ caisse.nom }}</label>
-                      </div>
-                    </div>
-                    <div class="modal-footer">
-                      <button class="btn btn-secondary" @click="modalCaissesUtilisateur = false">Annuler</button>
-                      <button class="btn btn-primary" @click="sauvegarderCaissesUtilisateur">Sauvegarder</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
-
-            <!-- Rôles -->
-            <div v-show="sousOnglet === 'admin-roles'">
-              <h4>Rôles et permissions</h4>
-                  <p class="text-muted">
-                      Module <strong>Ventes</strong> : accès à la page Ventes (Suivi, Statistiques). L'écriture permet de gérer les bonus des vendeurs.
-                  </p>
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <button class="btn btn-success" @click="ajouterRole">
-                  <i class="bi bi-plus-circle me-1"></i>Ajouter un rôle
-                </button>
-                <button class="btn btn-primary" @click="sauvegarderRoles">
-                  <i class="bi bi-check-circle me-1"></i>Sauvegarder les rôles
-                </button>
-              </div>
-              <div v-for="(role, index) in rolesArray" :key="index" class="card mb-3">
-                <div class="card-header d-flex justify-content-between">
-                  <input type="text" class="form-control w-25" v-model="role.nom" placeholder="Nom du rôle">
-                  <button class="btn btn-sm btn-danger" @click="supprimerRole(index)">Supprimer</button>
-                </div>
-                <div class="mt-3">
-                <h6>Accès aux sites</h6>
-                <table class="table table-sm">
-                  <thead>
-                    <tr>
-                      <th>Site</th>
-                      <th>Lecture</th>
-                      <th>Écriture</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="site in sites" :key="site.id">
-                      <td>{{ site.nom }}</td>
-                      <td>
-                        <input type="checkbox"
-                              :checked="getAccesSite(role, site.id, 'lecture')"
-                              @change="getAccesSite(role, site.id, 'lecture') ? (role.accesSites[site.id].lecture = $event.target.checked) : null">
-                      </td>
-                      <td>
-                        <input type="checkbox"
-                              :checked="getAccesSite(role, site.id, 'ecriture')"
-                              @change="getAccesSite(role, site.id, 'ecriture') ? (role.accesSites[site.id].ecriture = $event.target.checked) : null">
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-                <div class="card-body">
-                  <div class="row">
-                    <div v-for="module in modules" :key="module" class="col-md-3 mb-2">
-                      <label>{{ module }}</label>
-                      <select class="form-select" v-model="role.permissions[module]">
-                        <option value="aucun">Aucun</option>
-                        <option value="lecture">Lecture</option>
-                        <option value="ecriture">Écriture</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="mt-3" v-if="role.permissions.reglages !== 'aucun'">
-                    <h6>Accès aux groupes de réglages</h6>
-                    <div v-for="groupe in groupesDisponibles" :key="groupe.id" class="form-check">
-                      <input class="form-check-input" type="checkbox" v-model="role.groupes" :value="groupe.id">
-                      <label class="form-check-label">{{ groupe.label }}</label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <button class="btn btn-primary" @click="sauvegarderRoles">Sauvegarder les rôles</button>
-            </div>
-
-            <!--Postes de travail-->
-
-            <div v-show="sousOnglet === 'admin-postes-travail'">
-              <h4>Postes de travail (fonctions)</h4>
-              <p class="text-muted">Ces postes seront disponibles lors de la création des travailleurs.</p>
-              <div v-for="(poste, index) in postesTravail" :key="index" class="input-group mb-2">
-                <input type="text" class="form-control" v-model="postesTravail[index]">
-                <button class="btn btn-outline-danger" @click="supprimerPosteTravail(index)">×</button>
-              </div>
-              <button class="btn btn-success" @click="ajouterPosteTravail">Ajouter</button>
-              <button class="btn btn-primary ms-2" @click="sauvegarderPostesTravail">Sauvegarder</button>
-            </div>
-
             <!-- Notifications -->
             <div v-show="sousOnglet === 'admin-notifications'">
               <h4>Configuration des notifications automatiques</h4>
@@ -239,15 +315,18 @@
                       <div class="row">
                         <div class="col-md-3">
                           <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" v-model="conf.actif" id="actif_'+type">
+                            <input class="form-check-input" type="checkbox" v-model="conf.actif" :id="'actif_' + type">
                             <label class="form-check-label" :for="'actif_'+type">Actif</label>
                           </div>
                         </div>
                         <div class="col-md-9">
-                          <label>Destinataires (rôles)</label>
-                          <select class="form-select" multiple v-model="conf.destinataires">
-                            <option v-for="role in rolesArray" :key="role.nom" :value="role.nom">{{ role.nom }}</option>
+                          <label>Destinataires (utilisateurs)</label>
+                          <select class="form-select" multiple v-model="conf.destinataires" size="5">
+                            <option v-for="u in utilisateurs" :key="u.id" :value="u.id">
+                              {{ u.nom }}{{ u.role ? ' — ' + u.role : '' }}
+                            </option>
                           </select>
+                          <small class="text-muted">Maintenez Ctrl pour sélectionner plusieurs utilisateurs.</small>
                         </div>
                       </div>
                       <div class="mb-3">
@@ -275,7 +354,7 @@
                 <div class="col-md-6 mb-3"><label>Nom</label><input type="text" class="form-control" v-model="coordonnees.nom"></div>
                 <div class="col-md-6 mb-3"><label>Adresse</label><input type="text" class="form-control" v-model="coordonnees.adresse"></div>
                 <div class="col-md-6 mb-3"><label>Téléphone</label><input type="text" class="form-control" v-model="coordonnees.telephone"></div>
-                <div class="col-md-6 mb-3"><label>Email</label><input type="email" class="form-control" v-model="coordonnees.email"></div>
+                <div class="col-md-6 mb-3"><label>Courriel</label><input type="email" class="form-control" v-model="coordonnees.email"></div>
                 <div class="col-md-12 mb-3"><label>Informations légales</label><textarea class="form-control" rows="3" v-model="coordonnees.legalInfo"></textarea></div>
                 <div class="col-md-12 mb-3"><label>Logo</label><input type="file" class="form-control" @change="handleLogoUpload" accept="image/*"><img v-if="coordonnees.logo" :src="coordonnees.logo" style="max-width:150px; margin-top:10px;"></div>
               </div>
@@ -290,191 +369,146 @@
               <button class="btn btn-primary" @click="sauvegarderModeles">Sauvegarder</button>
             </div>
 
-            <!-- Départements -->
-            <div v-show="sousOnglet === 'admin-departements'">
-            <h4>Départements</h4>
-            <div class="alert alert-info">
-              <i class="bi bi-info-circle"></i> Les postes budgétaires de salaire (ex: "Salaire - Production") sont automatiquement créés et synchronisés avec ces départements. Ils apparaissent dans Finance > Postes budgétaires (lecture seule).
-            </div>
-            <table class="table table-sm">
-              <thead>
-                <tr><th>Nom du département</th><th>Actions</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="(dep, index) in departements" :key="index">
-                  <td>
-                    <input type="text" class="form-control" v-model="departements[index]" @change="onDepartementChange(index, $event)">
-                  </td>
-                  <td>
-                    <button class="btn btn-sm btn-danger" @click="supprimerDepartement(index)">Supprimer</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <button class="btn btn-success" @click="ajouterDepartement">Ajouter un département</button>
-            <button class="btn btn-primary ms-2" @click="sauvegarderDepartements">Sauvegarder</button>
-
-            <!-- Modale de remplacement (pour suppression) -->
-            <div v-if="modalRemplacementDepartement" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
-              <div class="modal-dialog">
-                <div class="modal-content">
-                  <div class="modal-header">
-                    <h5 class="modal-title">Remplacer le département</h5>
-                    <button type="button" class="btn-close" @click="modalRemplacementDepartement = null"></button>
-                  </div>
-                  <div class="modal-body">
-                    <p>Le département <strong>{{ departementASupprimer }}</strong> va être supprimé. Veuillez choisir un département de remplacement pour les travailleurs et les écritures associées :</p>
-                    <select class="form-select" v-model="departementRemplacement">
-                      <option v-for="dep in departementsSauf(departementASupprimer)" :key="dep" :value="dep">{{ dep }}</option>
-                    </select>
-                  </div>
-                  <div class="modal-footer">
-                    <button class="btn btn-secondary" @click="modalRemplacementDepartement = null">Annuler</button>
-                    <button class="btn btn-danger" @click="confirmerSuppressionDepartement">Supprimer et remplacer</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
             <!-- Synchronisation -->
             <div v-show="sousOnglet === 'admin-sync'">
               <h4>Synchronisation</h4>
               <p>Dernière synchronisation : {{ derniereSync || 'Jamais' }}</p>
-              <button class="btn btn-primary" @click="synchroniser" :disabled="syncEnCours"><span v-if="syncEnCours" class="spinner-border spinner-border-sm me-2"></span>{{ syncEnCours ? 'Synchronisation...' : 'Synchroniser' }}</button>
-              <div class="mt-3"><h5>Export / Import</h5><button class="btn btn-outline-primary me-2" @click="exporterDonnees">Exporter</button><label class="btn btn-outline-primary">Importer <input type="file" style="display: none" @change="importerDonnees" accept=".json"></label></div>
-            </div>
-          </div>
-          <div v-show="sousOnglet === 'admin-objectifs'">
-            <template v-if="objectifsReady">
-                <h4>Objectifs mensuels</h4>
-                <div class="row mb-3">
-                    <div class="col-md-3">
-                        <label>Année</label>
-                        <select v-model="objectifAnnee" class="form-select" @change="chargerObjectifs">
-                            <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label>Devise d'affichage</label>
-                        <select v-model="deviseSaisie" class="form-select" @change="chargerObjectifs">
-                            <option value="CDF">CDF</option>
-                            <option value="USD" :disabled="!tauxMensuelsDisponibles">USD</option>
-                        </select>
-                        <small v-if="deviseSaisie==='USD' && !tauxMensuelsDisponibles" class="text-danger">Taux mensuels incomplets</small>
-                    </div>
-                    <div class="col-md-3 mt-4">
-                        <button class="btn btn-primary" @click="sauvegarderObjectifs">Sauvegarder</button>
-                    </div>
-                </div>
-                <div class="table-responsive" style="max-height: 70vh;">
-                    <table class="table table-sm table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Domaine</th>
-                                <th v-for="m in moisNoms" :key="m" class="text-center">{{ m }}</th>
-                                <th class="text-center">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="domaine in domainesObjectifsAvecDonnees" :key="domaine.value">
-                                <td class="text-nowrap">
-                                    {{ domaine.label }}
-                                    <i class="bi bi-lightning-fill ms-2" style="cursor:pointer;" title="Appliquer à tous les mois"
-                                      @click="fillAllMonths(domaine.value)"></i>
-                                </td>
-                                <td v-for="idx in 12" :key="idx">
-                                    <template v-if="domaine.saisissable">
-                                        <input type="text" class="form-control form-control-sm text-end no-spinner"
-                                              :value="formatCellValue(objectifsParDomaine[domaine.value][idx-1], domaine, idx-1)"
-                                              @change="updateObjectif(domaine.value, idx-1, $event.target.value)"
-                                              @focus="$event.target.select()"
-                                              @keypress="isNumberKey($event)">
-                                    </template>
-                                    <template v-else>
-                                        <div class="text-end px-1" style="background:#f0f0f0; line-height:2;">
-                                            {{ formatCellValue(lignesCalculees[domaine.value][idx-1], domaine, idx-1) }}
-                                        </div>
-                                    </template>
-                                </td>
-                                <td class="text-end">
-                                    <strong>{{ formatCellValue(totauxParDomaine[domaine.value], domaine) }}</strong>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </template>
-            <div v-else class="text-center p-3">
-                Chargement des objectifs…
-            </div>
-        </div>
-          <!-- Journal d'audit -->
-          <div v-show="sousOnglet === 'admin-journal'">
-            <h4>Journal d'audit</h4>
-            <div class="row mb-3">
-              <div class="col-md-3">
-                <label>Du</label>
-                <input type="date" class="form-control" v-model="auditFiltre.dateDebut">
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" @click="synchroniser" :disabled="syncEnCours">
+                  <span v-if="syncEnCours" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ syncEnCours ? 'Synchronisation...' : 'Synchroniser (serveur → local)' }}
+                </button>
+                <button class="btn btn-warning" @click="envoyerVersServeur" :disabled="syncEnCours">
+                  <span v-if="syncEnCours" class="spinner-border spinner-border-sm me-2"></span>
+                  <i class="bi bi-cloud-upload me-1"></i>Envoyer les données locales vers le serveur
+                </button>
               </div>
-              <div class="col-md-3">
-                <label>Au</label>
-                <input type="date" class="form-control" v-model="auditFiltre.dateFin">
+              <div class="mt-3">
+                <h5>Export / Import</h5>
+                <button class="btn btn-outline-primary me-2" @click="exporterDonnees">Exporter</button>
+                <label class="btn btn-outline-primary">Importer <input type="file" style="display: none" @change="importerDonnees" accept=".json"></label>
+              </div>
+            </div>
+            <!-- Journal d'audit -->
+            <div v-show="sousOnglet === 'admin-journal'">
+            <h4>Journal d'audit</h4>
+            <div class="row mb-3 g-2">
+              <div class="col-md-2">
+                <label class="form-label small">Du</label>
+                <input type="date" class="form-control form-control-sm" v-model="auditFiltre.dateDebut">
               </div>
               <div class="col-md-2">
-                <label>Utilisateur</label>
-                <select class="form-select" v-model="auditFiltre.utilisateurId">
+                <label class="form-label small">Au</label>
+                <input type="date" class="form-control form-control-sm" v-model="auditFiltre.dateFin">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small">Utilisateur</label>
+                <select class="form-select form-select-sm" v-model="auditFiltre.utilisateurId">
                   <option value="">Tous</option>
                   <option v-for="u in utilisateurs" :key="u.id" :value="u.id">{{ u.nom }}</option>
                 </select>
               </div>
               <div class="col-md-2">
-                <label>Entité</label>
-                <select class="form-select" v-model="auditFiltre.entite">
+                <label class="form-label small">Entité</label>
+                <select class="form-select form-select-sm" v-model="auditFiltre.entite">
                   <option value="">Toutes</option>
                   <option v-for="entite in entitesAuditees" :key="entite" :value="entite">{{ entite }}</option>
                 </select>
               </div>
               <div class="col-md-2">
-                <label>Action</label>
-                <select class="form-select" v-model="auditFiltre.action">
+                <label class="form-label small">Action</label>
+                <select class="form-select form-select-sm" v-model="auditFiltre.action">
                   <option value="">Toutes</option>
                   <option value="création">Création</option>
                   <option value="modification">Modification</option>
                   <option value="suppression">Suppression</option>
+                  <option value="réinitialisation">Réinitialisation</option>
                 </select>
               </div>
-              <div class="col-md-1">
-                <button class="btn btn-primary mt-4" @click="chargerAudit">Filtrer</button>
-              </div>
-              <div class="col-md-1">
-                <button class="btn btn-outline-primary mt-4" @click="exporterAuditCSV">CSV</button>
+              <div class="col-md-2 d-flex align-items-end gap-1">
+                <button class="btn btn-primary btn-sm" @click="chargerAudit">Filtrer</button>
+                <button class="btn btn-outline-primary btn-sm" @click="exporterAuditCSV">CSV</button>
               </div>
             </div>
+            <div v-if="auditFiltre.entiteId" class="alert alert-info py-2 mb-2">
+              <small>Cible filtrée : <strong>{{ auditFiltre.entiteId }}</strong></small>
+              <button class="btn btn-sm btn-link p-0 ms-2" @click="auditFiltre.entiteId = ''">Retirer ce filtre</button>
+            </div>
             <div class="table-responsive">
-              <table class="table table-sm table-hover">
-                <thead>
+              <table class="table table-sm table-hover align-middle">
+                <thead class="table-light">
                   <tr>
-                    <th>Date</th>
-                    <th>Utilisateur</th>
-                    <th>Entité</th>
-                    <th>Action</th>
-                    <th>Détails</th>
+                    <th style="width:140px;">Date</th>
+                    <th style="width:130px;">Utilisateur</th>
+                    <th style="width:110px;">Action</th>
+                    <th>Cible</th>
+                    <th>Résumé</th>
+                    <th style="width:60px;"></th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="log in auditLogsFiltres" :key="log.id">
-                    <td>{{ formatDateHeure(log.date) }}</td>
-                    <td>{{ log.utilisateurNom }}</td>
-                    <td>{{ log.entite }}</td>
-                    <td>{{ log.action }}</td>
-                    <td>{{ log.details }}</td>
+                    <td><small>{{ formatDateAudit(log.date) }}</small></td>
+                    <td><small>{{ log.utilisateurNom }}</small></td>
+                    <td>
+                      <span class="badge" :class="getActionBadgeClass(log.action)">
+                        {{ getActionLabel(log.action) }}
+                      </span>
+                    </td>
+                    <td><small>{{ getCibleLabel(log) }}</small></td>
+                    <td><small>{{ getResumeLog(log) }}</small></td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary" @click="ouvrirDetailLog(log)" title="Détails">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </td>
                   </tr>
                   <tr v-if="auditLogsFiltres.length === 0">
-                    <td colspan="5" class="text-center">Aucune entrée trouvée</td>
+                    <td colspan="6" class="text-center text-muted">Aucune entrée trouvée</td>
                   </tr>
                 </tbody>
               </table>
+            </div>
+
+            <div v-if="logDetailVisible && logDetail" class="modal fade show" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5);">
+              <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title">
+                      Détail — {{ getActionLabel(logDetail.action) }} sur {{ getCibleLabel(logDetail) }}
+                    </h5>
+                    <button type="button" class="btn-close" @click="logDetailVisible = false"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p class="text-muted mb-2">
+                      <small><strong>Date :</strong> {{ formatDateAudit(logDetail.date) }}
+                        · <strong>Utilisateur :</strong> {{ logDetail.utilisateurNom }}</small>
+                    </p>
+                    <hr>
+                    <div v-if="!logDetail.changes || logDetail.changes.length === 0">
+                      <p>{{ logDetail.summary || getResumeLog(logDetail) }}</p>
+                    </div>
+                    <div v-else>
+                      <h6>Modifications ({{ logDetail.changes.length }})</h6>
+                      <table class="table table-sm">
+                        <thead class="table-light">
+                          <tr><th>Champ</th><th>Ancienne valeur</th><th>Nouvelle valeur</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr v-for="(ch, i) in logDetail.changes" :key="i">
+                            <td><code>{{ ch.field }}</code></td>
+                            <td class="text-danger"><small>{{ formatValeurAudit(ch.from) }}</small></td>
+                            <td class="text-success"><small>{{ formatValeurAudit(ch.to) }}</small></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button class="btn btn-secondary" @click="logDetailVisible = false">Fermer</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -555,47 +589,194 @@
               </div>
             </div>
           </div>
-          <!-- Congés -->
-          <div v-show="sousOnglet === 'admin-conges'">
-            <h4>Paramètres des congés</h4>
-            <div class="row">
-              <div class="col-md-4">
-                <label>Jours de vacances annuels</label>
-                <input type="number" class="form-control" v-model.number="paramsConges.joursVacancesAnnuels" min="0" max="52">
-              </div>
-              <div class="col-md-4">
-                <label>Jours ouvrables par mois</label>
-                <input type="number" class="form-control" v-model.number="paramsConges.joursOuvrablesMois" min="1" max="31">
-              </div>
-              <div class="col-md-4">
-                <label>Plafond avance mois (% du salaire)</label>
-                <input type="number" class="form-control" v-model.number="paramsConges.plafondAvanceMois" min="0" max="100">
-              </div>
-            </div>
-            <button class="btn btn-primary mt-3" @click="sauvegarderParamsConges">Sauvegarder</button>
-          </div>
+          
+        </div>
         </div>
 
         
 
-        <!-- ==================== PRODUCTION ==================== -->
-        <div v-else-if="activeGroup === 'production'">
+        <!-- ==================== TRAVAILLEURS ==================== -->
+        <div v-else-if="activeGroup === 'travailleurs'">
           <ul class="nav nav-tabs">
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'prod-sites' }" href="#" @click.prevent="sousOnglet = 'prod-sites'">Sites de stockage</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'prod-carburant' }" href="#" @click.prevent="sousOnglet = 'prod-carburant'">Émissions CO₂ et carburant</a></li>
-            <li class="nav-item">
-              <a class="nav-link" :class="{ active: sousOnglet === 'prod-conditionnements' }" href="#" @click.prevent="sousOnglet = 'prod-conditionnements'">Conditionnements</a>
-            </li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'prod-parcelles' }" href="#" @click.prevent="sousOnglet = 'prod-parcelles'">Parcelles</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'trav-departements' }" href="#" @click.prevent="sousOnglet = 'trav-departements'">Départements</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'trav-postes' }" href="#" @click.prevent="sousOnglet = 'trav-postes'">Postes de travail</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'trav-conges' }" href="#" @click.prevent="sousOnglet = 'trav-conges'">Congés</a></li>
           </ul>
           <div class="tab-content p-3 bg-white border rounded-bottom">
-            <!-- Sites -->
-            <div v-show="sousOnglet === 'prod-sites'">
-              <h4>Sites de stockage</h4><p class="text-muted">Un seul site peut être le site de production.</p>
-              <table class="table"><thead><tr><th>Nom</th><th>Site de production</th><th></th></tr></thead><tbody><tr v-for="(site, index) in sites" :key="site.id || index"><td><input type="text" class="form-control" v-model="site.nom"></td><td><input type="radio" :value="true" v-model="site.estProduction" @change="checkProduction(site)"> Oui</td><td><button class="btn btn-sm btn-danger" @click="supprimerSite(index)">Suppr.</button></td></tr></tbody></table>
+            <div v-show="sousOnglet === 'trav-departements'">
+              <h4>Départements</h4>
+              <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Les postes budgétaires de salaire (ex: "Salaire - Production") sont automatiquement créés et synchronisés avec ces départements. Ils apparaissent dans Finance > Postes budgétaires (lecture seule).
+              </div>
+              <table class="table table-sm">
+                <thead>
+                  <tr><th>Nom du département</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(dep, index) in departements" :key="index">
+                    <td>
+                      <input type="text" class="form-control" v-model="departements[index]" @change="onDepartementChange(index, $event)">
+                    </td>
+                    <td>
+                      <button class="btn btn-sm btn-danger" @click="supprimerDepartement(index)">Supprimer</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <button class="btn btn-success" @click="ajouterDepartement">Ajouter un département</button>
+              <button class="btn btn-primary ms-2" @click="sauvegarderDepartements">Sauvegarder</button>
+
+              <div v-if="modalRemplacementDepartement" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Remplacer le département</h5>
+                      <button type="button" class="btn-close" @click="modalRemplacementDepartement = null"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p>Le département <strong>{{ departementASupprimer }}</strong> va être supprimé. Veuillez choisir un département de remplacement pour les travailleurs et les écritures associées :</p>
+                      <select class="form-select" v-model="departementRemplacement">
+                        <option v-for="dep in departementsSauf(departementASupprimer)" :key="dep" :value="dep">{{ dep }}</option>
+                      </select>
+                    </div>
+                    <div class="modal-footer">
+                      <button class="btn btn-secondary" @click="modalRemplacementDepartement = null">Annuler</button>
+                      <button class="btn btn-danger" @click="confirmerSuppressionDepartement">Supprimer et remplacer</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-show="sousOnglet === 'trav-postes'">
+              <h4>Postes de travail (fonctions)</h4>
+              <p class="text-muted">Ces postes seront disponibles lors de la création des travailleurs.</p>
+              <div v-for="(poste, index) in postesTravail" :key="index" class="input-group mb-2">
+                <input type="text" class="form-control" v-model="postesTravail[index]">
+                <button class="btn btn-outline-danger" @click="supprimerPosteTravail(index)">×</button>
+              </div>
+              <button class="btn btn-success" @click="ajouterPosteTravail">Ajouter</button>
+              <button class="btn btn-primary ms-2" @click="sauvegarderPostesTravail">Sauvegarder</button>
+            </div>
+
+            <div v-show="sousOnglet === 'trav-conges'">
+              <h4>Paramètres des congés</h4>
+              <div class="row">
+                <div class="col-md-4">
+                  <label>Jours de vacances annuels</label>
+                  <input type="number" class="form-control" v-model.number="paramsConges.joursVacancesAnnuels" min="0" max="52">
+                </div>
+                <div class="col-md-4">
+                  <label>Jours ouvrables par mois</label>
+                  <input type="number" class="form-control" v-model.number="paramsConges.joursOuvrablesMois" min="1" max="31">
+                </div>
+                <div class="col-md-4">
+                  <label>Plafond avance mois (% du salaire)</label>
+                  <input type="number" class="form-control" v-model.number="paramsConges.plafondAvanceMois" min="0" max="100">
+                </div>
+              </div>
+              <button class="btn btn-primary mt-3" @click="sauvegarderParamsConges">Sauvegarder</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STOCK ==================== -->
+        <div v-else-if="activeGroup === 'stock'">
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'stock-sites' }" href="#" @click.prevent="sousOnglet = 'stock-sites'">Sites de stockage</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'stock-conditionnements' }" href="#" @click.prevent="sousOnglet = 'stock-conditionnements'">Conditionnements</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'stock-articles' }" href="#" @click.prevent="sousOnglet = 'stock-articles'">Articles de fourniture</a></li>
+          </ul>
+          <div class="tab-content p-3 bg-white border rounded-bottom">
+            <div v-show="sousOnglet === 'stock-sites'">
+              <h4>Sites de stockage</h4>
+              <p class="text-muted">Un seul site peut être le site de production.</p>
+              <table class="table">
+                <thead><tr><th>Nom</th><th>Site de production</th><th></th></tr></thead>
+                <tbody>
+                  <tr v-for="(site, index) in sites" :key="site.id || index">
+                    <td><input type="text" class="form-control" v-model="site.nom"></td>
+                    <td><input type="radio" :value="true" v-model="site.estProduction" @change="checkProduction(site)"> Oui</td>
+                    <td><button class="btn btn-sm btn-danger" @click="supprimerSite(index)">Suppr.</button></td>
+                  </tr>
+                </tbody>
+              </table>
               <button class="btn btn-success" @click="ajouterSite">Ajouter un site</button>
               <button class="btn btn-primary ms-2" @click="sauvegarderSites">Sauvegarder</button>
             </div>
+
+            <div v-show="sousOnglet === 'stock-conditionnements'">
+              <h4>Conditionnements</h4>
+              <div v-for="(cond, cIdx) in conditionnements" :key="cond.id || cIdx" class="card mb-3">
+                <div class="card-header d-flex gap-2 align-items-center">
+                  <input type="text" class="form-control" v-model="cond.nom" placeholder="Nom">
+                  <input type="text" class="form-control" v-model="cond.code" placeholder="Code">
+                  <input type="number" step="0.01" class="form-control" v-model.number="cond.capaciteL" placeholder="Litres" style="width:100px;">
+                  <div class="form-check ms-2">
+                    <input class="form-check-input" type="checkbox" v-model="cond.retour_possible">
+                    <label class="form-check-label">Retour possible</label>
+                  </div>
+                  <button class="btn btn-sm btn-danger" @click="supprimerConditionnement(cIdx)">Suppr.</button>
+                </div>
+                <div class="card-body">
+                  <h6>Composants (fournitures nécessaires)</h6>
+                  <table class="table table-sm">
+                    <thead><tr><th>Article</th><th>Quantité</th><th></th></tr></thead>
+                    <tbody>
+                      <tr v-for="(comp, compIdx) in getComposantsConditionnement(cond.id)" :key="compIdx">
+                        <td>
+                          <select class="form-select" v-model="comp.article_fourniture_id">
+                            <option v-for="art in articlesFourniture" :key="art.id" :value="art.id">{{ art.nom }} ({{ art.unite }})</option>
+                          </select>
+                        </td>
+                        <td><input type="number" step="1" class="form-control" v-model.number="comp.quantite"></td>
+                        <td><button class="btn btn-outline-danger" @click="supprimerComposantConditionnement(cond.id, compIdx)">×</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <button class="btn btn-sm btn-secondary" @click="ajouterComposantConditionnement(cond.id)">+ Ajouter un composant</button>
+                </div>
+              </div>
+              <button class="btn btn-success mb-3" @click="ajouterConditionnement">Ajouter un conditionnement</button>
+              <button class="btn btn-primary" @click="sauvegarderConditionnements">Sauvegarder tout</button>
+            </div>
+
+            <div v-show="sousOnglet === 'stock-articles'">
+              <h4>Articles de fourniture</h4>
+              <table class="table">
+                <thead><tr><th>Nom</th><th>Type</th><th>Unité</th><th>Seuil alerte</th><th>Actif</th><th></th></tr></thead>
+                <tbody>
+                  <tr v-for="(art, aIdx) in articlesFourniture" :key="art.id || aIdx">
+                    <td><input type="text" class="form-control" v-model="art.nom"></td>
+                    <td>
+                      <select class="form-select" v-model="art.type">
+                        <option value="contenant_vide">Bidon vide</option>
+                        <option value="etiquette">Étiquette</option>
+                        <option value="bouchon">Bouchon</option>
+                        <option value="autre">Autre</option>
+                      </select>
+                    </td>
+                    <td><input type="text" class="form-control" v-model="art.unite"></td>
+                    <td><input type="number" class="form-control" v-model.number="art.seuil_alerte"></td>
+                    <td><input type="checkbox" v-model="art.actif"></td>
+                    <td><button class="btn btn-sm btn-danger" @click="supprimerArticleFourniture(aIdx)">×</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <button class="btn btn-success" @click="ajouterArticleFourniture">Ajouter un article</button>
+              <button class="btn btn-primary ms-2" @click="sauvegarderArticlesFourniture">Sauvegarder</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== PRODUCTION ==================== -->
+        <div v-else-if="activeGroup === 'production'">
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'prod-carburant' }" href="#" @click.prevent="sousOnglet = 'prod-carburant'">Émissions CO₂ et carburant</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'prod-objectifs' }" href="#" @click.prevent="sousOnglet = 'prod-objectifs'">Objectifs de production</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'prod-parcelles' }" href="#" @click.prevent="sousOnglet = 'prod-parcelles'">Parcelles</a></li>          </ul>
+          <div class="tab-content p-3 bg-white border rounded-bottom">
+           
             
             <!-- ONGLET CARBURANT -->
               <div v-show="sousOnglet === 'prod-carburant'">
@@ -710,70 +891,69 @@
                 <button class="btn btn-success" @click="ajouterRegleIndirecte">Ajouter une règle</button>
                 <button class="btn btn-primary ms-2" @click="sauvegarderReglesIndirectes">Sauvegarder</button>
             </div>
-            <div v-show="sousOnglet === 'prod-conditionnements'">
-            <h4>Conditionnements</h4>
-            <div v-for="(cond, cIdx) in conditionnements" :key="cond.id || cIdx" class="card mb-3">
-              <div class="card-header d-flex gap-2 align-items-center">
-                <input type="text" class="form-control" v-model="cond.nom" placeholder="Nom">
-                <input type="text" class="form-control" v-model="cond.code" placeholder="Code">
-                <input type="number" step="0.01" class="form-control" v-model.number="cond.capaciteL" placeholder="Litres" style="width:100px;">
-                <div class="form-check ms-2">
-                  <input class="form-check-input" type="checkbox" v-model="cond.retour_possible">
-                  <label class="form-check-label">Retour possible</label>
-                </div>
-                <button class="btn btn-sm btn-danger" @click="supprimerConditionnement(cIdx)">Suppr.</button>
-              </div>
-              <div class="card-body">
-                <h6>Composants (fournitures nécessaires)</h6>
-                <table class="table table-sm">
-                  <thead><tr><th>Article</th><th>Quantité</th><th></th></tr></thead>
-                  <tbody>
-                    <tr v-for="(comp, compIdx) in getComposantsConditionnement(cond.id)" :key="compIdx">
-                      <td>
-                        <select class="form-select" v-model="comp.article_fourniture_id">
-                          <option v-for="art in articlesFourniture" :key="art.id" :value="art.id">{{ art.nom }} ({{ art.unite }})</option>
-                        </select>
-                      </td>
-                      <td>
-                        <input type="number" step="1" class="form-control" v-model.number="comp.quantite">
-                      </td>
-                      <td>
-                        <button class="btn btn-outline-danger" @click="supprimerComposantConditionnement(cond.id, compIdx)">×</button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <button class="btn btn-sm btn-secondary" @click="ajouterComposantConditionnement(cond.id)">+ Ajouter un composant</button>
-              </div>
-            </div>
-            <button class="btn btn-success mb-3" @click="ajouterConditionnement">Ajouter un conditionnement</button>
-            <button class="btn btn-primary" @click="sauvegarderConditionnements">Sauvegarder tout</button>
-
-            <hr>
-            <h4>Articles de fourniture</h4>
-            <table class="table">
-              <thead><tr><th>Nom</th><th>Type</th><th>Unité</th><th>Seuil alerte</th><th>Actif</th><th></th></tr></thead>
-              <tbody>
-                <tr v-for="(art, aIdx) in articlesFourniture" :key="art.id || aIdx">
-                  <td><input type="text" class="form-control" v-model="art.nom"></td>
-                  <td>
-                    <select class="form-select" v-model="art.type">
-                      <option value="contenant_vide">Bidon vide</option>
-                      <option value="etiquette">Étiquette</option>
-                      <option value="bouchon">Bouchon</option>
-                      <option value="autre">Autre</option>
+            <div v-show="sousOnglet === 'prod-objectifs'">
+              <template v-if="objectifsReady">
+                <h4>Objectifs de production</h4>
+                <div class="row mb-3">
+                  <div class="col-md-3">
+                    <label>Année</label>
+                    <select v-model="objectifAnnee" class="form-select" @change="chargerObjectifs">
+                      <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
                     </select>
-                  </td>
-                  <td><input type="text" class="form-control" v-model="art.unite"></td>
-                  <td><input type="number" class="form-control" v-model.number="art.seuil_alerte"></td>
-                  <td><input type="checkbox" v-model="art.actif"></td>
-                  <td><button class="btn btn-sm btn-danger" @click="supprimerArticleFourniture(aIdx)">×</button></td>
-                </tr>
-              </tbody>
-            </table>
-            <button class="btn btn-success" @click="ajouterArticleFourniture">Ajouter un article</button>
-            <button class="btn btn-primary ms-2" @click="sauvegarderArticlesFourniture">Sauvegarder</button>
-          </div>
+                  </div>
+                  <div class="col-md-3">
+                    <label>Devise d'affichage</label>
+                    <select v-model="deviseSaisie" class="form-select" @change="chargerObjectifs">
+                      <option value="CDF">CDF</option>
+                      <option value="USD" :disabled="!tauxMensuelsDisponibles">USD</option>
+                    </select>
+                    <small v-if="deviseSaisie==='USD' && !tauxMensuelsDisponibles" class="text-danger">Taux mensuels incomplets</small>
+                  </div>
+                  <div class="col-md-3 mt-4">
+                    <button class="btn btn-primary" @click="sauvegarderObjectifs">Sauvegarder</button>
+                  </div>
+                </div>
+                <div class="table-responsive" style="max-height: 70vh;">
+                  <table class="table table-sm table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Domaine</th>
+                        <th v-for="m in moisNoms" :key="m" class="text-center">{{ m }}</th>
+                        <th class="text-center">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="domaine in domainesObjectifsProduction" :key="domaine.value">
+                        <td class="text-nowrap">
+                          {{ domaine.label }}
+                          <i class="bi bi-lightning-fill ms-2" style="cursor:pointer;" title="Appliquer à tous les mois"
+                            @click="fillAllMonths(domaine.value)"></i>
+                        </td>
+                        <td v-for="idx in 12" :key="idx">
+                          <template v-if="domaine.saisissable">
+                            <input type="text" class="form-control form-control-sm text-end no-spinner"
+                                  :value="formatCellValue(objectifsParDomaine[domaine.value][idx-1], domaine, idx-1)"
+                                  @change="updateObjectif(domaine.value, idx-1, $event.target.value)"
+                                  @focus="$event.target.select()"
+                                  @keypress="isNumberKey($event)">
+                          </template>
+                          <template v-else>
+                            <div class="text-end px-1" style="background:#f0f0f0; line-height:2;">
+                              {{ formatCellValue(lignesCalculees[domaine.value][idx-1], domaine, idx-1) }}
+                            </div>
+                          </template>
+                        </td>
+                        <td class="text-end">
+                          <strong>{{ formatCellValue(totauxParDomaine[domaine.value], domaine) }}</strong>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+              <div v-else class="text-center p-3">Chargement des objectifs…</div>
+            </div>
+
             <!-- Parcelles -->
             <div v-show="sousOnglet === 'prod-parcelles'">
               <h4>Parcelles</h4>
@@ -815,10 +995,11 @@
           <ul class="nav nav-tabs">
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-secteurs' }" href="#" @click.prevent="sousOnglet = 'ventes-secteurs'">Secteurs</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-tarifs' }" href="#" @click.prevent="sousOnglet = 'ventes-tarifs'">Tarifs</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-modes-paiement' }" href="#" @click.prevent="sousOnglet = 'ventes-modes-paiement'">Modes de paiement</a></li>
+            
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-types-clients' }" href="#" @click.prevent="sousOnglet = 'ventes-types-clients'">Types de clients</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-tolerance' }" href="#" @click.prevent="sousOnglet = 'ventes-tolerance'">Tolérance</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-bonus' }" href="#" @click.prevent="sousOnglet = 'ventes-bonus'">Bonus & objectifs vendeur</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-objectifs' }" href="#" @click.prevent="sousOnglet = 'ventes-objectifs'">Objectifs commerciaux</a></li>
           </ul>
           <div class="tab-content p-3 bg-white border rounded-bottom">
             <!-- Secteurs -->
@@ -860,14 +1041,8 @@
             </table>
             <button class="btn btn-success" @click="ajouterTarif">Ajouter</button>
             <button class="btn btn-primary ms-2" @click="sauvegarderTarifs">Sauvegarder</button>
-        </div>
-            <!-- Modes de paiement -->
-            <div v-show="sousOnglet === 'ventes-modes-paiement'">
-              <h4>Modes de paiement</h4>
-              <button class="btn btn-success mb-3" @click="ajouterModePaiement">Ajouter</button>
-              <div v-for="(m, index) in modesPaiement" :key="index" class="input-group mb-2"><input type="text" class="form-control" v-model="modesPaiement[index].nom"><button class="btn btn-outline-danger" @click="supprimerModePaiement(index)">×</button></div>
-              <button class="btn btn-primary" @click="sauvegarderModesPaiement">Sauvegarder</button>
             </div>
+
             <!-- Types de clients -->
             <div v-show="sousOnglet === 'ventes-types-clients'">
               <h4>Types de clients</h4>
@@ -948,125 +1123,84 @@
               </div>
               <button class="btn btn-primary" @click="sauvegarderBonusMensuel">Sauvegarder</button>
             </div>
-          </div>
-        </div>
 
-        <!-- ==================== CAISSE & BANQUE ==================== -->
-        <div v-else-if="activeGroup === 'caisse_banque'">
-          <ul class="nav nav-tabs">
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'caisse-caisses' }" href="#" @click.prevent="sousOnglet = 'caisse-caisses'">Caisses</a></li>
-            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'caisse-banques' }" href="#" @click.prevent="sousOnglet = 'caisse-banques'">Banques & Règles</a></li>
-          </ul>
-          <div class="tab-content p-3 bg-white border rounded-bottom">
-            <!-- Caisses -->
-            <div v-show="sousOnglet === 'caisse-caisses'">
-              <h4>Gestion des caisses</h4>
-              <button class="btn btn-success mb-3" @click="ouvrirModalCaisse(null)">➕ Nouvelle caisse</button>
-
-              <div class="table-responsive">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr>
-                      <th>Nom</th>
-                      <th>Sous-caisses</th>
-                      <th>Utilisateurs</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="caisse in caisses" :key="caisse.id">
-                      <td>{{ caisse.nom }}</td>
-                      <td>
-                        <span v-for="(sc, idx) in getSousCaissesForCaisse(caisse.id)" :key="sc.id">
-                          {{ sc.nom }} ({{ sc.devise }})<span v-if="idx < getSousCaissesForCaisse(caisse.id).length - 1">, </span>
-                        </span>
-                        <span v-if="getSousCaissesForCaisse(caisse.id).length === 0">—</span>
-                      </td>
-                      <td>
-                        <span v-for="(user, idx) in getUtilisateursForCaisse(caisse.id)" :key="user.id">
-                          {{ user.nom }} ({{ user.role }})<span v-if="idx < getUtilisateursForCaisse(caisse.id).length - 1">, </span>
-                        </span>
-                        <span v-if="getUtilisateursForCaisse(caisse.id).length === 0">—</span>
-                      </td>
-                      <td>
-                        <button class="btn btn-sm btn-warning me-1" @click="ouvrirModalCaisse(caisse)">✏️ Modifier</button>
-                        <button class="btn btn-sm btn-danger" @click="supprimerCaisse(caisse.id)">🗑️ Supprimer</button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <!-- Banques & Règles -->
-            <div v-show="sousOnglet === 'caisse-banques'">
-              <h4>Comptes bancaires</h4>
-              <button class="btn btn-success mb-3" @click="ajouterCompte">➕ Nouveau compte</button>
-              <div class="table-responsive">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr><th>Nom</th><th>Titulaire</th><th>Numéro</th><th>Devise</th><th>Solde initial</th><th>Actions</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="c in comptesBancaires" :key="c.id">
-                      <td><input type="text" class="form-control" v-model="c.nom"></td>
-                      <td><input type="text" class="form-control" v-model="c.titulaire"></td>
-                      <td><input type="text" class="form-control" v-model="c.numero"></td>
-                      <td>
-                        <select class="form-select" v-model="c.devise">
-                          <option value="USD">USD</option>
-                          <option value="CDF">CDF</option>
-                        </select>
-                      </td>
-                      <td><input type="number" step="0.01" class="form-control" v-model.number="c.solde_initial"></td>
-                      <td><button class="btn btn-sm btn-danger" @click="supprimerCompteBancaire(c.id)">Suppr</button></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <button class="btn btn-primary" @click="sauvegarderComptes">Sauvegarder les comptes</button>
-
-              <h4 class="mt-4">Règles d'affectation automatique</h4>
-              <p class="text-muted">Associez un mot-clé (présent dans le libellé) à un poste budgétaire pour affecter automatiquement les mouvements importés.</p>
-              <button class="btn btn-success mb-3" @click="ajouterRegle">➕ Nouvelle règle</button>
-              <div class="table-responsive">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr><th>Compte</th><th>Mot-clé</th><th>Poste</th><th>Actif</th><th>Actions</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="r in reglesAffectation" :key="r.id">
-                      <td>
-                        <select class="form-select" v-model="r.compte_id">
-                          <option v-for="c in comptesBancaires" :key="c.id" :value="c.id">{{ c.nom }}</option>
-                        </select>
-                      </td>
-                      <td><input type="text" class="form-control" v-model="r.mot_cle"></td>
-                      <td>
-                        <select class="form-select" v-model="r.poste_id">
-                          <option v-for="p in postesBudgetaires" :key="p.id" :value="p.id">{{ p.nom }}</option>
-                        </select>
-                      </td>
-                      <td><input type="checkbox" v-model="r.actif"></td>
-                      <td><button class="btn btn-sm btn-danger" @click="supprimerRegle(r.id)">Suppr</button></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <button class="btn btn-primary" @click="sauvegarderRegles">Sauvegarder les règles</button>
+            <div v-show="sousOnglet === 'ventes-objectifs'">
+              <template v-if="objectifsReady">
+                <h4>Objectifs commerciaux</h4>
+                <div class="row mb-3">
+                  <div class="col-md-3">
+                    <label>Année</label>
+                    <select v-model="objectifAnnee" class="form-select" @change="chargerObjectifs">
+                      <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label>Devise d'affichage</label>
+                    <select v-model="deviseSaisie" class="form-select" @change="chargerObjectifs">
+                      <option value="CDF">CDF</option>
+                      <option value="USD" :disabled="!tauxMensuelsDisponibles">USD</option>
+                    </select>
+                    <small v-if="deviseSaisie==='USD' && !tauxMensuelsDisponibles" class="text-danger">Taux mensuels incomplets</small>
+                  </div>
+                  <div class="col-md-3 mt-4">
+                    <button class="btn btn-primary" @click="sauvegarderObjectifs">Sauvegarder</button>
+                  </div>
+                </div>
+                <div class="table-responsive" style="max-height: 70vh;">
+                  <table class="table table-sm table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Domaine</th>
+                        <th v-for="m in moisNoms" :key="m" class="text-center">{{ m }}</th>
+                        <th class="text-center">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="domaine in domainesObjectifsVentes" :key="domaine.value">
+                        <td class="text-nowrap">
+                          {{ domaine.label }}
+                          <i class="bi bi-lightning-fill ms-2" style="cursor:pointer;" title="Appliquer à tous les mois"
+                            @click="fillAllMonths(domaine.value)"></i>
+                        </td>
+                        <td v-for="idx in 12" :key="idx">
+                          <template v-if="domaine.saisissable">
+                            <input type="text" class="form-control form-control-sm text-end no-spinner"
+                                  :value="formatCellValue(objectifsParDomaine[domaine.value][idx-1], domaine, idx-1)"
+                                  @change="updateObjectif(domaine.value, idx-1, $event.target.value)"
+                                  @focus="$event.target.select()"
+                                  @keypress="isNumberKey($event)">
+                          </template>
+                          <template v-else>
+                            <div class="text-end px-1" style="background:#f0f0f0; line-height:2;">
+                              {{ formatCellValue(lignesCalculees[domaine.value][idx-1], domaine, idx-1) }}
+                            </div>
+                          </template>
+                        </td>
+                        <td class="text-end">
+                          <strong>{{ formatCellValue(totauxParDomaine[domaine.value], domaine) }}</strong>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+              <div v-else class="text-center p-3">Chargement des objectifs…</div>
             </div>
           </div>
         </div>
-
-        
 
         <!-- ==================== FINANCE ==================== -->
         <div v-else-if="activeGroup === 'finance'">
           <ul class="nav nav-tabs">
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-postes' }" href="#" @click.prevent="sousOnglet = 'finance-postes'">Postes budgétaires</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-analyse' }" href="#" @click.prevent="sousOnglet = 'finance-analyse'">Analyse analytique</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-taux' }" href="#" @click.prevent="sousOnglet = 'finance-taux'">Taux de change</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-projets' }" href="#" @click.prevent="sousOnglet = 'finance-projets'">Projets</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-journaux' }" href="#" @click.prevent="sousOnglet = 'finance-journaux'">Journaux</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-charges' }" href="#" @click.prevent="sousOnglet = 'finance-charges'">Impôts et charges</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'caisse-caisses' }" href="#" @click.prevent="sousOnglet = 'caisse-caisses'">Caisses</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'caisse-banques' }" href="#" @click.prevent="sousOnglet = 'caisse-banques'">Banques & Règles</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'ventes-modes-paiement' }" href="#" @click.prevent="sousOnglet = 'ventes-modes-paiement'">Modes de paiement</a></li>
           </ul>
           <div class="tab-content p-3 bg-white border rounded-bottom">
             <!-- Postes budgétaires -->
@@ -1283,6 +1417,137 @@
             </div>
           </div>
 
+            <!-- ★ NOUVEAU : Analyse analytique (déplacé depuis Administration) -->
+            <div v-show="sousOnglet === 'finance-analyse'">
+              <h4>Paramètres analytiques (catégorisation des coûts)</h4>
+              <p class="text-muted">
+                Associez les postes budgétaires à un projet, une catégorie de coût et un département.
+                Ces paramètres alimentent l'<strong>analyse financière du Tableau de bord</strong>.
+              </p>
+
+              <div class="row mb-3 align-items-end g-2">
+                <div class="col-md-2">
+                  <label class="form-label">Année</label>
+                  <select class="form-select" v-model.number="anneeAnalyse" @change="chargerParametresAnalytiques">
+                    <option v-for="a in anneesAnalyseDispo" :key="a" :value="a">{{ a }}</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Projet</label>
+                  <select class="form-select" v-model="projetAnalyseId" @change="chargerParametresAnalytiques">
+                    <option :value="null">— Sélectionner —</option>
+                    <option v-for="p in projets" :key="p.id" :value="p.id">{{ p.nom }}</option>
+                  </select>
+                </div>
+                <div class="col-md-7 text-end">
+                  <button class="btn btn-sm btn-outline-secondary" @click="ouvrirEditCategoriesAnalytiques">
+                    <i class="bi bi-gear"></i> Configurer les catégories
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-responsive" v-if="projetAnalyseId">
+                <table class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 30%;">Poste budgétaire</th>
+                      <th style="width: 15%;">Type d'analyse</th>
+                      <th style="width: 15%;">Catégorie de coût</th>
+                      <th style="width: 15%;">Département</th>
+                      <th style="width: 10%;">%</th>
+                      <th style="width: 10%;">Nature charge</th>
+                      <th style="width: 5%;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(p, idx) in parametresEnCours" :key="idx">
+                      <td>
+                        <select class="form-select form-select-sm" v-model="p.posteId">
+                          <option :value="null">— Sélectionner —</option>
+                          <option v-for="poste in postesBudgetairesAnalyse" :key="poste.id" :value="poste.id">
+                            {{ poste.nom }} ({{ poste.type === 'entree' ? 'Revenu' : 'Dépense' }})
+                          </option>
+                        </select>
+                      </td>
+                      <td>
+                        <select class="form-select form-select-sm" v-model="p.type_analyse">
+                          <option value="vente">Vente</option>
+                          <option value="charge">Charge</option>
+                        </select>
+                      </td>
+                      <td>
+                        <select class="form-select form-select-sm" v-model="p.categorie_cout">
+                          <option :value="null">—</option>
+                          <option v-for="c in categoriesAnalytiques" :key="c.code" :value="c.code">{{ c.label }}</option>
+                        </select>
+                      </td>
+                      <td>
+                        <input type="text" class="form-control form-control-sm" v-model="p.departement"
+                               list="departementsListe" placeholder="ex: Huilerie">
+                      </td>
+                      <td>
+                        <input type="number" class="form-control form-control-sm" v-model.number="p.pourcentage" min="0" max="100" step="1">
+                      </td>
+                      <td>
+                        <select class="form-select form-select-sm" v-model="p.nature_charge">
+                          <option :value="null">—</option>
+                          <option value="variable">Variable</option>
+                          <option value="fixe">Fixe</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-danger" @click="parametresEnCours.splice(idx, 1)">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <datalist id="departementsListe">
+                  <option v-for="d in departementsDispo" :key="d" :value="d"></option>
+                </datalist>
+                <button class="btn btn-sm btn-success" @click="ajouterParametre">
+                  <i class="bi bi-plus-circle"></i> Ajouter un paramètre
+                </button>
+                <button class="btn btn-sm btn-primary ms-2" @click="sauvegarderParametresAnalytiques" :disabled="!projetAnalyseId">
+                  <i class="bi bi-save"></i> Sauvegarder
+                </button>
+              </div>
+              <div v-else class="alert alert-info">Sélectionnez un projet pour gérer ses paramètres analytiques.</div>
+
+              <!-- Modal édition catégories -->
+              <teleport to="body">
+                <div v-if="editCategories" class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title">Catégories analytiques</h5>
+                        <button type="button" class="btn-close" @click="editCategories = false"></button>
+                      </div>
+                      <div class="modal-body">
+                        <table class="table table-sm">
+                          <thead><tr><th>Code</th><th>Libellé</th><th>Couleur</th><th></th></tr></thead>
+                          <tbody>
+                            <tr v-for="(c, idx) in categoriesAnalytiques" :key="idx">
+                              <td><input type="text" class="form-control form-control-sm" v-model="c.code" :disabled="true"></td>
+                              <td><input type="text" class="form-control form-control-sm" v-model="c.label"></td>
+                              <td><input type="color" class="form-control form-control-sm form-control-color" v-model="c.couleur"></td>
+                              <td><button class="btn btn-sm btn-outline-danger" :disabled="['achat','production','vente','admin'].includes(c.code)" @click="categoriesAnalytiques.splice(idx, 1)"><i class="bi bi-trash"></i></button></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                        <button class="btn btn-sm btn-success" @click="ajouterCategorie"><i class="bi bi-plus-circle"></i> Ajouter</button>
+                      </div>
+                      <div class="modal-footer">
+                        <button class="btn btn-secondary" @click="editCategories = false">Fermer</button>
+                        <button class="btn btn-primary" @click="sauvegarderCategories">Enregistrer</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </teleport>
+            </div>
+
             <!-- Taux de change -->
             <div v-show="sousOnglet === 'finance-taux'">
               <h4>Taux de change USD → CDF</h4>
@@ -1474,6 +1739,110 @@
                   </div>
               </div>
           </div>
+
+            <!-- ===== Caisses ===== -->
+            <div v-show="sousOnglet === 'caisse-caisses'">
+              <h4>Gestion des caisses</h4>
+              <button class="btn btn-success mb-3" @click="ouvrirModalCaisse(null)">➕ Nouvelle caisse</button>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr><th>Nom</th><th>Sous-caisses</th><th>Utilisateurs</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="caisse in caisses" :key="caisse.id">
+                      <td>{{ caisse.nom }}</td>
+                      <td>
+                        <span v-for="(sc, idx) in getSousCaissesForCaisse(caisse.id)" :key="sc.id">
+                          {{ sc.nom }} ({{ sc.devise }})<span v-if="idx < getSousCaissesForCaisse(caisse.id).length - 1">, </span>
+                        </span>
+                        <span v-if="getSousCaissesForCaisse(caisse.id).length === 0">—</span>
+                      </td>
+                      <td>
+                        <span v-for="(user, idx) in getUtilisateursForCaisse(caisse.id)" :key="user.id">
+                          {{ user.nom }} ({{ user.role }})<span v-if="idx < getUtilisateursForCaisse(caisse.id).length - 1">, </span>
+                        </span>
+                        <span v-if="getUtilisateursForCaisse(caisse.id).length === 0">—</span>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-warning me-1" @click="ouvrirModalCaisse(caisse)">✏️ Modifier</button>
+                        <button class="btn btn-sm btn-danger" @click="supprimerCaisse(caisse.id)">🗑️ Supprimer</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ===== Banques & Règles ===== -->
+            <div v-show="sousOnglet === 'caisse-banques'">
+              <h4>Comptes bancaires</h4>
+              <button class="btn btn-success mb-3" @click="ajouterCompte">➕ Nouveau compte</button>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr><th>Nom</th><th>Titulaire</th><th>Numéro</th><th>Devise</th><th>Solde initial</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="c in comptesBancaires" :key="c.id">
+                      <td><input type="text" class="form-control" v-model="c.nom"></td>
+                      <td><input type="text" class="form-control" v-model="c.titulaire"></td>
+                      <td><input type="text" class="form-control" v-model="c.numero"></td>
+                      <td>
+                        <select class="form-select" v-model="c.devise">
+                          <option value="USD">USD</option>
+                          <option value="CDF">CDF</option>
+                        </select>
+                      </td>
+                      <td><input type="number" step="0.01" class="form-control" v-model.number="c.solde_initial"></td>
+                      <td><button class="btn btn-sm btn-danger" @click="supprimerCompteBancaire(c.id)">Suppr</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <button class="btn btn-primary" @click="sauvegarderComptes">Sauvegarder les comptes</button>
+
+              <h4 class="mt-4">Règles d'affectation automatique</h4>
+              <p class="text-muted">Associez un mot-clé (présent dans le libellé) à un poste budgétaire pour affecter automatiquement les mouvements importés.</p>
+              <button class="btn btn-success mb-3" @click="ajouterRegle">➕ Nouvelle règle</button>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr><th>Compte</th><th>Mot-clé</th><th>Poste</th><th>Actif</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="r in reglesAffectation" :key="r.id">
+                      <td>
+                        <select class="form-select" v-model="r.compte_id">
+                          <option v-for="c in comptesBancaires" :key="c.id" :value="c.id">{{ c.nom }}</option>
+                        </select>
+                      </td>
+                      <td><input type="text" class="form-control" v-model="r.mot_cle"></td>
+                      <td>
+                        <select class="form-select" v-model="r.poste_id">
+                          <option v-for="p in postesBudgetaires" :key="p.id" :value="p.id">{{ p.nom }}</option>
+                        </select>
+                      </td>
+                      <td><input type="checkbox" v-model="r.actif"></td>
+                      <td><button class="btn btn-sm btn-danger" @click="supprimerRegle(r.id)">Suppr</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <button class="btn btn-primary" @click="sauvegarderRegles">Sauvegarder les règles</button>
+            </div>
+
+            <!-- ===== Modes de paiement ===== -->
+            <div v-show="sousOnglet === 'ventes-modes-paiement'">
+              <h4>Modes de paiement</h4>
+              <button class="btn btn-success mb-3" @click="ajouterModePaiement">Ajouter</button>
+              <div v-for="(m, index) in modesPaiement" :key="index" class="input-group mb-2">
+                <input type="text" class="form-control" v-model="modesPaiement[index].nom">
+                <button class="btn btn-outline-danger" @click="supprimerModePaiement(index)">×</button>
+              </div>
+              <button class="btn btn-primary" @click="sauvegarderModesPaiement">Sauvegarder</button>
+            </div>
+
           </div>
         </div>
       </div>
@@ -1585,7 +1954,7 @@
 import { db } from '../db';
 import apiService from '../services/api';
 import Papa from 'papaparse';
-import { getRolePermissions } from '../utils/permissions';
+
 import { recalculerEcrituresDate } from '../utils/taux';
 import { convertirMontants } from '../utils/taux';
 
@@ -1598,25 +1967,34 @@ export default {
       groupLabels: {
         admin: 'Administration',
         production: 'Production',
+        stock: 'Stock',
         ventes: 'Ventes',
-        caisse_banque: 'Caisse & Banque',
-        finance: 'Finance'
+        finance: 'Finance',
+        travailleurs: 'Travailleurs'
       },
       groupesDisponibles: [
         { id: 'admin', label: 'Administration' },
         { id: 'production', label: 'Production' },
+        { id: 'stock', label: 'Stock' },
         { id: 'ventes', label: 'Ventes' },
-        { id: 'caisse_banque', label: 'Caisse & Banque' },
-        { id: 'finance', label: 'Finance' }
+        { id: 'finance', label: 'Finance' },
+        { id: 'travailleurs', label: 'Travailleurs' }
       ],
       toleranceForm: { mode: 'pourcentage', valeur_pourcentage: 0.5, valeur_usd: 1, valeur_cdf: 500 },
       bonusRegles: {},
       vendeurs: [],
-      sousOnglet: 'admin-utilisateurs',
+      sousOnglet: 'admin-profils',
+      anneeAnalyse: new Date().getFullYear(),
+      anneesAnalyseDispo: [2024, 2025, 2026, 2027, 2028, 2029, 2030],
+      projets: [],
+      projetAnalyseId: null,
+      parametresEnCours: [],
+      postesBudgetairesAnalyse: [],
+      categoriesAnalytiques: [],
+      departementsDispo: [],
+      editCategories: false,
       sousOngletTaux: 'mois',
-      modules: ['recolte', 'production', 'stocks', 'clients','ventes', 'caisses', 'budgets', 'reglages', 'factures', 'travailleurs', 'banque', 'comptabilite'],
-      rolesArray: [],
-      permissionsGroupes: {},
+      modules: ['recolte', 'production', 'stocks', 'clients', 'factures', 'ventes', 'caisses', 'budgets', 'analyse_couts', 'reglages', 'travailleurs', 'banque', 'manuel'],
       sites: [],
       parcelles: [],
       secteurs: [],
@@ -1625,6 +2003,7 @@ export default {
       paramsConges: { joursVacancesAnnuels: 26, joursOuvrablesMois: 26, plafondAvanceMois: 80 },
       prochainCodeTarif: 'A',
       utilisateurs: [],
+      responsablesClients: [],
       caisses: [],
       sousCaisses: [],
       modesPaiement: [],
@@ -1651,9 +2030,7 @@ export default {
       modalUtilisateur: false,
       utilisateurEnEdition: null,
       utilisateurForm: { nom: '', login: '', mot_de_passe: '', role: '' },
-      modalCaissesUtilisateur: false,
-      utilisateurCourant: null,
-      caissesSelectionnees: [],
+      
       anneeTaux: new Date().getFullYear(),
       annees: [2024, 2025, 2026, 2027],
       moisTaux: new Date().getMonth() + 1,
@@ -1722,8 +2099,11 @@ export default {
         dateFin: '',
         utilisateurId: '',
         entite: '',
+        entiteId: '',
         action: ''
       },
+      logDetailVisible: false,
+      logDetail: null,
       auditLogs: [],
       objectifsReady: false,
       entitesAuditees: ['caisses', 'sous_caisses', 'caisse_utilisateurs', 'utilisateurs', 'postes_budgetaires', 'budget_versions', 'stocks', 'lots', 'production_lot', 'factures', 'clients', 'taux_change', 'taux_change_mensuel', 'projets', 'affectations_projet', 'plan_comptable', 'journaux', 'reglages'],
@@ -1732,17 +2112,25 @@ export default {
       conditionnementComposants: [],
     };
   },
- computed: {
+
+  watch: {
+      anneeAnalyse() {
+          this.chargerDonneesAnalyse().then(() => {
+              if (this.projetAnalyseId) this.chargerParametresAnalytiques();
+          });
+      },
+  },
+
+  computed: {
   utilisateursNonAffectes() {
     const idsAffectes = this.caisseUtilisateurs.map(u => u.utilisateurId);
     return this.utilisateurs.filter(u => !idsAffectes.includes(u.id));
   },
   utilisateursEligiblesPourCaisse() {
-    // Récupère les noms des rôles qui ont la permission 'caisses' >= 'ecriture'
-    const rolesPermis = this.rolesArray
-      .filter(r => r.permissions?.caisses === 'ecriture' || r.permissions?.caisses === 'ecriture_apres_cloture')
-      .map(r => r.nom);
-    return this.utilisateurs.filter(u => rolesPermis.includes(u.role));
+    return this.utilisateurs.filter(u => {
+      const p = u.permissions || {};
+      return p.caisses === 'ecriture' || p.caisses === 'ecriture_apres_cloture';
+    });
   },
   domainesObjectifsDisponibles() {
       const fixes = [
@@ -1824,9 +2212,8 @@ export default {
   utilisateursEligibles() {
     const idsAffectes = this.caisseUtilisateurs.map(u => u.utilisateurId);
     return this.utilisateurs.filter(u => {
-      const role = this.rolesArray.find(r => r.nom === u.role);
-      const perm = role?.permissions?.caisses;
-      return (perm === 'ecriture' || perm === 'ecriture_apres_cloture') && !idsAffectes.includes(u.id);
+      const p = u.permissions || {};
+      return (p.caisses === 'ecriture' || p.caisses === 'ecriture_apres_cloture') && !idsAffectes.includes(u.id);
     });
   },
   sommeProjets() {
@@ -1861,8 +2248,22 @@ export default {
   domainesObjectifsAvecDonnees() {
       return this.domainesObjectifsDisponibles.filter(d => d.value in this.objectifsParDomaine);
   },
+  domainesObjectifsProduction() {
+      const cles = ['Regimes', 'TauxFruits', 'TauxExtraction', 'TauxGlobal', 'Huile', 'Acidite'];
+      return this.domainesObjectifsAvecDonnees.filter(d =>
+          cles.includes(d.value) || d.value.startsWith('Conso')
+      );
+  },
+  domainesObjectifsVentes() {
+      const cles = ['VolumeVentes', 'PrixMoyenVente', 'Ventes'];
+      return this.domainesObjectifsAvecDonnees.filter(d => cles.includes(d.value));
+  },
   auditLogsFiltres() {
-      return this.auditLogs;
+      let logs = this.auditLogs;
+      if (this.auditFiltre.entiteId) {
+        logs = logs.filter(l => l.entiteId === this.auditFiltre.entiteId);
+      }
+      return logs;
     },
     postesDepenses() {
         let liste = this.postesBudgetairesSettings.filter(p => p.type === 'sortie');
@@ -1891,6 +2292,7 @@ export default {
 
 },
 async mounted() {
+  await this.chargerDonneesAnalyse();
   const { group, tab } = this.$route.query;
   if (group) this.activeGroup = group;
   if (tab) this.sousOnglet = tab;
@@ -1905,10 +2307,86 @@ async mounted() {
   await this.chargerParamsCharges();
 },
   methods: {
+
+  async chargerParametresAnalytiques() {
+      if (!this.projetAnalyseId) { this.parametresEnCours = []; return; }
+      this.parametresEnCours = await db.parametres_analytiques
+          .where('[projetId+annee]').equals([this.projetAnalyseId, this.anneeAnalyse])
+          .toArray();
+      this.parametresEnCours = this.parametresEnCours.map(p => ({ ...p }));
+  },
+  ajouterParametre() {
+      this.parametresEnCours.push({
+          id: crypto.randomUUID(),
+          projetId: this.projetAnalyseId,
+          annee: this.anneeAnalyse,
+          posteId: null,
+          type_analyse: 'charge',
+          categorie_cout: 'production',
+          departement: '',
+          pourcentage: 100,
+          nature_charge: null
+      });
+  },
+  async sauvegarderParametresAnalytiques() {
+      if (!this.projetAnalyseId) return;
+      const existing = await db.parametres_analytiques
+          .where('[projetId+annee]').equals([this.projetAnalyseId, this.anneeAnalyse]).toArray();
+      for (const e of existing) await db.parametres_analytiques.delete(e.id);
+      const valides = this.parametresEnCours.filter(p => p.posteId);
+      for (const p of valides) {
+          await db.parametres_analytiques.add({
+              id: p.id || crypto.randomUUID(),
+              projetId: this.projetAnalyseId,
+              annee: this.anneeAnalyse,
+              posteId: p.posteId,
+              type_analyse: p.type_analyse,
+              categorie_cout: p.categorie_cout,
+              departement: p.departement || null,
+              pourcentage: p.pourcentage || 100,
+              nature_charge: p.nature_charge || null
+          });
+      }
+      alert('Paramètres analytiques sauvegardés.');
+  },
+  async ouvrirEditCategoriesAnalytiques() {
+      this.categoriesAnalytiques = JSON.parse(JSON.stringify(this.categoriesAnalytiques || []));
+      this.editCategories = true;
+  },
+  ajouterCategorie() {
+      this.categoriesAnalytiques.push({ code: 'cat_' + Date.now(), label: 'Nouvelle catégorie', couleur: '#999999' });
+  },
+  async sauvegarderCategories() {
+      const reg = await db.reglages.where('cle').equals('categories_analytiques').first();
+      if (reg) await db.reglages.update(reg.id, { valeur: this.categoriesAnalytiques });
+      else await db.reglages.add({ id: crypto.randomUUID(), cle: 'categories_analytiques', valeur: this.categoriesAnalytiques });
+      this.editCategories = false;
+      alert('Catégories enregistrées.');
+  },
+  async chargerDonneesAnalyse() {
+      this.projets = await db.projets.toArray();
+      this.postesBudgetairesAnalyse = await db.postes_budgetaires.where('annee').equals(this.anneeAnalyse).toArray();
+      const reg = await db.reglages.where('cle').equals('categories_analytiques').first();
+      this.categoriesAnalytiques = reg?.valeur || [
+          { code: 'achat', label: 'Achats', couleur: '#0d6efd' },
+          { code: 'production', label: 'Production', couleur: '#fd7e14' },
+          { code: 'vente', label: 'Vente', couleur: '#28a745' },
+          { code: 'admin', label: 'Administration', couleur: '#6c757d' }
+      ];
+      const travailleurs = await db.travailleurs.toArray();
+      this.departementsDispo = [...new Set(travailleurs.map(t => t.departement).filter(Boolean))].sort();
+  },    
     async chargerDonnees() {
       this.sites = await db.sites.toArray() || [];
       this.tarifs = await db.tarifs.toArray() || [];
       this.utilisateurs = await db.utilisateurs.toArray() || [];
+      const allClients = await db.clients.toArray() || [];
+      const responsablesIds = new Set(allClients.map(c => c.responsableId).filter(Boolean));
+      this.responsablesClients = this.utilisateurs.filter(u =>
+        u.permissions?.clients === 'ecriture' ||
+        u.permissions?.clients === 'ecriture_apres_cloture' ||
+        responsablesIds.has(u.id)
+      );
       this.caisses = await db.caisses.toArray() || [];
       this.sousCaisses = await db.sous_caisses.toArray() || [];
       this.modesPaiement = await db.modes_paiement.toArray() || [];
@@ -1944,8 +2422,8 @@ async mounted() {
       const tousUtilisateurs = await db.utilisateurs.toArray();
       this.vendeurs = [];
       for (const u of tousUtilisateurs) {
-          const perm = await getRolePermissions(u.role);
-          if (perm && (perm.clients === 'ecriture' || perm.clients === 'ecriture_apres_cloture')) {
+          const perms = u.permissions || {};
+          if (perms.clients === 'ecriture' || perms.clients === 'ecriture_apres_cloture') {
               this.vendeurs.push(u);
               if (!this.bonusRegles[u.id]) {
                   this.bonusRegles[u.id] = { actif: true, volume_min: 500, prix_min: 2500, bonus_par_litre: 80 };
@@ -1962,40 +2440,7 @@ async mounted() {
       const reglages = {};
       reglagesArray.forEach(r => { reglages[r.cle] = r.valeur; });
 
-      // --- Récupération des rôles ---
-      const rolesReg = reglages.roles;
-      if (Array.isArray(rolesReg)) {
-        this.rolesArray = rolesReg;
-      } else if (typeof rolesReg === 'object' && rolesReg !== null) {
-        this.rolesArray = Object.entries(rolesReg).map(([nom, permissions]) => ({ nom, permissions }));
-      } else {
-        // Valeurs par défaut (avec groupes)
-        this.rolesArray = [
-          { nom: 'superviseur', permissions: { recolte: 'ecriture', production: 'ecriture', stocks: 'ecriture', clients: 'ecriture', caisses: 'ecriture_apres_cloture', budgets: 'ecriture', reglages: 'ecriture', factures: 'ecriture', travailleurs: 'ecriture', banque: 'ecriture' }, groupes: ['admin','production','ventes','caisse_banque','finance'] },
-          { nom: 'superviseur_huilerie', permissions: { recolte: 'lecture', production: 'ecriture', stocks: 'ecriture', clients: 'lecture', caisses: 'lecture', budgets: 'lecture', reglages: 'lecture', factures: 'lecture', travailleurs: 'aucun', banque: 'aucun' }, groupes: ['production'] },
-          { nom: 'superviseur_vente', permissions: { recolte: 'lecture', production: 'lecture', stocks: 'ecriture', clients: 'ecriture', caisses: 'ecriture', budgets: 'lecture', reglages: 'lecture', factures: 'ecriture', travailleurs: 'aucun', banque: 'aucun' }, groupes: ['ventes','caisse_banque'] },
-          { nom: 'vendeur', permissions: { recolte: 'aucun', production: 'aucun', stocks: 'lecture', clients: 'ecriture', caisses: 'aucun', budgets: 'aucun', reglages: 'aucun', factures: 'lecture', travailleurs: 'aucun', banque: 'aucun' }, groupes: [] },
-          { nom: 'caissier', permissions: { recolte: 'aucun', production: 'aucun', stocks: 'lecture', clients: 'lecture', caisses: 'ecriture', budgets: 'lecture', reglages: 'aucun', factures: 'lecture', travailleurs: 'aucun', banque: 'aucun' }, groupes: ['caisse_banque'] }
-        ];
-      }
-
-      this.rolesArray = this.rolesArray.map(role => ({ ...role, groupes: role.groupes || [] }));
-
-      // --- Charger les accès sites depuis la table ---
-      const allAcces = await db.acces_sites.toArray();
-      this.rolesArray.forEach(role => {
-        role.accesSites = {};
-        this.sites.forEach(site => {
-          role.accesSites[site.id] = { lecture: false, ecriture: false };
-        });
-        const accesDuRole = allAcces.filter(a => a.role === role.nom);
-        accesDuRole.forEach(acc => {
-          if (role.accesSites[acc.siteId]) {
-            role.accesSites[acc.siteId].lecture = acc.niveau === 'lecture' || acc.niveau === 'ecriture';
-            role.accesSites[acc.siteId].ecriture = acc.niveau === 'ecriture';
-          }
-        });
-      });
+      // Les rôles/profils ne sont plus utilisés pour les permissions (modèle par utilisateur).
 
       // --- Chargement des autres réglages ---
       if (reglages.taux_conversion) this.tauxConversion = reglages.taux_conversion;
@@ -2042,18 +2487,7 @@ async mounted() {
       }
       await this.nettoyerPostesSalairesOrphelins();
 
-      // --- Permissions des groupes ---
-      const permReg = await db.reglages.where('cle').equals('permissions_groupes').first();
-      if (permReg) this.permissionsGroupes = permReg.valeur;
-      else {
-        this.permissionsGroupes = {
-          superviseur: ['admin','production','ventes','caisse_banque','finance'],
-          superviseur_huilerie: ['production'],
-          superviseur_vente: ['ventes','caisse_banque'],
-          vendeur: [],
-          caissier: ['caisse_banque']
-        };
-      }
+
 
      // Tarifs
       const rawTarifs = await db.tarifs.toArray();
@@ -2142,24 +2576,35 @@ async mounted() {
         }
     },
     definirGroupesVisibles() {
-      const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-      const roleName = user.role;
-      
-      const roleObj = this.rolesArray.find(r => r.nom === roleName);
-      const permReglages = roleObj?.permissions?.reglages || 'aucun';
-      
+      const current = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const userDb = this.utilisateurs.find(u => u.id === current.id) || current;
+      const perms = userDb.permissions || {};
+      const permReglages = perms.reglages || 'aucun';
+
       if (permReglages === 'aucun') {
         this.groupesVisibles = [];
         return;
       }
-      
-      const permGroupes = this.permissionsGroupes[roleName];
-      if (permGroupes) {
-        this.groupesVisibles = permGroupes;
+
+      const input = userDb.groupes || {};
+      let groupIds;
+      if (Array.isArray(input)) {
+        // Ancien format : tableau = tous en écriture
+        groupIds = [...input];
+      } else if (typeof input === 'object' && input !== null) {
+        // Nouveau format : objet { groupId: 'aucun'|'lecture'|'ecriture' }
+        groupIds = Object.entries(input)
+          .filter(([, level]) => level === 'lecture' || level === 'ecriture')
+          .map(([id]) => id);
       } else {
-        this.groupesVisibles = roleObj?.groupes || [];
+        groupIds = [];
       }
-      
+
+      if (groupIds.includes('caisse_banque') && !groupIds.includes('finance')) {
+        groupIds = groupIds.map(g => g === 'caisse_banque' ? 'finance' : g);
+      }
+      this.groupesVisibles = [...new Set(groupIds)].filter(g => this.groupLabels[g]);
+
       if (this.groupesVisibles.length > 0 && !this.groupesVisibles.includes(this.activeGroup)) {
         this.activeGroup = this.groupesVisibles[0];
       }
@@ -2170,20 +2615,119 @@ async mounted() {
       return `${day}/${month}/${year.slice(2)}`;
     },
     getCaissesForUser(userId) {
-      const relations = this.caisseUtilisateurs.filter(cu => cu.utilisateurId === userId);
-      return relations.map(rel => this.caisses.find(c => c.id === rel.caisseId)).filter(c => c);
+      const user = this.utilisateurs.find(u => u.id === userId);
+      if (!user) return [];
+      const input = user.caissesAccessibles || {};
+      let ids;
+      if (Array.isArray(input)) {
+        // Ancien format
+        ids = [...input];
+      } else if (typeof input === 'object' && input !== null) {
+        ids = Object.entries(input)
+          .filter(([, level]) => level === 'lecture' || level === 'ecriture')
+          .map(([id]) => id);
+      } else {
+        ids = [];
+      }
+      return this.caisses.filter(c => ids.includes(c.id));
     },
     getUtilisateurNom(id) { const u = this.utilisateurs.find(u => u.id === id); return u ? u.nom : ''; },
     getUtilisateurRole(id) { const u = this.utilisateurs.find(u => u.id === id); return u ? u.role : ''; },
-    getAccesSite(role, siteId, type) {
-      // Initialiser si nécessaire
-      if (!role.accesSites) {
-        role.accesSites = {};
+    getAccesSite(holder, siteId, type) {
+      if (!holder.accesSites) holder.accesSites = {};
+      if (!holder.accesSites[siteId]) holder.accesSites[siteId] = { lecture: false, ecriture: false };
+      return holder.accesSites[siteId][type];
+    },
+    setAccesSite(holder, siteId, type, val) {
+      if (!holder.accesSites) holder.accesSites = {};
+      if (!holder.accesSites[siteId]) holder.accesSites[siteId] = { lecture: false, ecriture: false };
+      holder.accesSites[siteId][type] = val;
+    },
+    getSitesTousNiveau() {
+      if (this.sites.length === 0) return null;
+      const niveaux = this.sites.map(s => this.getNiveauSite(this.utilisateurForm, s.id));
+      const first = niveaux[0];
+      return niveaux.every(n => n === first) ? first : null;
+    },
+    setSitesTous(level) {
+      this.sites.forEach(site => this.setNiveauSite(this.utilisateurForm, site.id, level));
+    },
+    setGroupeTous(field, level) {
+      const container = this.utilisateurForm[field];
+      if (!container) return;
+      Object.keys(container).forEach(k => {
+        if (k !== '*') container[k] = level;
+      });
+      container['*'] = level;
+    },
+    setGroupeIndividuel(field, id, level) {
+      const container = this.utilisateurForm[field];
+      if (!container) return;
+      container[id] = level;
+      const keys = Object.keys(container).filter(k => k !== '*');
+      if (keys.length === 0) return;
+      const first = container[keys[0]];
+      if (keys.every(k => container[k] === first)) {
+        container['*'] = first;
+      } else {
+        container['*'] = null;
       }
-      if (!role.accesSites[siteId]) {
-        role.accesSites[siteId] = { lecture: false, ecriture: false };
+    },
+    getNiveauSite(holder, siteId) {
+      const acc = holder.accesSites?.[siteId];
+      if (!acc) return 'aucun';
+      if (acc.ecriture) return 'ecriture';
+      if (acc.lecture) return 'lecture';
+      return 'aucun';
+    },
+    setNiveauSite(holder, siteId, niveau) {
+      if (!holder.accesSites) holder.accesSites = {};
+      holder.accesSites[siteId] = {
+        lecture: niveau === 'lecture' || niveau === 'ecriture',
+        ecriture: niveau === 'ecriture'
+      };
+      // Sync retour : si c'est le site de production, on synchronise le module Production
+      if (holder === this.utilisateurForm) {
+        const site = this.sites.find(s => s.id === siteId);
+        if (site && site.estProduction) {
+          holder.permissions.production = niveau;
+          this.assurerStocksSuperieurAProduction(holder);
+        }
       }
-      return role.accesSites[siteId][type];
+    },
+    setModuleNiveau(module, niveau) {
+      this.utilisateurForm.permissions[module] = niveau;
+      // Sync : Production ⟹ site de production + stocks
+      if (module === 'production') {
+        const prodSite = this.sites.find(s => s.estProduction);
+        if (prodSite) {
+          if (!this.utilisateurForm.accesSites) this.utilisateurForm.accesSites = {};
+          this.utilisateurForm.accesSites[prodSite.id] = {
+            lecture: niveau === 'lecture' || niveau === 'ecriture',
+            ecriture: niveau === 'ecriture'
+          };
+        }
+        this.assurerStocksSuperieurAProduction(this.utilisateurForm);
+      }
+    },
+    assurerStocksSuperieurAProduction(holder) {
+      const prodLevel = holder.permissions.production || 'aucun';
+      const order = { aucun: 0, lecture: 1, ecriture: 2 };
+      const stockLevel = holder.permissions.stocks || 'aucun';
+      if (order[prodLevel] > order[stockLevel]) {
+        holder.permissions.stocks = prodLevel;
+      }
+    },
+    getTravailleurNom(id) {
+      if (!id) return '—';
+      const t = this.travailleursPourUtilisateur.find(x => x.id === id);
+      return t ? `${t.nom} ${t.prenom}` : '—';
+    },
+    modulesAvecDroit(user) {
+      const perms = user.permissions || {};
+      return Object.entries(perms)
+        .filter(([, level]) => level === 'lecture' || level === 'ecriture')
+        .map(([name, level]) => ({ name, level }));
     },
     // Journaux
     async chargerJournaux() {
@@ -2235,82 +2779,7 @@ async mounted() {
         alert('Règles enregistrées');
     },
 
-    // ========== RÔLES ==========
-        ajouterRole() {
-      this.rolesArray.push({
-        nom: 'Nouveau rôle',
-        permissions: {
-          recolte: 'aucun',
-          production: 'aucun',
-          stocks: 'aucun',
-          clients: 'aucun',
-          caisses: 'aucun',
-          budgets: 'aucun',
-          reglages: 'aucun',
-          factures: 'aucun',
-          travailleurs: 'aucun',
-          banque: 'aucun'
-        },
-        groupes: [],
-        accesSites: {}   // objet vide qui sera rempli dynamiquement
-      });
-      // Initialiser accesSites pour chaque site
-      const nouveauRole = this.rolesArray[this.rolesArray.length - 1];
-      this.sites.forEach(site => {
-        nouveauRole.accesSites[site.id] = { lecture: false, ecriture: false };
-      });
-      this.$nextTick(() => {
-        const cartes = document.querySelectorAll('.card.mb-3');
-        if (cartes.length) {
-          cartes[cartes.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      });
-    },
-    supprimerRole(index) { this.rolesArray.splice(index, 1); },
-        async sauvegarderRoles() {
-      try {
-        // 1. Sauvegarder les rôles (copie profonde)
-        const rolesCopy = JSON.parse(JSON.stringify(this.rolesArray));
-        await db.reglages.where('cle').equals('roles').delete();
-        await apiService.ajouter('reglages', { cle: 'roles', valeur: rolesCopy }, { audit: true });
 
-        // 2. Reconstruction de permissions_groupes
-        const newPerms = {};
-        this.rolesArray.forEach(role => {
-          newPerms[role.nom] = [...(role.groupes || [])];
-        });
-        const permsCopy = JSON.parse(JSON.stringify(newPerms));
-        await db.reglages.where('cle').equals('permissions_groupes').delete();
-        await apiService.ajouter('reglages', { cle: 'permissions_groupes', valeur: permsCopy });
-
-        // 3. Mise à jour des accès aux sites
-        await db.acces_sites.clear();
-        for (const role of this.rolesArray) {
-          if (!role.accesSites) continue;
-          for (const siteId in role.accesSites) {
-            const acc = role.accesSites[siteId];
-            if (acc.lecture || acc.ecriture) {
-              const niveau = acc.ecriture ? 'ecriture' : 'lecture';
-              await db.acces_sites.add({
-                id: crypto.randomUUID(),
-                role: role.nom,
-                siteId,
-                niveau
-              });
-            }
-          }
-        }
-
-        // 4. Mise à jour locale
-        this.permissionsGroupes = newPerms;
-        this.definirGroupesVisibles();
-
-        alert('Rôles, permissions et accès sites sauvegardés');
-      } catch (error) {
-        console.error('Erreur sauvegarde rôles:', error);
-        alert('Erreur lors de la sauvegarde');
-      }
-    },
 
     // Projets
     async chargerProjets() { this.projets = await db.projets.toArray(); },
@@ -2634,6 +3103,66 @@ async mounted() {
     formatDateHeure(dateStr) {
       if (!dateStr) return '';
       return new Date(dateStr).toLocaleString('fr-FR');
+    },
+    formatDateAudit(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      const date = d.toLocaleDateString('fr-FR');
+      const heure = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      return `${date} à ${heure}`;
+    },
+    getActionLabel(action) {
+      const map = { 'création': 'Création', 'modification': 'Modification', 'suppression': 'Suppression', 'réinitialisation': 'Réinitialisation' };
+      return map[action] || action;
+    },
+    getActionBadgeClass(action) {
+      if (action === 'création') return 'bg-success';
+      if (action === 'modification') return 'bg-warning text-dark';
+      if (action === 'suppression') return 'bg-danger';
+      if (action === 'réinitialisation') return 'bg-dark';
+      return 'bg-secondary';
+    },
+    getCibleLabel(log) {
+      const label = log.entityLabel || (log.details ? this.parseAuditDetails(log).entityLabel : null);
+      const entite = log.entite || '';
+      if (label && label !== 'N/A') return `${entite} : ${label}`;
+      if (log.entiteId) return `${entite} (${log.entiteId.slice(0, 8)}…)`;
+      return entite || '—';
+    },
+    parseAuditDetails(log) {
+      if (!log.details) return { changes: null, summary: null, entityLabel: null };
+      try {
+        const d = JSON.parse(log.details);
+        return {
+          changes: d.changes || null,
+          summary: d.summary || null,
+          entityLabel: d.entityLabel || log.entityLabel || null
+        };
+      } catch (e) {
+        return { changes: null, summary: log.details, entityLabel: null };
+      }
+    },
+    getResumeLog(log) {
+      const parsed = this.parseAuditDetails(log);
+      if (parsed.summary) return parsed.summary;
+      if (parsed.changes && parsed.changes.length > 0) {
+        return `${parsed.changes.length} champ(s) modifié(s)`;
+      }
+      return '—';
+    },
+    ouvrirDetailLog(log) {
+      const parsed = this.parseAuditDetails(log);
+      this.logDetail = {
+        ...log,
+        changes: parsed.changes,
+        summary: parsed.summary
+      };
+      this.logDetailVisible = true;
+    },
+    formatValeurAudit(val) {
+      if (val === null || val === undefined) return '(vide)';
+      if (typeof val === 'object') return JSON.stringify(val);
+      return String(val);
     },
     exporterAuditCSV() {
       if (!this.auditLogsFiltres.length) {
@@ -3026,9 +3555,57 @@ async mounted() {
       } catch (error) { alert('Erreur synchronisation'); }
       finally { this.syncEnCours = false; }
     },
+    async envoyerVersServeur() {
+      if (!confirm("Envoyer TOUTES les données locales vers le serveur ?\n\nCela remplacera les données serveur actuelles.")) return;
+      this.syncEnCours = true;
+      try {
+        await apiService.syncToServer();
+        this.derniereSync = new Date().toLocaleString();
+        localStorage.setItem('derniereSync', this.derniereSync);
+        alert('Données envoyées au serveur avec succès.\n\nReconnectez-vous pour recharger la session.');
+      } catch (error) {
+        console.error(error);
+        alert('Erreur lors de l\'envoi. Vérifiez la console.');
+      } finally {
+        this.syncEnCours = false;
+      }
+    },
 
     // ================ REINITIALISATION ==========
+    async demanderMotDePasseAdmin() {
+      const pwd = prompt('Mot de passe administrateur requis pour cette opération :');
+      if (!pwd) return false;
+      const current = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const user = await db.utilisateurs.get(current.id);
+      if (!user || user.mot_de_passe !== pwd) {
+        alert('Mot de passe incorrect.');
+        return false;
+      }
+      return true;
+    },
+    async logReinitialisation(module, counts) {
+      const current = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const detailLignes = Object.entries(counts).filter(([, n]) => n > 0).map(([t, n]) => `${t} : ${n}`).join(', ');
+      try {
+        await apiService.ajouter('journal_audit', {
+          date: new Date().toISOString(),
+          utilisateurId: current.id || 'système',
+          utilisateurNom: current.nom || 'Système',
+          entite: 'system',
+          action: 'réinitialisation',
+          entityLabel: `Module ${module}`,
+          details: JSON.stringify({
+            changes: null,
+            summary: `Réinitialisation module "${module}" — ${total} ligne(s) supprimée(s)`,
+            counts,
+            detailLignes
+          })
+        });
+      } catch (e) { console.warn('Log réinit échoué', e); }
+    },
     async resetModule(module) {
+      if (!await this.demanderMotDePasseAdmin()) return;
       let tables = [];
       const confirmMsg = {
         caisses: 'caisses, mouvements, semaines',
@@ -3054,14 +3631,19 @@ async mounted() {
         tables = ['travailleurs','salaires_historique','presence_suspension','avances','remboursements_avances','primes'];
       }
       
+      const counts = {};
       for (const t of tables) {
-        try { await db[t].clear(); } catch(e) { console.warn(`Table ${t} non trouvée`); }
+        try {
+          counts[t] = await db[t].count();
+          await db[t].clear();
+        } catch(e) { console.warn(`Table ${t} non trouvée`); counts[t] = 0; }
       }
-      alert(`Module ${module} réinitialisé.`);
-      // Recharger les données si nécessaire
+      await this.logReinitialisation(module, counts);
+      alert(`Module ${module} réinitialisé (${Object.values(counts).reduce((a,b)=>a+b,0)} ligne(s)).`);
       await this.chargerDonnees();
     },
     async resetAllData() {
+      if (!await this.demanderMotDePasseAdmin()) return;
       if (!confirm('⚠️ SUPPRIMER TOUTES LES DONNÉES (sauf utilisateurs et réglages) ? Cette action est IRRÉVERSIBLE.')) return;
       const allTables = [
         'caisses','sous_caisses','mouvementsCaisse','semaines_caisse','clotures_sous_caisse','caisse_utilisateurs','operationsChange','erreurs_caisse',
@@ -3073,13 +3655,17 @@ async mounted() {
         'objectifs_mensuels','projets','affectations_projet','charges_abonnement','parametres_analytiques',
         'ecritures_manuelles','repartitions_ecritures','imports_bancaires','mouvements_bancaires','regles_affectation'
       ];
+      const counts = {};
       for (const t of allTables) {
-        try { 
-          await db[t].clear(); 
-        } catch(e) { 
-          console.warn(`Table ${t} introuvable ou erreur lors du clear :`, e); 
+        try {
+          counts[t] = await db[t].count();
+          await db[t].clear();
+        } catch(e) {
+          console.warn(`Table ${t} introuvable :`, e);
+          counts[t] = 0;
         }
       }
+      await this.logReinitialisation('TOUS', counts);
       alert('Toutes les données ont été supprimées. Rechargez la page.');
       location.reload();
     },
@@ -3152,45 +3738,183 @@ async mounted() {
     },
 
     // ========== UTILISATEURS ==========
-    async ouvrirModalUtilisateur(user) {
-      this.utilisateurEnEdition = user;
-      this.utilisateurForm = user ? { ...user } : { nom: '', login: '', mot_de_passe: '', role: this.rolesArray[0]?.nom || '' };
+    ouvrirModalUtilisateur(user) {
+      // Helpers de normalisation (ancien tableau -> nouvel objet niveaux)
+      const computeTous = (obj, keys) => {
+        if (keys.length === 0) { obj['*'] = null; return obj; }
+        const first = obj[keys[0]];
+        obj['*'] = keys.every(k => obj[k] === first) ? first : null;
+        return obj;
+      };
+      const normaliserGroupes = (input) => {
+        const obj = {};
+        const keys = this.groupesDisponibles.map(g => g.id);
+        const inputHasBypass = input && typeof input === 'object' && !Array.isArray(input)
+          && (input['*'] === 'ecriture' || input['*'] === 'lecture');
+        keys.forEach(id => {
+          if (Array.isArray(input)) obj[id] = input.includes(id) ? 'ecriture' : 'aucun';
+          else if (inputHasBypass) obj[id] = (input[id] || input['*']);
+          else if (input && typeof input === 'object') obj[id] = input[id] || 'aucun';
+          else obj[id] = 'aucun';
+        });
+        return computeTous(obj, keys);
+      };
+      const normaliserCaisses = (input) => {
+        const obj = {};
+        const keys = this.caisses.map(c => c.id);
+        const inputHasBypass = input && typeof input === 'object' && !Array.isArray(input)
+          && (input['*'] === 'ecriture' || input['*'] === 'lecture');
+        keys.forEach(id => {
+          if (Array.isArray(input)) obj[id] = input.includes(id) ? 'ecriture' : 'aucun';
+          else if (inputHasBypass) obj[id] = (input[id] || input['*']);
+          else if (input && typeof input === 'object') obj[id] = input[id] || 'aucun';
+          else obj[id] = 'aucun';
+        });
+        return computeTous(obj, keys);
+      };
+      const normaliserClientGroups = (input) => {
+        const obj = {};
+        const keys = this.responsablesClients.map(r => r.id);
+        const inputHasBypass = input && typeof input === 'object' && !Array.isArray(input)
+          && (input['*'] === 'ecriture' || input['*'] === 'lecture');
+        keys.forEach(id => {
+          if (Array.isArray(input)) obj[id] = input.includes(id) ? 'ecriture' : 'aucun';
+          else if (inputHasBypass) obj[id] = (input[id] || input['*']);
+          else if (input && typeof input === 'object') obj[id] = input[id] || 'aucun';
+          else obj[id] = 'aucun';
+        });
+        return computeTous(obj, keys);
+      };
+      const normaliserTravailleursDepartements = (input) => {
+        const obj = {};
+        const keys = (this.departements || []).slice();
+        const inputHasBypass = input && typeof input === 'object' && !Array.isArray(input)
+          && (input['*'] === 'ecriture' || input['*'] === 'lecture');
+        keys.forEach(id => {
+          if (Array.isArray(input)) obj[id] = input.includes(id) ? 'ecriture' : 'aucun';
+          else if (inputHasBypass) obj[id] = (input[id] || input['*']);
+          else if (input && typeof input === 'object') obj[id] = input[id] || 'aucun';
+          else obj[id] = 'aucun';
+        });
+        return computeTous(obj, keys);
+      };
+
+      if (user) {
+        this.utilisateurEnEdition = user;
+        const perms = { ...(user.permissions || {}) };
+        this.modules.forEach(m => { if (!perms[m]) perms[m] = 'aucun'; });
+        this.utilisateurForm = {
+          nom: user.nom || '',
+          login: user.login || '',
+          mot_de_passe: '',
+          role: user.role || '',
+          travailleur_id: user.travailleur_id || '',
+          permissions: perms,
+          groupes: normaliserGroupes(user.groupes),
+          caissesAccessibles: normaliserCaisses(user.caissesAccessibles),
+          clientGroups: normaliserClientGroups(user.clientGroups),
+          travailleursDepartements: normaliserTravailleursDepartements(user.travailleursDepartements),
+          accesSites: JSON.parse(JSON.stringify(user.accesSites || {}))
+        };
+      } else {
+        this.utilisateurEnEdition = null;
+        const permsInit = {};
+        this.modules.forEach(m => { permsInit[m] = 'aucun'; });
+        this.utilisateurForm = {
+          nom: '', login: '', mot_de_passe: '', role: '', travailleur_id: '',
+          permissions: permsInit,
+          groupes: normaliserGroupes(null),
+          caissesAccessibles: normaliserCaisses(null),
+          clientGroups: normaliserClientGroups(null),
+          travailleursDepartements: normaliserTravailleursDepartements(null),
+          accesSites: {}
+        };
+      }
+      // Initialiser accesSites pour tous les sites
+      this.sites.forEach(site => {
+        if (!this.utilisateurForm.accesSites[site.id]) {
+          this.utilisateurForm.accesSites[site.id] = { lecture: false, ecriture: false };
+        }
+      });
+
+      // Cohérence à l'ouverture : production > aucun ⟹ site production >= production et stocks >= production
+      const prodSite = this.sites.find(s => s.estProduction);
+      if (prodSite) {
+        const prodLevel = this.utilisateurForm.permissions.production || 'aucun';
+        if (prodLevel !== 'aucun') {
+          const siteLevel = this.getNiveauSite(this.utilisateurForm, prodSite.id);
+          const order = { aucun: 0, lecture: 1, ecriture: 2 };
+          if (order[siteLevel] < order[prodLevel]) {
+            this.utilisateurForm.accesSites[prodSite.id] = {
+              lecture: true,
+              ecriture: prodLevel === 'ecriture'
+            };
+          }
+          this.assurerStocksSuperieurAProduction(this.utilisateurForm);
+        }
+      }
       this.modalUtilisateur = true;
     },
     async enregistrerUtilisateur() {
       if (!this.utilisateurForm.nom || !this.utilisateurForm.login) return alert('Nom et login requis');
       if (!this.utilisateurEnEdition && !this.utilisateurForm.mot_de_passe) return alert('Mot de passe requis');
       try {
+        const data = {
+          nom: this.utilisateurForm.nom,
+          login: this.utilisateurForm.login,
+          role: this.utilisateurForm.role || 'Utilisateur',
+          travailleur_id: this.utilisateurForm.travailleur_id || null,
+          permissions: { ...this.utilisateurForm.permissions },
+          groupes: JSON.parse(JSON.stringify(this.utilisateurForm.groupes)),
+          caissesAccessibles: JSON.parse(JSON.stringify(this.utilisateurForm.caissesAccessibles)),
+          clientGroups: JSON.parse(JSON.stringify(this.utilisateurForm.clientGroups)),
+          travailleursDepartements: JSON.parse(JSON.stringify(this.utilisateurForm.travailleursDepartements || {})),
+          accesSites: JSON.parse(JSON.stringify(this.utilisateurForm.accesSites))
+        };
+        if (this.utilisateurForm.mot_de_passe) data.mot_de_passe = this.utilisateurForm.mot_de_passe;
+
+        let userId;
         if (this.utilisateurEnEdition) {
-          const data = { ...this.utilisateurForm };
-          if (!data.mot_de_passe) delete data.mot_de_passe;
-          await apiService.modifier('utilisateurs', this.utilisateurEnEdition.id, data, { audit: true });
+          userId = this.utilisateurEnEdition.id;
+          await apiService.modifier('utilisateurs', userId, data, { audit: true });
         } else {
-          await apiService.ajouter('utilisateurs', this.utilisateurForm, { audit: true });
+          userId = await apiService.ajouter('utilisateurs', data, { audit: true });
         }
+
+        // Synchroniser caisse_utilisateurs avec les caisses où l'utilisateur a accès
+        await db.caisse_utilisateurs.where('utilisateurId').equals(userId).delete();
+        for (const [cid, niveau] of Object.entries(data.caissesAccessibles)) {
+          if (cid === '*') continue;
+          if (niveau === 'lecture' || niveau === 'ecriture') {
+            await db.caisse_utilisateurs.add({
+              id: crypto.randomUUID(),
+              caisseId: cid,
+              utilisateurId: userId,
+              niveau: niveau,
+              peutCloturer: false
+            });
+          }
+        }
+
+        // Si c'est l'utilisateur courant, rafraîchir sa session
+        const current = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        if (current.id === userId) {
+          const updated = await db.utilisateurs.get(userId);
+          localStorage.setItem('currentUser', JSON.stringify(updated));
+        }
+
         await this.chargerDonnees();
+        this.definirGroupesVisibles();
         this.modalUtilisateur = false;
         alert('Utilisateur enregistré');
-      } catch (e) { alert('Erreur'); }
+      } catch (e) {
+        console.error(e);
+        alert('Erreur lors de l\'enregistrement');
+      }
     },
     async supprimerUtilisateur(id) {
       if (!confirm('Supprimer cet utilisateur ?')) return;
       await apiService.supprimer('utilisateurs', id, { audit: true });
-      await this.chargerDonnees();
-    },
-    async gererCaissesUtilisateur(user) {
-      this.utilisateurCourant = user;
-      const relations = await db.caisse_utilisateurs.where('utilisateurId').equals(user.id).toArray();
-      this.caissesSelectionnees = relations.map(r => r.caisseId);
-      this.modalCaissesUtilisateur = true;
-    },
-    async sauvegarderCaissesUtilisateur() {
-      await db.caisse_utilisateurs.where('utilisateurId').equals(this.utilisateurCourant.id).delete();
-      for (let caisseId of this.caissesSelectionnees) {
-        await db.caisse_utilisateurs.add({ id: crypto.randomUUID(), caisseId, utilisateurId: this.utilisateurCourant.id, peutCloturer: false });
-      }
-      alert('Accès aux caisses mis à jour');
-      this.modalCaissesUtilisateur = false;
       await this.chargerDonnees();
     },
 

@@ -1,7 +1,109 @@
 <template>
   <div class="container-fluid">
-    <h2 class="mb-4" style="color: #ED1C24;">Relevés bancaires</h2>
+    <h2 class="mb-4" style="color: #ED1C24;">Gestion Bancaire</h2>
 
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item">
+        <a class="nav-link" :class="{ active: ongletActif === 'ecritures' }" href="#" @click.prevent="ongletActif = 'ecritures'; chargerToutesLesEcritures()">
+          <i class="bi bi-list-ul"></i> Écritures bancaires
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" :class="{ active: ongletActif === 'imports' }" href="#" @click.prevent="ongletActif = 'imports'">
+          <i class="bi bi-upload"></i> Imports CSV
+        </a>
+      </li>
+    </ul>
+
+    <!-- ONGLET ÉCRITURES -->
+    <div v-show="ongletActif === 'ecritures'">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="row align-items-end">
+            <div class="col-md-3">
+              <label>Compte bancaire</label>
+              <select class="form-select" v-model="compteActifId" @change="chargerToutesLesEcritures">
+                <option v-for="c in comptes" :key="c.id" :value="c.id">{{ c.nom }} ({{ c.devise }})</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label>Filtrer par poste</label>
+              <select class="form-select" v-model="filtrePosteId" @change="chargerToutesLesEcritures">
+                <option value="">Tous les postes</option>
+                <option value="non_attribue">⚠ Non attribués</option>
+                <option v-for="p in postesBudget" :key="p.id" :value="p.id">{{ p.nom }}</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label>Statut</label>
+              <select class="form-select" v-model="filtreStatut" @change="chargerToutesLesEcritures">
+                <option value="">Tous</option>
+                <option value="brouillon">Brouillon</option>
+                <option value="valide">Validé</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <button class="btn btn-success w-100" @click="sauvegarderAttributions" :disabled="!aDesModifications">
+                <i class="bi bi-save"></i> Enregistrer les modifications
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover table-sm mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Date</th>
+                  <th>Libellé</th>
+                  <th>Type</th>
+                  <th class="text-end">Montant</th>
+                  <th>Poste budgétaire</th>
+                  <th>Caisse (si retrait/dépôt)</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="mvt in ecrituresBancairesFiltrees" :key="mvt.id" :class="!mvt.poste_id ? 'table-warning' : ''">
+                  <td>{{ formatDate(mvt.date_operation) }}</td>
+                  <td>{{ mvt.libelle }}</td>
+                  <td>
+                    <span class="badge" :class="mvt.type === 'credit' ? 'bg-success' : 'bg-danger'">
+                      {{ mvt.type === 'credit' ? 'Crédit' : 'Débit' }}
+                    </span>
+                  </td>
+                  <td class="text-end fw-bold">{{ formatMontant(mvt.montant, mvt.devise) }} {{ mvt.devise }}</td>
+                  <td>
+                    <select class="form-select form-select-sm" v-model="mvt.poste_id" @change="onPosteChange(mvt)">
+                      <option value="">-- Non attribué --</option>
+                      <option v-for="p in postesFiltresParType(mvt.type)" :key="p.id" :value="p.id">{{ p.nom }}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="form-select form-select-sm" v-model="mvt.caisse_id" :disabled="!isRetraitOuDepot(mvt.poste_id)">
+                      <option value="">-- Aucune --</option>
+                      <option v-for="c in caisses" :key="c.id" :value="c.id">{{ c.nom }}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <span class="badge" :class="mvt.statut === 'valide' ? 'bg-success' : 'bg-secondary'">{{ mvt.statut }}</span>
+                  </td>
+                </tr>
+                <tr v-if="ecrituresBancairesFiltrees.length === 0">
+                  <td colspan="7" class="text-center py-3 text-muted">Aucune écriture trouvée.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONGLET IMPORTS (Ancien contenu) -->
+    <div v-show="ongletActif === 'imports'">
     <div class="card mb-3">
       <div class="card-body">
         <div class="row">
@@ -40,6 +142,8 @@
         </table>
       </div>
     </div>
+    </div>
+    <!-- ═══ Fin ONGLET Imports ═══ -->
 
     <!-- Modal d'import CSV -->
     <div v-if="showImportModal" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
@@ -159,12 +263,67 @@
                 </tbody>
               </table>
             </div>
-            <div class="alert alert-info">
-              <strong>Solde calculé :</strong> {{ formatMontant(soldeCalcule, deviseCompte) }} / 
-              <strong>Solde relevé :</strong> {{ formatMontant(soldeReleve, deviseCompte) }}
-              <span v-if="Math.abs(soldeCalcule - soldeReleve) > 0.01" class="text-danger"> → Écart ! Vérifiez les lignes.</span>
+            <!-- Panneau de vérification du solde -->
+            <div class="card mt-3" :class="ecartSolde === 0 ? 'border-success' : 'border-warning'">
+              <div class="card-header" :class="ecartSolde === 0 ? 'bg-success text-white' : 'bg-warning text-dark'">
+                <strong>
+                  <i class="bi" :class="ecartSolde === 0 ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+                  Vérification du solde
+                </strong>
+              </div>
+              <div class="card-body">
+                <div class="row align-items-center g-3">
+                  <div class="col-md-4">
+                    <small class="text-muted d-block">Solde calculé (import)</small>
+                    <span class="fs-5 fw-bold">{{ formatMontant(soldeCalcule, deviseCompte) }} {{ deviseCompte }}</span>
+                  </div>
+                  <div class="col-md-4">
+                    <small class="text-muted d-block">Solde du relevé bancaire</small>
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control" v-model="soldeReleveSaisi"
+                             @change="updateSoldeReleve"
+                             :disabled="verificationIgnoree">
+                      <span class="input-group-text">{{ deviseCompte }}</span>
+                    </div>
+                  </div>
+                  <div class="col-md-4 text-end">
+                    <small class="text-muted d-block">Écart</small>
+                    <span class="fs-5 fw-bold" :class="ecartSolde === 0 ? 'text-success' : 'text-danger'">
+                      {{ ecartSolde > 0 ? '+' : '' }}{{ formatMontant(ecartSolde, deviseCompte) }} {{ deviseCompte }}
+                    </span>
+                  </div>
+                </div>
+                <div v-if="ecartSolde !== 0 && !verificationIgnoree" class="alert alert-warning mt-3 mb-0">
+                  <i class="bi bi-info-circle"></i>
+                  Le solde calculé ne correspond pas au solde du relevé. Vérifiez qu'il ne manque pas de lignes dans l'import.
+                  <button class="btn btn-sm btn-outline-secondary ms-2" @click="verificationIgnoree = true">
+                    Ignorer cette vérification
+                  </button>
+                </div>
+                <div v-else-if="verificationIgnoree" class="alert alert-secondary mt-3 mb-0">
+                  <i class="bi bi-info-circle"></i>
+                  Vérification ignorée. Vous pouvez valider l'import.
+                  <button class="btn btn-sm btn-outline-secondary ms-2" @click="verificationIgnoree = false">
+                    Rétablir la vérification
+                  </button>
+                </div>
+              </div>
             </div>
-            <button class="btn btn-primary" @click="validerAffectation" :disabled="!affectationComplete">Valider l'import</button>
+
+            <!-- Bouton de validation -->
+            <div class="mt-3">
+              <button class="btn btn-primary" 
+                      @click="validerAffectation" 
+                      :disabled="!affectationComplete || (ecartSolde !== 0 && !verificationIgnoree)">
+                <i class="bi bi-check-circle"></i> Valider l'import
+              </button>
+              <small v-if="!affectationComplete" class="text-muted ms-2">
+                Attribuez un poste à toutes les lignes pour continuer.
+              </small>
+              <small v-else-if="ecartSolde !== 0 && !verificationIgnoree" class="text-muted ms-2">
+                Acceptez ou ignorez l'écart de solde pour continuer.
+              </small>
+            </div>
           </div>
         </div>
       </div>
@@ -175,6 +334,7 @@
 <script>
 import { db } from '../db';
 import Papa from 'papaparse';
+import { convertirMontants } from '../utils/taux';
 import { hasPermission } from '../utils/permissions';
 import apiService from '../services/api';
 
@@ -203,11 +363,29 @@ export default {
       caisses: [],
       soldeCalcule: 0,
       soldeReleve: 0,
+      verificationIgnoree: false,
+      soldeReleveSaisi: '',
+      ongletActif: 'ecritures',
+      ecrituresBancaires: [],
+      filtrePosteId: '',
+      filtreStatut: '',
+      aDesModifications: false,
     };
   },
   computed: {
     affectationComplete() {
       return this.mouvementsTemp.every(m => m.poste_id);
+    },
+    ecartSolde() {
+      return Math.round((this.soldeCalcule - this.soldeReleve) * 100) / 100;
+    },
+    ecrituresBancairesFiltrees() {
+      if (!this.ecrituresBancaires) return [];
+      let result = this.ecrituresBancaires;
+      if (this.filtreStatut) result = result.filter(m => m.statut === this.filtreStatut);
+      if (this.filtrePosteId === 'non_attribue') result = result.filter(m => !m.poste_id);
+      else if (this.filtrePosteId) result = result.filter(m => m.poste_id === this.filtrePosteId);
+      return [...result].sort((a, b) => new Date(b.date_operation) - new Date(a.date_operation));
     }
   },
   async mounted() {
@@ -221,6 +399,10 @@ export default {
     await this.chargerSemaines();
     await this.chargerPostes();
     await this.chargerCaisses();
+    if (this.comptes.length > 0) {
+      this.compteActifId = this.comptes[0].id;
+      await this.chargerToutesLesEcritures();
+    }
   },
   methods: {
     formatDate(dateStr) { return dateStr ? new Date(dateStr).toLocaleDateString('fr-FR') : ''; },
@@ -276,8 +458,8 @@ export default {
         let date_op = dateOpCol ? row[this.colonnesFichier.indexOf(dateOpCol)] : '';
         let date_val = dateValCol ? row[this.colonnesFichier.indexOf(dateValCol)] : '';
         let libelle = libelleCol ? row[this.colonnesFichier.indexOf(libelleCol)] : '';
-        let credit = creditCol ? parseFloat(row[this.colonnesFichier.indexOf(creditCol)]) : 0;
-        let debit = debitCol ? parseFloat(row[this.colonnesFichier.indexOf(debitCol)]) : 0;
+        let credit = creditCol ? parseFloat((row[this.colonnesFichier.indexOf(creditCol)] || '0').replace(',', '.')) : 0;
+        let debit = debitCol ? parseFloat((row[this.colonnesFichier.indexOf(debitCol)] || '0').replace(',', '.')) : 0;
         let montant = credit || debit;
         let type = credit ? 'credit' : 'debit';
         let solde = soldeCol ? parseFloat(row[this.colonnesFichier.indexOf(soldeCol)]) : null;
@@ -296,13 +478,27 @@ export default {
       let lignesData = this.fichierData.slice(debutData);
       if (this.nbLignes > 0) lignesData = lignesData.slice(0, this.nbLignes);
       
+      // Extraire le solde final du CSV (dernière ligne avec valeur de solde non vide)
+      let soldeReleveFinal = null;
+      const soldeCol = Object.keys(this.mapping).find(k => this.mapping[k] === 'solde');
+      if (soldeCol) {
+        for (let i = lignesData.length - 1; i >= 0; i--) {
+          const idxSolde = headers.length ? headers.indexOf(soldeCol) : -1;
+          if (idxSolde >= 0) {
+            const val = parseFloat((lignesData[i][idxSolde] || '').replace(',', '.'));
+            if (!isNaN(val)) { soldeReleveFinal = val; break; }
+          }
+        }
+      }
+
       const importId = await db.imports_bancaires.add({
         id: crypto.randomUUID(),
         compte_id: this.compteActifId,
         semaine_id: this.semaineId,
         date_import: new Date().toISOString(),
         nom_fichier: 'import.csv',
-        statut: 'brouillon'
+        statut: 'brouillon',
+        solde_releve_final: soldeReleveFinal    // ← AJOUT
       });
       
       const mouvements = [];
@@ -316,8 +512,8 @@ export default {
         const date_op = getVal('date_operation');
         const date_val = getVal('date_valeur');
         const libelle = getVal('libelle');
-        const credit = parseFloat(getVal('montant_credit')) || 0;
-        const debit = parseFloat(getVal('montant_debit')) || 0;
+        const credit = parseFloat((getVal('montant_credit') || '0').replace(',', '.')) || 0;
+        const debit = parseFloat((getVal('montant_debit') || '0').replace(',', '.')) || 0;
         const montant = credit || debit;
         const type = credit ? 'credit' : 'debit';
         mouvements.push({
@@ -344,6 +540,8 @@ export default {
       this.importEnCours = imp;
       this.mouvementsTemp = await db.mouvements_bancaires.where('import_id').equals(imp.id).toArray();
       const compte = this.comptes.find(c => c.id === this.compteActifId);
+      
+      // Calcul du solde théorique après import
       const mouvementsPrecedents = await db.mouvements_bancaires.where({ compte_id: this.compteActifId, statut: 'valide' }).toArray();
       let solde = compte.solde_initial;
       for (let m of mouvementsPrecedents) {
@@ -355,36 +553,91 @@ export default {
         else solde -= m.montant;
       }
       this.soldeCalcule = solde;
-      this.soldeReleve = parseFloat(prompt("Solde final du relevé ?", this.soldeCalcule));
+      
+      // Récupération automatique du solde relevé (stocké lors de l'import)
+      this.soldeReleve = imp.solde_releve_final !== undefined && imp.solde_releve_final !== null
+        ? imp.solde_releve_final
+        : solde;  // fallback : considérer égaux si pas d'info
+      this.soldeReleveSaisi = this.soldeReleve.toString().replace('.', ',');
+      this.verificationIgnoree = false;
+      
       this.showEditionImport = true;
+    },
+    updateSoldeReleve() {
+      const val = parseFloat((this.soldeReleveSaisi || '').replace(',', '.'));
+      if (!isNaN(val)) {
+        this.soldeReleve = val;
+      }
     },
     isRetraitOuDepot(posteId) {
       const poste = this.postesBudget.find(p => p.id === posteId);
-      return poste && (poste.nom === 'Retrait en liquide' || poste.nom === 'Dépôt en liquide');
+      return poste && poste.estRetraitBancaire === true;
     },
     async verifierMouvement(mvt) {
       const poste = this.postesBudget.find(p => p.id === mvt.poste_id);
       if (!poste) return;
-      if (poste.nom === 'Retrait en liquide' && mvt.caisse_id) {
-        const mouvementsCaisse = await db.mouvementsCaisse.where({ sousCaisseId: mvt.caisse_id, type: 'entree', status: 'validé' }).toArray();
-        const correspondant = mouvementsCaisse.find(m => Math.abs(m.montant - mvt.montant) < 0.01 && new Date(m.date).toDateString() === new Date(mvt.date_operation).toDateString());
-        mvt.verification = correspondant ? 'ok' : 'warning';
-      } else if (poste.nom === 'Dépôt en liquide' && mvt.caisse_id) {
-        const mouvementsCaisse = await db.mouvementsCaisse.where({ sousCaisseId: mvt.caisse_id, type: 'sortie', status: 'validé' }).toArray();
-        const correspondant = mouvementsCaisse.find(m => Math.abs(m.montant - mvt.montant) < 0.01 && new Date(m.date).toDateString() === new Date(mvt.date_operation).toDateString());
+      
+      // Si le poste est marqué comme retrait/dépôt bancaire ET qu'une caisse est sélectionnée
+      if (poste.estRetraitBancaire === true && mvt.caisse_id) {
+        // Le type du poste détermine ce qu'on cherche dans la caisse :
+        // - poste 'entree' (retrait banque) → on cherche une ENTRÉE dans la caisse
+        // - poste 'sortie' (dépôt banque) → on cherche une SORTIE dans la caisse
+        const typeAChercher = poste.type === 'entree' ? 'entree' : 'sortie';
+        const mouvementsCaisse = await db.mouvementsCaisse
+          .where({ sousCaisseId: mvt.caisse_id, type: typeAChercher, status: 'validé' })
+          .toArray();
+        const correspondant = mouvementsCaisse.find(m => 
+          Math.abs(m.montant - mvt.montant) < 0.01 && 
+          new Date(m.date).toDateString() === new Date(mvt.date_operation).toDateString()
+        );
         mvt.verification = correspondant ? 'ok' : 'warning';
       } else {
         mvt.verification = 'ok';
       }
       await db.mouvements_bancaires.update(mvt.id, { poste_id: mvt.poste_id, caisse_id: mvt.caisse_id, verification: mvt.verification });
     },
-    async validerAffectation() {
-      if (Math.abs(this.soldeCalcule - this.soldeReleve) > 0.01) {
-        if (!confirm(`Le solde calculé (${this.soldeCalcule}) ne correspond pas au solde du relevé (${this.soldeReleve}). Voulez-vous quand même valider ?`)) return;
+    async chargerToutesLesEcritures() {
+      if (!this.compteActifId) return;
+      this.ecrituresBancaires = await db.mouvements_bancaires.where('compte_id').equals(this.compteActifId).toArray();
+      this.aDesModifications = false;
+    },
+    postesFiltresParType(typeMvt) {
+      const typeRequis = typeMvt === 'credit' ? 'entree' : 'sortie';
+      return this.postesBudget.filter(p => p.type === typeRequis);
+    },
+    onPosteChange(mvt) {
+      this.aDesModifications = true;
+    },
+    async sauvegarderAttributions() {
+      let count = 0;
+      for (let mvt of this.ecrituresBancaires) {
+        if (!mvt.poste_id) continue;
+        
+        const { montant_cdf, montant_usd } = await convertirMontants(mvt.montant, mvt.devise, mvt.date_operation);
+        
+        await db.mouvements_bancaires.update(mvt.id, {
+          poste_id: mvt.poste_id,
+          caisse_id: mvt.caisse_id || null,
+          montant_cdf,
+          montant_usd,
+          statut: 'valide'          // ← AJOUT
+        });
+        count++;
       }
+      this.aDesModifications = false;
+      alert(`${count} écriture(s) validée(s) et intégrée(s) aux rapports financiers.`);
+      await this.chargerToutesLesEcritures();
+    },
+    async validerAffectation() {
+      // Plus de confirm : le bouton est désactivé si l'écart n'est pas accepté
       await apiService.modifier('imports_bancaires', this.importEnCours.id, { statut: 'valide' }, { audit: true });
       for (let m of this.mouvementsTemp) {
-        await apiService.modifier('mouvements_bancaires', m.id, { statut: 'valide' }, { audit: true });
+        const { montant_cdf, montant_usd } = await convertirMontants(m.montant, m.devise, m.date_operation);
+        await apiService.modifier('mouvements_bancaires', m.id, { 
+          statut: 'valide',
+          montant_cdf,
+          montant_usd
+        }, { audit: true });
       }
       alert("Import validé");
       this.showEditionImport = false;

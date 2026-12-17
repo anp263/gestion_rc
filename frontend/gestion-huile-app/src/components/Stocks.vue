@@ -41,6 +41,7 @@
                 <tr>
                   <th>Catégorie / Article</th>
                   <th v-for="site in sites" :key="site.id" class="text-center">{{ site.nom }}</th>
+<th class="text-center">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -48,24 +49,27 @@
                 <tr class="table-primary">
                   <td><strong>Huile (L)</strong></td>
                   <td v-for="site in sites" :key="site.id" class="text-end">
-                    {{ totalVolumeHuileSite(site.id).toFixed(1) }}
+                    {{ formatVolume(totalVolumeHuileSite(site.id)) }}
                   </td>
+                  <td class="text-end fw-bold table-light">{{ formatVolume(totalHuileTousSites) }}</td>
                 </tr>
 
                 <!-- Lignes Carburants -->
                 <tr v-for="ct in carburantTypesActifs" :key="ct.id">
                   <td>{{ ct.nom }} (L)</td>
                   <td v-for="site in sites" :key="site.id" class="text-end">
-                    {{ getStockCarburant(ct.id, site.id) }}
+                    {{ formatVolume(getStockCarburant(ct.id, site.id)) }}
                   </td>
+                  <td class="text-end fw-bold table-light">{{ formatVolume(totalCarburantTousSites(ct.id)) }}</td>
                 </tr>
 
                 <!-- Lignes Fournitures -->
                 <tr v-for="art in articlesFournitureActifs" :key="art.id">
                   <td>{{ art.nom }} ({{ art.unite }})</td>
                   <td v-for="site in sites" :key="site.id" class="text-end">
-                    {{ getStockFourniture(art.id, site.id) }}
+                    {{ formatVolume(getStockFourniture(art.id, site.id)) }}
                   </td>
+                  <td class="text-end fw-bold table-light">{{ formatVolume(totalFournituresTousSites(art.id)) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -149,7 +153,7 @@
                       <tr><th class="text-start">Conditionnement</th><th class="text-end">Quantité</th><th class="text-end">Volume (L)</th></tr>
                     </thead>
                     <tbody>
-                      <tr v-for="cond in conditionnements" :key="cond.id">
+                      <tr v-for="cond in conditionnementsAvecStock" :key="cond.id">
                         <td class="text-start">{{ cond.nom }}</td>
                         <td class="text-end">{{ getQuantiteParConditionnement(cond.id) }}</td>
                         <td class="text-end">{{ formatVolume(getQuantiteParConditionnement(cond.id) * cond.capaciteL) }}</td>
@@ -173,6 +177,20 @@
 
         <!-- Mouvements Huile -->
         <div v-show="ongletHuile === 'mouvements'">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label>Type de mouvement</label>
+              <select class="form-select" v-model="filtreTypeMouvement">
+                <option value="">Tous</option>
+                <option value="transfert">Transfert</option>
+                <option value="inventaire">Inventaire</option>
+                <option value="reconditionnement">Reconditionnement</option>
+                <option value="livraison">Livraison</option>
+                <option value="production">Production</option>
+                <option value="production_annulee">Annulation production</option>
+              </select>
+            </div>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover">
               <thead>
@@ -181,7 +199,9 @@
                   <th class="text-start" style="width: 10%; cursor: pointer;" @click="triMouvements('type')">Type <i v-if="triMouvementsCol === 'type'" :class="triMouvementsOrdre === 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"></i></th>
                   <th class="text-start" style="width: 20%; cursor: pointer;" @click="triMouvements('description')">Description <i v-if="triMouvementsCol === 'description'" :class="triMouvementsOrdre === 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"></i></th>
                   <th class="text-center" style="width: 12%; cursor: pointer;" @click="triMouvements('volume')">Volume (L) <i v-if="triMouvementsCol === 'volume'" :class="triMouvementsOrdre === 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"></i></th>
+                  <th class="text-end" style="width: 12%;">Solde (L)</th>
                   <th class="text-center" style="width: 15%; cursor: pointer;" @click="triMouvements('statut')">Statut <i v-if="triMouvementsCol === 'statut'" :class="triMouvementsOrdre === 'asc' ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"></i></th>
+                  <th class="text-start" style="width: 15%;">Document source</th>
                   <th style="width: 11%">Actions</th>
                 </tr>
               </thead>
@@ -190,8 +210,10 @@
                   <td class="text-start">{{ formatDate(m.date) }}</td>
                   <td class="text-start">{{ m.type }}</td>
                   <td class="text-start">{{ m.description }}</td>
-                  <td class="text-center">{{ formatVolume(m.volumeTotal) }}</td>
+                  <td class="text-center" :class="getMouvementDelta(m) > 0 ? 'text-success fw-medium' : getMouvementDelta(m) < 0 ? 'text-danger fw-medium' : 'text-muted'">{{ getMouvementDeltaLabel(m) }}</td>
+                  <td class="text-end">{{ formatVolume(mouvementBalances[m.id]) }}</td>
                   <td class="text-center">{{ m.statut }}</td>
+                  <td class="text-start">{{ getDocumentSource(m) }}</td>
                   <td><button class="btn btn-sm btn-info" @click="voirMouvement(m.id)">Détails</button></td>
                 </tr>
               </tbody>
@@ -411,10 +433,6 @@
 
       <!-- Mouvements carburant -->
       <div v-show="ongletCarburant === 'mouvements'">
-        <div class="mb-3" v-if="peutEcrireSite()">
-          <button class="btn btn-success" @click="nouveauMouvementCarburant('entree')"><i class="bi bi-plus-circle"></i> Entrée</button>
-          <button class="btn btn-warning ms-2" @click="nouveauMouvementCarburant('sortie')"><i class="bi bi-dash-circle"></i> Sortie</button>
-        </div>
         <div class="table-responsive">
           <table class="table table-sm table-striped">
             <thead><tr><th>Date</th><th>Type</th><th>Mouvement</th><th>Quantité</th><th>Utilisation</th><th>Source</th></tr></thead>
@@ -435,21 +453,6 @@
         </div>
       </div>
 
-      <!-- Modal mouvement carburant -->
-      <div v-if="carburantShowModalMvt" class="modal" style="display:block; background:rgba(0,0,0,0.5); z-index:1055;">
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header"><h5>{{ carburantModalType === 'entree' ? 'Nouvelle entrée' : 'Nouvelle sortie' }} de carburant</h5><button type="button" class="btn-close" @click="carburantShowModalMvt = false"></button></div>
-            <div class="modal-body">
-              <div class="mb-3"><label>Type carburant</label><select class="form-select" v-model="carburantMvtForm.carburant_type_id" required><option v-for="ct in carburantTypesFiltres" :key="ct.id" :value="ct.id">{{ ct.nom }}</option></select></div>
-              <div class="mb-3"><label>Quantité</label><input type="number" step="0.1" class="form-control" v-model.number="carburantMvtForm.quantite" required></div>
-              <div class="mb-3" v-if="carburantModalType === 'sortie'"><label>Utilisation</label><select class="form-select" v-model="carburantMvtForm.utilisation_id" required><option v-for="u in carburantUtilisations" :key="u.id" :value="u.id">{{ u.nom }}</option></select></div>
-              <div class="mb-3"><label>Date</label><input type="date" class="form-control" v-model="carburantMvtForm.date" required></div>
-            </div>
-            <div class="modal-footer"><button class="btn btn-secondary" @click="carburantShowModalMvt = false">Annuler</button><button class="btn btn-primary" @click="enregistrerMouvementCarburant">Enregistrer</button></div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- ===== FOURNITURES ===== -->
@@ -729,6 +732,7 @@ export default {
       reconditionnements: [],
       filtreLotId: '',
       filtreConditionnementId: '',   // remplace filtreContenantId
+      filtreTypeMouvement: '',
       showTransfertForm: false,
       showInventaireForm: false,
       showReconditionnementForm: false,
@@ -765,9 +769,7 @@ export default {
       carburantInvType: null,
       carburantInvReel: 0,
       carburantInvJustification: '',
-      carburantShowModalMvt: false,
-      carburantModalType: 'entree',
-      carburantMvtForm: { carburant_type_id: null, quantite: 0, utilisation_id: null, date: new Date().toISOString().slice(0,10) },
+
 
       // ========== FOURNITURES (nouveau) ==========
       articlesFourniture: [],
@@ -826,7 +828,7 @@ export default {
       return this.lots.filter(l => stockLots.includes(l.id));
     },
     stocksFiltresTries() {
-      let result = this.stocks.filter(s => s.siteId === this.siteActif);
+      let result = this.stocks.filter(s => s.siteId === this.siteActif && s.quantite > 0);
       if (this.filtreLotId) result = result.filter(s => s.lotId === this.filtreLotId);
       if (this.filtreConditionnementId) result = result.filter(s => s.conditionnementId === this.filtreConditionnementId);
       const col = this.triStocksCol;
@@ -855,11 +857,25 @@ export default {
       return result;
     },
     mouvementsFiltres() {
-      const siteStocksLots = this.stocks.filter(s => s.siteId === this.siteActif).map(s => s.lotId);
-      return this.mouvements.filter(m => {
+      let result = this.mouvements.filter(m => {
+        if (this.filtreTypeMouvement && m.type !== this.filtreTypeMouvement) return false;
         const lignes = this.mouvementLignes.filter(l => l.mouvementId === m.id);
-        return lignes.some(l => l.siteSource === this.siteActif || l.siteDestination === this.siteActif);
+        return lignes.some(l => l.siteSource === this.siteActif || l.siteDestination === this.siteActif)
+          || m.siteId === this.siteActif;
       });
+      const col = this.triMouvementsCol;
+      const ordre = this.triMouvementsOrdre;
+      result.sort((a, b) => {
+        let va, vb;
+        if (col === 'date') { va = new Date(a.date).getTime(); vb = new Date(b.date).getTime(); }
+        else if (col === 'type') { va = a.type || ''; vb = b.type || ''; }
+        else if (col === 'description') { va = a.description || ''; vb = b.description || ''; }
+        else if (col === 'volume') { va = a.volumeTotal || 0; vb = b.volumeTotal || 0; }
+        else if (col === 'statut') { va = a.statut || ''; vb = b.statut || ''; }
+        if (typeof va === 'string') return ordre === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        return ordre === 'asc' ? va - vb : vb - va;
+      });
+      return result;
     },
     transfertsFiltres() {
       return this.transferts.filter(t => t.siteSource === this.siteActif || t.siteDestination === this.siteActif);
@@ -897,6 +913,30 @@ export default {
     totalVolumeHuile() {
       return this.stocks.filter(s => s.siteId === this.siteActif)
         .reduce((sum, s) => sum + s.quantite * this.getCapaciteConditionnement(s.conditionnementId), 0);
+    },
+    totalHuileTousSites() {
+      return this.sites.reduce((sum, s) => sum + this.totalVolumeHuileSite(s.id), 0);
+    },
+    conditionnementsAvecStock() {
+      return this.conditionnements.filter(c => this.getQuantiteParConditionnement(c.id) > 0);
+    },
+    mouvementBalances() {
+      const siteMovs = this.mouvements.filter(m => {
+        const lignes = this.mouvementLignes.filter(l => l.mouvementId === m.id);
+        return lignes.some(l => l.siteSource === this.siteActif || l.siteDestination === this.siteActif)
+          || m.siteId === this.siteActif;
+      });
+      const currentStock = this.stocks
+        .filter(s => s.siteId === this.siteActif)
+        .reduce((sum, s) => sum + s.quantite * this.getCapaciteConditionnement(s.conditionnementId), 0);
+      const sorted = [...siteMovs].sort((a, b) => new Date(b.date) - new Date(a.date));
+      const balances = {};
+      let running = currentStock;
+      for (const m of sorted) {
+        balances[m.id] = running;
+        running -= this.getMouvementDelta(m);
+      }
+      return balances;
     },
     ecartsInventaire() {
       const ecarts = [];
@@ -995,8 +1035,15 @@ export default {
 
   async mounted() {
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-    this.sites = await db.sites.toArray();
+    this.sites = (await db.sites.toArray()).sort((a, b) => a.nom.localeCompare(b.nom));
     await this.chargerAccesSites(user.role);
+    // Sélectionner par défaut le premier site autorisé (ordre alphabétique)
+    if (this.sitesAutorises.length > 0 && this.siteActif === 'resume') {
+      this.siteActif = this.sitesAutorises[0].id;
+    }
+    if (this.siteActif !== 'resume') {
+      this.retourForm.site_id = this.siteActif;
+    }
     await this.chargerDonneesHuile();
     await this.chargerDonneesCarburant();
     await this.chargerDonneesFournitures();
@@ -1004,7 +1051,8 @@ export default {
     this.carburantTypesActifs = this.carburantTypes.filter(ct => ct.actif !== false);
     this.articlesFournitureActifs = this.articlesFourniture.filter(a => a.actif !== false);
     this.peutConfirmerTransfert = await hasPermission(user, 'stocks', 'ecriture');
-    if (this.siteActif !== 'resume') this.initChartHuile();
+    // Le watcher sur siteActif déclenche déjà initChartHuile au premier changement
+    // (de 'resume' vers le premier site autorisé en début de mounted)
     this.initChartResume();
   },
 
@@ -1063,6 +1111,22 @@ export default {
 
     // ===================== UTILITAIRES =====================
     formatVolume(volume) { return volume ? Math.round(volume).toLocaleString('fr-FR') : '0'; },
+    getMouvementDelta(m) {
+      const lignes = this.mouvementLignes.filter(l => l.mouvementId === m.id);
+      let delta = 0;
+      for (const l of lignes) {
+        const vol = l.quantite * this.getCapaciteConditionnement(l.conditionnementId);
+        if (l.siteSource === this.siteActif) delta -= vol;
+        if (l.siteDestination === this.siteActif) delta += vol;
+      }
+      return delta;
+    },
+    getMouvementDeltaLabel(m) {
+      const delta = this.getMouvementDelta(m);
+      if (delta === 0) return '0';
+      const sign = delta > 0 ? '+' : '−';
+      return sign + this.formatVolume(Math.abs(delta));
+    },
     formatDate(dateString) { return dateString ? new Date(dateString).toLocaleDateString('fr-FR') : ''; },
     getSiteNom(id) { const s = this.sites.find(s => s.id === id); return s ? s.nom : '-'; },
     getLotNumero(id) { const lot = this.lots.find(l => l.id === id); return lot ? lot.numero : '-'; },
@@ -1073,6 +1137,23 @@ export default {
       if (!notes) return '';
       const match = notes.match(/Client : (.*?)(\n|$)/);
       return match ? match[1] : '';
+    },
+    getDocumentSource(mouvement) {
+      if (!mouvement || !mouvement.description) return '-';
+      const desc = mouvement.description;
+      if (mouvement.type === 'transfert') {
+        const m = desc.match(/Transfert\s+(TR\S+)/);
+        return m ? m[1] : '-';
+      }
+      if (mouvement.type === 'livraison') {
+        const m = desc.match(/facture\s+(\S+)/i);
+        return m ? 'Facture ' + m[1] : '-';
+      }
+      if (mouvement.type === 'inventaire') return 'Inventaire';
+      if (mouvement.type === 'reconditionnement') return 'Reconditionnement';
+      if (mouvement.type === 'production') return 'Production';
+      if (mouvement.type === 'production_annulee') return 'Annulation production';
+      return '-';
     },
 
     // ===================== HUILE (méthodes existantes adaptées) =====================
@@ -1140,7 +1221,7 @@ export default {
         for (const ligne of this.transfert.lignes) {
           await apiService.ajouter('transfert_lignes', { transfertId, lotId: ligne.lotId, conditionnementId: ligne.conditionnementId, quantite: ligne.quantite, quantiteRecue: 0 });
         }
-        await apiService.ajouter('mouvements', { type: 'transfert', date: this.transfert.dateCreation, description: `Transfert ${num} de ${this.getSiteNom(this.transfert.siteSource)} vers ${this.getSiteNom(this.transfert.siteDestination)}`, statut: 'en cours' });
+
         await this.chargerDonneesHuile();
         this.annulerTransfert();
         alert('Transfert créé');
@@ -1244,6 +1325,7 @@ export default {
       }
       try {
         const invId = await apiService.ajouter('inventaires', { siteId: this.inventaire.siteId, date: this.inventaire.date, statut: 'validé' });
+        const mouvementId = await apiService.ajouter('mouvements', { type: 'inventaire', date: this.inventaire.date, description: `Inventaire ${this.getSiteNom(this.inventaire.siteId)}`, statut: 'validé', siteId: this.inventaire.siteId });
         for (const ligne of this.inventaire.lignes) {
           let lotId = ligne.lotId;
           if (lotId === '__new__') {
@@ -1254,9 +1336,17 @@ export default {
           const theorique = stock ? stock.quantite : 0;
           const ecart = ligne.quantiteReelle - theorique;
           await apiService.ajouter('inventaire_lignes', { inventaireId: invId, lotId, conditionnementId: ligne.conditionnementId, quantiteTheorique: theorique, quantiteReelle: ligne.quantiteReelle, ecart, justification: ligne.justification || '' });
-          if (ecart !== 0) await this.modifierStock(this.inventaire.siteId, lotId, ligne.conditionnementId, ecart);
+          if (ecart !== 0) {
+            await this.modifierStock(this.inventaire.siteId, lotId, ligne.conditionnementId, ecart);
+            await apiService.ajouter('mouvement_lignes', {
+              mouvementId, lotId,
+              conditionnementId: ligne.conditionnementId,
+              quantite: Math.abs(ecart),
+              siteSource: ecart < 0 ? this.inventaire.siteId : null,
+              siteDestination: ecart > 0 ? this.inventaire.siteId : null
+            });
+          }
         }
-        await apiService.ajouter('mouvements', { type: 'inventaire', date: this.inventaire.date, description: `Inventaire ${this.getSiteNom(this.inventaire.siteId)}`, statut: 'validé' });
         // notifications...
         await this.chargerDonneesHuile();
         this.annulerInventaire();
@@ -1296,7 +1386,23 @@ export default {
           conditionnementDestination: this.reconditionnement.conditionnementDestination, quantiteDestination: this.reconditionnement.quantiteDestination,
           remarques: this.reconditionnement.remarques || ''
         });
-        // mouvements associés...
+        const mouvementId = await apiService.ajouter('mouvements', {
+          type: 'reconditionnement', date: this.reconditionnement.date,
+          description: `Reconditionnement sur site ${this.getSiteNom(this.reconditionnement.siteId)}`,
+          statut: 'validé'
+        });
+        await apiService.ajouter('mouvement_lignes', {
+          mouvementId, lotId: this.reconditionnement.lotId,
+          conditionnementId: this.reconditionnement.conditionnementSource,
+          quantite: this.reconditionnement.quantiteSource,
+          siteSource: this.reconditionnement.siteId, siteDestination: null
+        });
+        await apiService.ajouter('mouvement_lignes', {
+          mouvementId, lotId: this.reconditionnement.lotId,
+          conditionnementId: this.reconditionnement.conditionnementDestination,
+          quantite: this.reconditionnement.quantiteDestination,
+          siteSource: null, siteDestination: this.reconditionnement.siteId
+        });
         await this.chargerDonneesHuile();
         this.annulerReconditionnement();
         alert('Reconditionnement effectué');
@@ -1354,59 +1460,73 @@ export default {
     },
 
     // Graphique huile
+    getStockEvolutionMensuelle(siteId = null) {
+      const capacites = {};
+      this.conditionnements.forEach(c => { capacites[c.id] = c.capaciteL; });
+
+      // 1. Clés mensuelles (12 derniers mois) + labels
+      const aujourdhui = new Date();
+      const moisKeys = [];
+      const moisLabels = [];
+      for (let i = 11; i >= 0; i--) {
+        const date = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth() - i, 1);
+        const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+        moisKeys.push(key);
+        moisLabels.push(date.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }));
+      }
+
+      // 2. Sommer les deltas par mois (filtrés par site si demandé)
+      const deltasParMois = {};
+      moisKeys.forEach(k => { deltasParMois[k] = 0; });
+      const mouvementsTries = [...this.mouvements].sort((a,b) => new Date(a.date) - new Date(b.date));
+      for (const m of mouvementsTries) {
+        const date = new Date(m.date);
+        const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+        if (!(key in deltasParMois)) continue;
+        const lignes = this.mouvementLignes.filter(l => l.mouvementId === m.id);
+        for (const l of lignes) {
+          const vol = l.quantite * (capacites[l.conditionnementId] || 0);
+          if (siteId === null) {
+            if (l.siteDestination) deltasParMois[key] += vol;
+            if (l.siteSource) deltasParMois[key] -= vol;
+          } else {
+            if (l.siteDestination === siteId) deltasParMois[key] += vol;
+            if (l.siteSource === siteId) deltasParMois[key] -= vol;
+          }
+        }
+      }
+
+      // 3. Stock actuel réel (tous les stocks, y compris ceux sans mouvement tracé)
+      const currentStock = this.stocks
+        .filter(s => siteId === null ? true : s.siteId === siteId)
+        .reduce((sum, s) => sum + s.quantite * (capacites[s.conditionnementId] || 0), 0);
+
+      // 4. Remonter le temps depuis le stock actuel
+      const values = new Array(moisKeys.length).fill(0);
+      let running = currentStock;
+      for (let i = moisKeys.length - 1; i >= 0; i--) {
+        values[i] = running;
+        running -= deltasParMois[moisKeys[i]];
+      }
+
+      return { labels: moisLabels, values };
+    },
     async initChartHuile() {
       const ctx = document.getElementById('chartHuile');
       if (!ctx) return;
       if (this.chartHuile) { this.chartHuile.destroy(); this.chartHuile = null; }
       await this.$nextTick();
 
-      const capacites = {};
-      this.conditionnements.forEach(c => { capacites[c.id] = c.capaciteL; });
-
-      const aujourdhui = new Date();
-      const moisLabels = [];
-      const stockParMois = {};
-      for (let i = 11; i >= 0; i--) {
-        const date = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth() - i, 1);
-        const moisKey = `${date.getFullYear()}-${date.getMonth()+1}`;
-        const moisLabel = date.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' });
-        moisLabels.push(moisLabel);
-        stockParMois[moisKey] = { [this.siteActif]: 0 };
-      }
-
-      let stocksCumul = { [this.siteActif]: 0 };
-      const mouvementsTries = [...this.mouvements].sort((a,b) => new Date(a.date) - new Date(b.date));
-      let moisCourant = null;
-      for (let m of mouvementsTries) {
-        const date = new Date(m.date);
-        const moisKey = `${date.getFullYear()}-${date.getMonth()+1}`;
-        if (moisCourant && moisCourant !== moisKey && stockParMois[moisCourant]) {
-          stockParMois[moisCourant][this.siteActif] = stocksCumul[this.siteActif];
-        }
-        moisCourant = moisKey;
-        const lignes = this.mouvementLignes.filter(l => l.mouvementId === m.id);
-        for (let l of lignes) {
-          if (l.siteSource) stocksCumul[this.siteActif] -= l.quantite * capacites[l.conditionnementId];
-          if (l.siteDestination) stocksCumul[this.siteActif] += l.quantite * capacites[l.conditionnementId];
-          if (stocksCumul[this.siteActif] < 0) stocksCumul[this.siteActif] = 0;
-        }
-      }
-      if (moisCourant && stockParMois[moisCourant]) stockParMois[moisCourant][this.siteActif] = stocksCumul[this.siteActif];
-
-      let dernierStockConnu = 0;
-      for (let mois of Object.keys(stockParMois).sort()) {
-        if (stockParMois[mois][this.siteActif] === 0) stockParMois[mois][this.siteActif] = dernierStockConnu;
-        else dernierStockConnu = stockParMois[mois][this.siteActif];
-      }
-      const data = Object.keys(stockParMois).sort().map(m => stockParMois[m][this.siteActif] || 0);
+      if (this.siteActif === 'resume') return;
+      const { labels, values } = this.getStockEvolutionMensuelle(this.siteActif);
 
       this.chartHuile = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: moisLabels,
+          labels,
           datasets: [{
             label: this.getSiteNom(this.siteActif),
-            data,
+            data: values,
             borderColor: '#ED1C24',
             tension: 0.1
           }]
@@ -1420,9 +1540,38 @@ export default {
         }
       });
     },
-    nouveauTransfert() { this.showTransfertForm = true; this.transfert.lignes = []; },
-    nouvelInventaire() { this.showInventaireForm = true; this.onInventaireSiteChange(); },
-    nouveauReconditionnement() { this.showReconditionnementForm = true; this.reconditionnement.remarques = ''; },
+    nouveauTransfert() {
+      this.showTransfertForm = true;
+      const otherSite = this.sites.find(s => s.id !== this.siteActif)?.id || '';
+      this.transfert = {
+        siteSource: this.siteActif,
+        siteDestination: otherSite,
+        dateCreation: new Date().toISOString().slice(0,10),
+        lignes: []
+      };
+    },
+    nouvelInventaire() {
+      this.showInventaireForm = true;
+      this.inventaire = {
+        siteId: this.siteActif,
+        date: new Date().toISOString().slice(0,10),
+        lignes: []
+      };
+      this.onInventaireSiteChange();
+    },
+    nouveauReconditionnement() {
+      this.showReconditionnementForm = true;
+      this.reconditionnement = {
+        siteId: this.siteActif,
+        date: new Date().toISOString().slice(0,10),
+        lotId: null,
+        conditionnementSource: null,
+        quantiteSource: 1,
+        conditionnementDestination: null,
+        quantiteDestination: 1,
+        remarques: ''
+      };
+    },
     totalFournituresSite(siteId) {
       return this.stocksFournitures.filter(s => s.site_id === siteId).reduce((sum, s) => sum + s.quantite, 0);
     },
@@ -1432,30 +1581,21 @@ export default {
     totalVolumeCarburantSite(siteId) {
       return this.carburantStocks.filter(s => s.site_id === siteId).reduce((sum, s) => sum + s.quantite, 0);
     },
+    totalCarburantTousSites(typeId) {
+      return this.sites.reduce((sum, s) => sum + this.getStockCarburant(typeId, s.id), 0);
+    },
+    totalFournituresTousSites(articleId) {
+      return this.sites.reduce((sum, s) => sum + this.getStockFourniture(articleId, s.id), 0);
+    },
 
  // ===================== CARBURANT =====================
-    getStockCarburant(typeId) {
-      const s = this.carburantStocks.find(st => st.carburant_type_id === typeId && st.site_id === this.siteActif);
+    getStockCarburant(typeId, siteId = null) {
+      const sid = siteId || this.siteActif;
+      const s = this.carburantStocks.find(st => st.carburant_type_id === typeId && st.site_id === sid);
       return s ? s.quantite : 0;
     },
     getCarburantNom(id) { const t = this.carburantTypes.find(ct => ct.id === id); return t ? t.nom : '?'; },
     getUtilisationNom(id) { if (!id) return ''; const u = this.carburantUtilisations.find(cu => cu.id === id); return u ? u.nom : ''; },
-    nouveauMouvementCarburant(type) {
-      this.carburantModalType = type;
-      this.carburantMvtForm = { carburant_type_id: this.carburantTypesFiltres.length ? this.carburantTypesFiltres[0].id : null, quantite: 0, utilisation_id: type === 'sortie' ? (this.carburantUtilisations.length ? this.carburantUtilisations[0].id : null) : null, date: new Date().toISOString().slice(0,10) };
-      this.carburantShowModalMvt = true;
-    },
-    async enregistrerMouvementCarburant() {
-      const { carburant_type_id, quantite, utilisation_id, date } = this.carburantMvtForm;
-      if (!carburant_type_id || quantite <= 0) return;
-      const type = this.carburantModalType === 'entree' ? 'entree' : 'sortie';
-      const mouvement = { id: crypto.randomUUID(), carburant_type_id, site_id: this.siteActif, date, type, quantite, utilisation_id: utilisation_id || null, source: 'manuel' };
-      await apiService.ajouter('carburant_mouvements', mouvement, { audit: true });
-      await this.ajusterStockCarburant(carburant_type_id, quantite * (type === 'entree' ? 1 : -1));
-      await this.verifierSeuilCarburant(carburant_type_id);
-      this.carburantShowModalMvt = false;
-      await this.chargerDonneesCarburant();
-    },
     async ajusterStockCarburant(typeId, delta) {
       let stock = await db.carburant_stocks.where({ carburant_type_id: typeId, site_id: this.siteActif }).first();
       if (stock) {
@@ -1493,8 +1633,9 @@ export default {
     },
 
     // ===================== FOURNITURES =====================
-    getStockFourniture(articleId) {
-      const stock = this.stocksFournitures.find(s => s.article_id === articleId && s.site_id === this.siteActif);
+    getStockFourniture(articleId, siteId = null) {
+      const sid = siteId || this.siteActif;
+      const stock = this.stocksFournitures.find(s => s.article_id === articleId && s.site_id === sid);
       return stock ? stock.quantite : 0;
     },
     nouveauMouvementFourniture(type) {
@@ -1649,33 +1790,9 @@ export default {
     },
 
     _getVolumesParMois(stockParMois) {
-      const capacites = {};
-      this.conditionnements.forEach(c => { capacites[c.id] = c.capaciteL; });
-
-      const mouvementsTries = [...this.mouvements].sort((a,b) => new Date(a.date) - new Date(b.date));
-      let cumul = 0;
-      let moisCourant = null;
-      for (let m of mouvementsTries) {
-        const date = new Date(m.date);
-        const moisKey = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
-        if (moisCourant && moisCourant !== moisKey && Object.prototype.hasOwnProperty.call(stockParMois, moisCourant)) {
-          stockParMois[moisCourant] = cumul;
-        }
-        moisCourant = moisKey;
-        const lignes = this.mouvementLignes.filter(l => l.mouvementId === m.id);
-        for (let l of lignes) {
-          if (l.siteSource) cumul -= l.quantite * capacites[l.conditionnementId];
-          if (l.siteDestination) cumul += l.quantite * capacites[l.conditionnementId];
-          if (cumul < 0) cumul = 0;
-        }
-      }
-      if (moisCourant && Object.hasOwn(stockParMois, moisCourant)) stockParMois[moisCourant] = cumul;
-
-      let dernierConnu = 0;
-      for (let k of Object.keys(stockParMois).sort()) {
-        if (stockParMois[k] === 0) stockParMois[k] = dernierConnu;
-        else dernierConnu = stockParMois[k];
-      }
+      const { values } = this.getStockEvolutionMensuelle(null);
+      const keys = Object.keys(stockParMois).sort();
+      keys.forEach((k, i) => { stockParMois[k] = values[i] || 0; });
       return stockParMois;
     },
 

@@ -2,13 +2,10 @@
   <div class="container-fluid">
     <h2 class="mb-4" style="color: #ED1C24;">Gestion des clients</h2>
 
-    <!-- Sélecteur de devise global -->
     <div class="card mb-3">
       <div class="card-body py-2">
         <div class="row align-items-center">
-          <div class="col-auto">
-            <strong>Devise d'affichage :</strong>
-          </div>
+          <div class="col-auto"><strong>Devise d'affichage :</strong></div>
           <div class="col-auto">
             <div class="btn-group" role="group">
               <button type="button" class="btn" :class="deviseAffichage === 'USD' ? 'btn-primary' : 'btn-outline-secondary'" @click="deviseAffichage = 'USD'">USD ($)</button>
@@ -19,62 +16,43 @@
       </div>
     </div>
 
-    <!-- Onglets -->
+    <!-- Bandeau clients sans responsable -->
+    <div v-if="clientsSansResponsable.length > 0" class="alert alert-warning d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-exclamation-triangle me-2"></i>{{ clientsSansResponsable.length }} client(s) sans responsable</span>
+      <button class="btn btn-sm btn-warning" @click="ouvrirReattribution">Réattribuer en masse</button>
+    </div>
+
     <ul class="nav nav-tabs">
-      <li class="nav-item">
-        <a class="nav-link" :class="{ active: onglet === 'liste' }" href="#" @click.prevent="onglet = 'liste'">
-          📋 Liste des clients
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" :class="{ active: onglet === 'detail' }" href="#" @click.prevent="onglet = 'detail'">
-          👤 Détail client
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" :class="{ active: onglet === 'consignes' }" href="#" @click.prevent="onglet = 'consignes'">
-          🔄 Suivi des consignes
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" :class="{ active: onglet === 'stats' }" href="#" @click.prevent="onglet = 'stats'">
-          📊 Statistiques
-        </a>
-      </li>
+      <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'liste' }" href="#" @click.prevent="onglet = 'liste'">📋 Liste des clients</a></li>
+      <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'detail' }" href="#" @click.prevent="onglet = 'detail'">👤 Détail client</a></li>
     </ul>
 
-    <!-- ==================== ONGLET LISTE ==================== -->
     <div v-show="onglet === 'liste'" class="mt-3">
       <div class="card mb-4" v-if="showForm">
         <div class="card-header">Nouveau client</div>
         <div class="card-body">
-          <form @submit.prevent="ajouterClient">
-            <div class="row">
-              <div class="col-md-4 mb-3"><label>Nom *</label><input type="text" class="form-control" v-model="nouveauClient.nom" required></div>
-              <div class="col-md-4 mb-3"><label>Type</label><select class="form-select" v-model="nouveauClient.type"><option value="boutique">Boutique</option><option value="supermarché">Supermarché</option><option value="privé">Privé</option><option value="autre">Autre</option></select></div>
-              <div class="col-md-4 mb-3"><label>Points de vente</label><input type="number" class="form-control" v-model.number="nouveauClient.nbPointsVente" min="1"></div>
-            </div>
-            <div class="row">
-              <div class="col-md-4 mb-3"><label>Adresse</label><input type="text" class="form-control" v-model="nouveauClient.adresse"></div>
-              <div class="col-md-4 mb-3"><label>Secteur</label><select class="form-select" v-model="nouveauClient.secteur"><option value="">-- Sélectionner --</option><option v-for="s in secteurs" :key="s" :value="s">{{ s }}</option></select></div>
-              <div class="col-md-4 mb-3"><label>Téléphone</label><input type="text" class="form-control" v-model="nouveauClient.telephone"></div>
-            </div>
-            <div class="row">
-              <div class="col-md-6 mb-3"><label>Email</label><input type="email" class="form-control" v-model="nouveauClient.email"></div>
-              <div class="col-md-6 mb-3"><label>Notes</label><textarea class="form-control" v-model="nouveauClient.notes" rows="2"></textarea></div>
-            </div>
-            <button type="submit" class="btn btn-success">Enregistrer</button>
-            <button type="button" class="btn btn-secondary ms-2" @click="showForm = false">Annuler</button>
-          </form>
+          <client-form :client="nouveauClient" :users-responsables="usersResponsables"
+                       @save="ajouterClient" @cancel="showForm = false" />
         </div>
       </div>
 
-      <div class="card">
+      <div class="card mb-4" v-if="clientEnEdition">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Modifier client — {{ clientEnEdition.nom }}</span>
+          <button type="button" class="btn-close" @click="clientEnEdition = null"></button>
+        </div>
+        <div class="card-body">
+          <client-form :client="clientEnEdition" :users-responsables="usersResponsables"
+                       @save="sauvegarderEdition" @cancel="clientEnEdition = null" />
+        </div>
+      </div>
+
+      <div class="card" v-if="!showForm && !clientEnEdition">
         <div class="card-header d-flex justify-content-between align-items-center">
           <i class="bi bi-list"></i> Liste des clients
           <div class="d-flex gap-2">
             <input type="text" class="form-control form-control-sm" placeholder="Rechercher..." v-model="searchTerm" style="width: 200px;">
-            <button class="btn btn-primary btn-sm" @click="showForm = true" v-if="!showForm">Nouveau client</button>
+            <button class="btn btn-primary btn-sm" @click="ouvrirNouveauClient" v-if="!showForm">Nouveau client</button>
           </div>
         </div>
         <div class="card-body">
@@ -82,13 +60,24 @@
             <table class="table table-hover">
               <thead>
                 <tr>
-                  <th @click="tri('nom')">Nom</th>
-                  <th @click="tri('type')">Type</th>
-                  <th @click="tri('nbPointsVente')">Points de vente</th>
-                  <th @click="tri('secteur')">Secteur</th>
-                  <th @click="tri('telephone')">Téléphone</th>
-                  <th @click="tri('email')">Email</th>
-                  <th>Produits achetés</th>
+                  <th @click="tri('nom')" style="cursor: pointer;" :title="getSortTitle('nom')">
+                    Nom <i :class="getSortIcon('nom')"></i>
+                  </th>
+                  <th @click="tri('type')" style="cursor: pointer;" :title="getSortTitle('type')">
+                    Type <i :class="getSortIcon('type')"></i>
+                  </th>
+                  <th @click="tri('nbAdresses')" style="cursor: pointer;" :title="getSortTitle('nbAdresses')">
+                    Adresses livraison <i :class="getSortIcon('nbAdresses')"></i>
+                  </th>
+                  <th @click="tri('responsable')" style="cursor: pointer;" :title="getSortTitle('responsable')">
+                    Responsable <i :class="getSortIcon('responsable')"></i>
+                  </th>
+                  <th @click="tri('nbContacts')" style="cursor: pointer;" :title="getSortTitle('nbContacts')">
+                    Contacts <i :class="getSortIcon('nbContacts')"></i>
+                  </th>
+                  <th @click="tri('produitsAchetes')" style="cursor: pointer;" :title="getSortTitle('produitsAchetes')">
+                    Produits achetés <i :class="getSortIcon('produitsAchetes')"></i>
+                  </th>
                   <th style="width: 100px;">Actions</th>
                 </tr>
               </thead>
@@ -96,11 +85,12 @@
                 <tr v-for="client in clientsFiltresTries" :key="client.id">
                   <td class="text-start">{{ client.nom }}</td>
                   <td class="text-start">{{ client.type }}</td>
-                  <td class="text-center">{{ client.nbPointsVente || '-' }}</td>
-                  <td class="text-start">{{ client.secteur || '-' }}</td>
-                  <td class="text-start">{{ client.telephone || '-' }}</td>
-                  <td class="text-start">{{ client.email || '-' }}</td>
-                  <td class="text-start">{{ client.produitsAchetes || '-' }}</td>
+                  <td class="text-center">{{ (client.adressesLivraison || []).length }}</td>
+                  <td class="text-start">{{ getResponsableNom(client.responsableId) }}</td>
+                  <td class="text-start">
+                    <span class="badge bg-secondary">{{ (client.contacts || []).length }} contact(s)</span>
+                  </td>
+                  <td class="text-start"><small class="text-muted">{{ client.produitsAchetes || '-' }}</small></td>
                   <td class="text-nowrap">
                     <div class="btn-group btn-group-sm">
                       <button class="btn btn-warning" @click="editerClient(client)" title="Modifier"><i class="bi bi-pencil"></i></button>
@@ -109,34 +99,7 @@
                   </td>
                 </tr>
                 <tr v-if="clientsFiltresTries.length === 0">
-                  <td colspan="8" class="text-center">Aucun client trouvé</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- ==================== ONGLET CONSIGNE ==================== -->
-
-    <div v-show="onglet === 'consignes'" class="mt-3">
-      <div class="card">
-        <div class="card-header">Bidons en attente de retour</div>
-        <div class="card-body">
-          <div class="table-responsive">
-            <table class="table table-sm">
-              <thead><tr><th>Client</th><th>Facture</th><th>Contenant</th><th>Attendu</th><th>Retourné</th><th>Date livraison</th><th>Action</th></tr></thead>
-              <tbody>
-                <tr v-for="c in consignationsEnAttente" :key="c.id">
-                  <td>{{ getClientNom(c.clientId) }}</td>
-                  <td>{{ getFactureNumero(c.factureId) }}</td>
-                  <td>{{ getConditionnementNom(c.conditionnementId) }}</td>
-                  <td>{{ c.quantite_attendue }}</td>
-                  <td>{{ c.quantite_retournee }}</td>
-                  <td>{{ formatDate(c.dateLivraison) }}</td>
-                  <td>
-                    <button class="btn btn-sm btn-success" @click="enregistrerRetourConsignation(c)">Retourné</button>
-                  </td>
+                  <td colspan="7" class="text-center">Aucun client trouvé</td>
                 </tr>
               </tbody>
             </table>
@@ -145,7 +108,6 @@
       </div>
     </div>
 
-    <!-- ==================== ONGLET DÉTAIL CLIENT ==================== -->
     <div v-show="onglet === 'detail'" class="mt-3">
       <div class="card">
         <div class="card-header">Détail d'un client</div>
@@ -159,284 +121,152 @@
               </select>
             </div>
           </div>
-
           <div v-if="clientDetail">
-            <div class="row">
+
+            <!-- Adresse de facturation -->
+            <h5 class="text-primary mb-2"><i class="bi bi-receipt me-1"></i>Adresse de facturation</h5>
+            <div class="alert alert-light border border-primary mb-4">
+              <div v-if="clientDetail.adresseFacturation?.adresse || clientDetail.adresseFacturation?.ville">
+                <strong>{{ clientDetail.adresseFacturation.adresse || '-' }}</strong><br>
+                {{ clientDetail.adresseFacturation.ville || '' }}
+              </div>
+              <div v-else class="text-muted">Aucune adresse de facturation définie</div>
+            </div>
+
+            <!-- Adresses de livraison -->
+            <h5 class="text-success mb-2"><i class="bi bi-truck me-1"></i>Adresses de livraison ({{ (clientDetail.adressesLivraison || []).length }})</h5>
+            <table class="table table-sm table-bordered">
+              <thead class="table-light"><tr><th>Nom</th><th>Adresse</th><th>Ville</th><th>Référence</th><th>Contacts</th></tr></thead>
+              <tbody>
+                <tr v-for="adr in clientDetail.adressesLivraison || []" :key="adr.id">
+                  <td>
+                    {{ adr.nom }}
+                    <span v-if="!adr.actif" class="badge bg-secondary ms-1">inactif</span>
+                  </td>
+                  <td>{{ adr.adresse || '-' }}</td>
+                  <td>{{ adr.ville || '-' }}</td>
+                  <td><small class="text-muted">{{ adr.reference || '-' }}</small></td>
+                  <td>
+                    <span v-for="c in contactsPourAdresse(clientDetail, adr.id)" :key="c.id" class="badge bg-info me-1">
+                      {{ c.nom }}{{ c.fonction ? ' (' + c.fonction + ')' : '' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Cartes synthèse -->
+            <div class="row mt-4">
               <div class="col-md-4">
                 <div class="card bg-light">
                   <div class="card-body text-center">
                     <h6>Sommes dues</h6>
                     <p class="display-6">{{ formatMontant(sommesDuTotal, deviseAffichage) }}</p>
-                    <small>{{ deviseAffichage }}</small>
+                    <small>{{ deviseAffichage }} <span v-if="deviseAffichage === 'CDF'" class="text-muted">(taux : 1 USD = {{ formatMontant(tauxChangeJour, 'CDF') }} CDF)</span></small>
                   </div>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="card bg-light">
                   <div class="card-body text-center">
-                    <h6>Volume restant à livrer</h6>
-                    <p class="display-6">{{ volumeRestant }} litres</p>
+                    <h6 title="Volume facturé (litres) non encore livré au client">Volume à livrer</h6>
+                    <p class="display-6">{{ volumeRestant }} L</p>
+                    <small class="text-muted">Facturé − Livré (BL)</small>
                   </div>
                 </div>
               </div>
-              <div class="col-md-4">
-                <div class="card bg-light">
-                  <div class="card-body text-center">
-                    <h6>Nombre de factures impayées</h6>
-                    <p class="display-6">{{ nbFacturesImpayees }}</p>
-                  </div>
-                </div>
-              </div>
+              <div class="col-md-4"><div class="card bg-light"><div class="card-body text-center"><h6>Factures impayées</h6><p class="display-6">{{ nbFacturesImpayees }}</p></div></div></div>
             </div>
 
-            <h5 class="mt-4">Historique des opérations</h5>
+            <!-- ✅ NOUVEAU : Liste des factures du client -->
+            <h5 class="text-info mb-2 mt-4">
+              <i class="bi bi-file-earmark-text me-1"></i>Factures du client ({{ facturesClientDetail.length }})
+            </h5>
             <div class="table-responsive">
-              <table class="table table-sm table-striped">
-                <thead>
+              <table class="table table-sm table-bordered">
+                <thead class="table-light">
                   <tr>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th>Référence</th>
-                    <th>Montant ({{ deviseAffichage }})</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
+                    <th @click="triFacture('numero')" style="cursor: pointer;" title="Cliquer pour trier">
+                      N° <i :class="getSortIconFacture('numero')"></i>
+                    </th>
+                    <th @click="triFacture('date')" style="cursor: pointer;" title="Cliquer pour trier">
+                      Date <i :class="getSortIconFacture('date')"></i>
+                    </th>
+                    <th @click="triFacture('typeFacture')" style="cursor: pointer;" title="Cliquer pour trier">
+                      Type <i :class="getSortIconFacture('typeFacture')"></i>
+                    </th>
+                    <th @click="triFacture('totalHT')" class="text-end" style="cursor: pointer;" title="Cliquer pour trier">
+                      Payé / Total <i :class="getSortIconFacture('totalHT')"></i>
+                    </th>
+                    <th @click="triFacture('devise')" style="cursor: pointer;" title="Cliquer pour trier">
+                      Devise <i :class="getSortIconFacture('devise')"></i>
+                    </th>
+                    <th @click="triFacture('statutPaiement')" style="cursor: pointer;" title="Cliquer pour trier">
+                      Paiement <i :class="getSortIconFacture('statutPaiement')"></i>
+                    </th>
+                    <th @click="triFacture('statutLivraison')" style="cursor: pointer;" title="Cliquer pour trier">
+                      Livraison <i :class="getSortIconFacture('statutLivraison')"></i>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="op in historiqueOperations" :key="op.id">
-                    <td>{{ formatDate(op.date) }}</td>
-                    <td>{{ op.type }}</td>
-                    <td>{{ op.ref }}</td>
-                    <td>{{ formatMontant(op.montant, op.devise) }}</td>
-                    <td><span class="badge" :class="op.badgeClass">{{ op.statut }}</span></td>
-                    <td><button class="btn btn-sm btn-info" @click="voirDetailOperation(op)">Voir</button></td>
+                  <tr v-for="f in facturesClientDetailTriees" :key="f.id">
+                    <td>
+                      <a href="#" @click.prevent="ouvrirFacture(f)"
+                         class="text-decoration-none fw-bold" title="Ouvrir dans la page Factures">
+                        {{ f.numero }} <i class="bi bi-box-arrow-up-right small"></i>
+                      </a>
+                    </td>
+                    <td>{{ formatDate(f.date) }}</td>
+                    <td>{{ f.typeFacture === 'autre' ? 'Autre' : 'Huile' }}</td>
+                    <td class="text-end">
+                      {{ formatMontant(f.totalPaye || 0, f.devise) }}
+                      <span class="text-muted">/</span>
+                      {{ formatMontant(f.totalHT, f.devise) }}
+                    </td>
+                    <td>{{ f.devise }}</td>
+                    <td>
+                      <span class="badge" :class="getPaiementClassSimple(f)">{{ getPaiementLabelSimple(f) }}</span>
+                    </td>
+                    <td>
+                      <span v-if="f.typeFacture !== 'autre'" class="badge" :class="getLivraisonClassSimple(f)">
+                        {{ getLivraisonLabelSimple(f) }}
+                      </span>
+                      <span v-else class="text-muted">-</span>
+                    </td>
+                  </tr>
+                  <tr v-if="facturesClientDetail.length === 0">
+                    <td colspan="7" class="text-center text-muted">Aucune facture pour ce client</td>
                   </tr>
                 </tbody>
               </table>
             </div>
+
           </div>
           <div v-else class="alert alert-info">Sélectionnez un client pour afficher les détails.</div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== ONGLET STATISTIQUES ==================== -->
-    <div v-show="onglet === 'stats'" class="mt-3">
-      <div class="card">
-        <div class="card-header">Statistiques</div>
-        <div class="card-body">
-          <!-- Filtres de période -->
-          <div class="row mb-4">
-            <div class="col-md-3">
-              <label>Période</label>
-              <select class="form-select" v-model="periodeType" @change="changerPeriode">
-                <option value="annee">Année</option>
-                <option value="mois">Mois</option>
-                <option value="trimestre">Trimestre</option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label>Année</label>
-              <select class="form-select" v-model="statsAnnee" @change="chargerStatistiques">
-                <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
-              </select>
-            </div>
-            <div class="col-md-3" v-if="periodeType === 'mois'">
-              <label>Mois</label>
-              <select class="form-select" v-model="statsMois" @change="chargerStatistiques">
-                <option v-for="(nom, idx) in moisNoms" :key="idx" :value="idx+1">{{ nom }}</option>
-              </select>
-            </div>
-            <div class="col-md-3" v-if="periodeType === 'trimestre'">
-              <label>Trimestre</label>
-              <select class="form-select" v-model="statsTrimestre" @change="chargerStatistiques">
-                <option value="1">T1 (Jan-Mar)</option>
-                <option value="2">T2 (Avr-Juin)</option>
-                <option value="3">T3 (Jul-Sep)</option>
-                <option value="4">T4 (Oct-Déc)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Indicateurs -->
-          <div class="row mb-4">
-            <div class="col-md-3">
-              <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                  <h6>Chiffre d'affaires</h6>
-                  <p class="display-6">{{ formatMontant(ca, deviseAffichage) }}</p>
-                  <small>{{ deviseAffichage }}</small>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                  <h6>Nombre de commandes</h6>
-                  <p class="display-6">{{ nbCommandes }}</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                  <h6>Volume commandé (litres)</h6>
-                  <p class="display-6">{{ volumeTotal }}</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                  <h6>Clients actifs</h6>
-                  <p class="display-6">{{ nbClientsActifs }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <div class="col-md-3">
-              <div class="card bg-secondary text-white">
-                <div class="card-body text-center">
-                  <h6>Commande moyenne</h6>
-                  <p class="display-6">{{ formatMontant(panierMoyen, deviseAffichage) }}</p>
-                  <small>{{ deviseAffichage }}</small>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card bg-dark text-white">
-                <div class="card-body text-center">
-                  <h6>Délai de paiement moyen</h6>
-                  <p class="display-6">{{ delaiPaiementMoyen }} jours</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                  <h6>Taux d'impayés après délai</h6>
-                  <p class="display-6">{{ tauxImpayes }}%</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                  <h6>Commandes/mois</h6>
-                  <p class="display-6">{{ commandesParMois }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <div class="col-md-3">
-              <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                  <h6>Factures livrées non payées</h6>
-                  <p class="display-6">{{ facturesLivreesNonPayees }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Graphiques -->
-          <div class="row">
-            <div class="col-md-6">
-              <div class="card">
-                <div class="card-header">Répartition par type de client</div>
-                <div class="card-body">
-                  <canvas id="typeChart" style="height: 250px;"></canvas>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="card">
-                <div class="card-header">Ventes par contenant (litres)</div>
-                <div class="card-body">
-                  <canvas id="contenantChart" style="height: 250px;"></canvas>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row mt-4">
-            <div class="col-md-12">
-              <div class="card">
-                <div class="card-header">Produits les plus vendus (litres)</div>
-                <div class="card-body">
-                  <table class="table table-sm">
-                    <thead><tr><th>Contenant</th><th>Volume (litres)</th><th>Part (%)</th></tr></thead>
-                    <tbody>
-                      <tr v-for="p in topProduits" :key="p.conditionnementId"><td>{{ p.nom }}</td><td class="text-start">{{ p.volume }} L</td><td class="text-start">{{ p.pourcentage }}%</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal édition client -->
-    <div v-if="clientEnEdition" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
+    <!-- Modal réattribution -->
+    <div v-if="modalReattribution" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header"><h5>Modifier client</h5><button type="button" class="btn-close" @click="clientEnEdition = null"></button></div>
-          <div class="modal-body">
-            <div class="mb-3"><label>Nom</label><input type="text" class="form-control" v-model="clientEnEdition.nom"></div>
-            <div class="mb-3"><label>Type</label><select class="form-select" v-model="clientEnEdition.type"><option value="boutique">Boutique</option><option value="supermarché">Supermarché</option><option value="privé">Privé</option><option value="autre">Autre</option></select></div>
-            <div class="mb-3"><label>Points de vente</label><input type="number" class="form-control" v-model.number="clientEnEdition.nbPointsVente"></div>
-            <div class="mb-3"><label>Adresse</label><input type="text" class="form-control" v-model="clientEnEdition.adresse"></div>
-            <div class="mb-3"><label>Secteur</label><select class="form-select" v-model="clientEnEdition.secteur"><option value="">-- Sélectionner --</option><option v-for="s in secteurs" :key="s" :value="s">{{ s }}</option></select></div>
-            <div class="mb-3"><label>Téléphone</label><input type="text" class="form-control" v-model="clientEnEdition.telephone"></div>
-            <div class="mb-3"><label>Email</label><input type="email" class="form-control" v-model="clientEnEdition.email"></div>
-            <div class="mb-3"><label>Produits achetés</label><input type="text" class="form-control" v-model="clientEnEdition.produitsAchetes"></div>
-            <div class="mb-3"><label>Notes</label><textarea class="form-control" rows="2" v-model="clientEnEdition.notes"></textarea></div>
-          </div>
-          <div class="modal-footer"><button class="btn btn-secondary" @click="clientEnEdition = null">Annuler</button><button class="btn btn-primary" @click="sauvegarderEdition">Sauvegarder</button></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal détail opération formatée -->
-    <div v-if="detailOperation" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
-      <div class="modal-dialog modal-lg">
-        <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">{{ detailOperation.type }} - {{ detailOperation.ref }}</h5>
-            <button type="button" class="btn-close" @click="detailOperation = null"></button>
+            <h5>Réattribuer {{ clientsSansResponsable.length }} client(s)</h5>
+            <button type="button" class="btn-close" @click="modalReattribution = false"></button>
           </div>
           <div class="modal-body">
-            <div v-if="detailOperation.type === 'Facture'">
-              <p><strong>Date :</strong> {{ detailOperation.data.date }}</p>
-              <p><strong>Client :</strong> {{ getClientNom(detailOperation.data.clientId) }}</p>
-              <p><strong>Statut paiement :</strong> {{ detailOperation.data.statutPaiement }}</p>
-              <p><strong>Statut livraison :</strong> {{ detailOperation.data.statutLivraison }}</p>
-              <h6>Lignes de facture</h6>
-              <table class="table table-sm">
-                <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead>
-                <tbody>
-                  <tr v-for="l in detailOperation.lignes" :key="l.id">
-                    <td>{{ getConditionnementNom(l.conditionnementId) }}</td>
-                    <td class="text-end">{{ l.quantite }}</td>
-                    <td class="text-end">{{ formatMontant(l.prixUnitaire, detailOperation.data.devise) }}</td>
-                    <td class="text-end">{{ formatMontant(l.prixTotal, detailOperation.data.devise) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div v-else-if="detailOperation.type === 'Paiement'">
-              <p><strong>Date :</strong> {{ detailOperation.data.date }}</p>
-              <p><strong>Montant :</strong> {{ formatMontant(detailOperation.data.montant, detailOperation.data.devise) }} {{ detailOperation.data.devise }}</p>
-              <p><strong>Justificatif :</strong> {{ detailOperation.data.justificatif || '-' }}</p>
-            </div>
-            <div v-else-if="detailOperation.type === 'Bon de livraison'">
-              <p><strong>Date :</strong> {{ detailOperation.data.date }}</p>
-              <p><strong>Statut :</strong> {{ detailOperation.data.statut }}</p>
-            </div>
+            <p>Sélectionnez le nouveau responsable :</p>
+            <select class="form-select" v-model="nouveauResponsableId">
+              <option value="">-- Sélectionner --</option>
+              <option v-for="u in usersResponsables" :key="u.id" :value="u.id">{{ u.nom }}</option>
+            </select>
           </div>
-          <div class="modal-footer"><button class="btn btn-secondary" @click="detailOperation = null">Fermer</button></div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" @click="modalReattribution = false">Annuler</button>
+            <button class="btn btn-primary" @click="confirmerReattribution" :disabled="!nouveauResponsableId">Réattribuer</button>
+          </div>
         </div>
       </div>
     </div>
@@ -446,563 +276,346 @@
 <script>
 import { db } from '../db';
 import apiService from '../services/api';
-import Chart from 'chart.js/auto';
+import { getTauxPourDate, totalPayeFacture } from '../utils/taux';
+import ClientForm from './ClientForm.vue';
 
 export default {
   name: 'Clients',
+  components: { ClientForm },
   data() {
     return {
       onglet: 'liste',
       clients: [],
-      secteurs: [],
+      usersResponsables: [],
+      conditionnements: [],
       searchTerm: '',
       triColonne: 'nom',
       triOrdre: 'asc',
       showForm: false,
-      nouveauClient: { nom: '', type: 'boutique', nbPointsVente: 1, adresse: '', secteur: '', telephone: '', email: '', produitsAchetes: '', notes: '' },
+      nouveauClient: null,
       clientEnEdition: null,
-
-      // Détail client
       clientDetailId: null,
       clientDetail: null,
-      sommesDuTotal: 0,
+      facturesClientDetail: [],
+      triFactureColonne: 'date',
+      triFactureOrdre: 'desc',
       volumeRestant: 0,
-      nbFacturesImpayees: 0,
-      historiqueOperations: [],
       deviseAffichage: 'CDF',
-
-      articlesFourniture: [],
-      stocksFournitures: [],
-      conditionnementComposants: [],
-
-      // Consignes
-
-      consignations: [],
-
-      // Statistiques
-      periodeType: 'annee',
-      statsAnnee: new Date().getFullYear(),
-      statsMois: new Date().getMonth() + 1,
-      statsTrimestre: 1,
-      anneesDisponibles: [2024,2025,2026,2027],
-      moisNoms: ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
-      ca: 0,
-      nbCommandes: 0,
-      volumeTotal: 0,
-      nbClientsActifs: 0,
-      panierMoyen: 0,
-      delaiPaiementMoyen: 0,
-      tauxImpayes: 0,
-      commandesParMois: 0,
-      facturesLivreesNonPayees: 0,
-      topProduits: [],
       tauxChangeJour: 2500,
-      typeChart: null,
-      contenantChart: null,
-      detailOperation: null,
-      conditionnements: [],
+      modalReattribution: false,
+      nouveauResponsableId: '',
     };
   },
   computed: {
+    currentUser() {
+      return JSON.parse(localStorage.getItem('currentUser') || '{}');
+    },
     clientsFiltresTries() {
-      let result = [...this.clients];
+      let result = this.clients;
+      const cg = this.currentUser.clientGroups;
+      const bypass = !cg
+        || Object.keys(cg).length === 0
+        || cg['*'] === 'ecriture'
+        || cg['*'] === 'lecture';
+
+      if (!bypass) {
+        result = result.filter(c =>
+          c.responsableId === this.currentUser.id ||
+          (c.responsableId && cg[c.responsableId] && cg[c.responsableId] !== 'aucun')
+        );
+      }
       if (this.searchTerm) {
         const term = this.searchTerm.toLowerCase();
         result = result.filter(c => (c.nom && c.nom.toLowerCase().includes(term)) ||
-          (c.secteur && c.secteur.toLowerCase().includes(term)) ||
           (c.telephone && c.telephone.toLowerCase().includes(term)) ||
           (c.email && c.email.toLowerCase().includes(term)));
       }
-      const colonne = this.triColonne;
-      const ordre = this.triOrdre;
-      result.sort((a, b) => {
-        let valA = a[colonne];
-        let valB = b[colonne];
-        if (colonne === 'nbPointsVente') { valA = valA || 0; valB = valB || 0; }
-        else { valA = (valA || '').toString(); valB = (valB || '').toString(); }
-        return ordre === 'asc' ? (valA > valB ? 1 : -1) : (valA < valB ? 1 : -1);
+      result = [...result].sort((a, b) => {
+        const col = this.triColonne;
+        const ordre = this.triOrdre;
+
+        // Tri numérique : nombre d'adresses
+        if (col === 'nbAdresses') {
+          const va = (a.adressesLivraison || []).length;
+          const vb = (b.adressesLivraison || []).length;
+          return ordre === 'asc' ? va - vb : vb - va;
+        }
+        // Tri numérique : nombre de contacts
+        if (col === 'nbContacts') {
+          const va = (a.contacts || []).length;
+          const vb = (b.contacts || []).length;
+          return ordre === 'asc' ? va - vb : vb - va;
+        }
+        // Tri alphabétique : responsable (les non-assignés toujours en dernier)
+        if (col === 'responsable') {
+          const ra = a.responsableId ? (this.getResponsableNom(a.responsableId) || '').toLowerCase() : null;
+          const rb = b.responsableId ? (this.getResponsableNom(b.responsableId) || '').toLowerCase() : null;
+          if (ra === null && rb === null) return 0;
+          if (ra === null) return 1;
+          if (rb === null) return -1;
+          return ordre === 'asc' ? ra.localeCompare(rb) : rb.localeCompare(ra);
+        }
+        // Tri alphabétique : produits achetés
+        if (col === 'produitsAchetes') {
+          const va = (a.produitsAchetes || '').toLowerCase();
+          const vb = (b.produitsAchetes || '').toLowerCase();
+          return ordre === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        // Tri par défaut (nom, type)
+        const va = (a[col] || '').toString().toLowerCase();
+        const vb = (b[col] || '').toString().toLowerCase();
+        return ordre === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
       });
       return result;
     },
+    clientsSansResponsable() {
+      return this.clients.filter(c => !c.responsableId);
+    },
+    // ✅ Somme due recalculée dans la devise d'affichage (conversion automatique)
+    sommesDuTotal() {
+      return (this.facturesClientDetail || [])
+        .filter(f => f.statutPaiement !== 'payée')
+        .reduce((s, f) => {
+          // totalPaye est calculé dans chargerDetailClient() à partir de mouvementsCaisse
+          // (cumul des montant_converti_facture, comme sur la page Factures)
+          const resteEnDeviseFacture = (f.totalHT || 0) - (f.totalPaye || 0);
+          return s + this.convertirMontant(resteEnDeviseFacture, f.devise, this.deviseAffichage);
+        }, 0);
+    },
+    nbFacturesImpayees() {
+      return (this.facturesClientDetail || [])
+        .filter(f => f.statutPaiement !== 'payée').length;
+    },
+    facturesClientDetailTriees() {
+      const col = this.triFactureColonne;
+      const ordre = this.triFactureOrdre;
+      return [...(this.facturesClientDetail || [])].sort((a, b) => {
+        let va, vb;
+        switch (col) {
+          case 'numero':
+            va = (a.numero || '').toLowerCase();
+            vb = (b.numero || '').toLowerCase();
+            break;
+          case 'date':
+            va = new Date(a.date).getTime();
+            vb = new Date(b.date).getTime();
+            break;
+          case 'typeFacture':
+            va = a.typeFacture === 'autre' ? 1 : 0;
+            vb = b.typeFacture === 'autre' ? 1 : 0;
+            break;
+          case 'totalHT':
+            va = a.totalHT || 0;
+            vb = b.totalHT || 0;
+            break;
+          case 'devise':
+            va = (a.devise || '').toLowerCase();
+            vb = (b.devise || '').toLowerCase();
+            break;
+          case 'statutPaiement':
+            va = this.getPaiementLabelSimple(a);
+            vb = this.getPaiementLabelSimple(b);
+            break;
+          case 'statutLivraison':
+            va = this.getLivraisonLabelSimple(a);
+            vb = this.getLivraisonLabelSimple(b);
+            break;
+          default:
+            return 0;
+        }
+        if (va === vb) return 0;
+        const cmp = va > vb ? 1 : -1;
+        return ordre === 'asc' ? cmp : -cmp;
+      });
+    },
   },
-
-  watch: {
-    deviseAffichage() {
-      if (this.clientDetailId) {
-        this.chargerDetailClient();
-      }
-      if (this.onglet === 'stats') {
-        this.chargerStatistiques();
-      }
-    }
-  },
-
   async mounted() {
-    await this.chargerSecteurs();
     await this.chargerClients();
+    await this.chargerResponsables();
     this.conditionnements = await db.conditionnements.toArray();
-    this.articlesFourniture = await db.articles_fourniture.toArray();
-    this.stocksFournitures = await db.stocks_fournitures.toArray();
-    this.conditionnementComposants = await db.conditionnement_composants.toArray();
-    await this.chargerTauxChangeJour();
-    await this.chargerStatistiques();
-    this.chargerConsignations();
+    // Q3 : cascade exact → dernier connu → 2500 (via helper)
+    this.tauxChangeJour = await getTauxPourDate(new Date().toISOString().slice(0, 10));
   },
   methods: {
-    async chargerSecteurs() {
-      const reglages = await db.reglages.where('cle').equals('secteurs').first();
-      this.secteurs = reglages?.valeur || [];
+    async chargerClients() { this.clients = await db.clients.toArray() || []; },
+    async chargerResponsables() {
+      const users = await db.utilisateurs.toArray();
+      this.usersResponsables = users.filter(u =>
+        u.permissions?.clients === 'ecriture' || u.permissions?.clients === 'ecriture_apres_cloture'
+      );
     },
-    async chargerClients() {
-      this.clients = await db.clients.toArray() || [];
+    ouvrirNouveauClient() {
+      const contact1 = { id: crypto.randomUUID(), nom: '', fonction: '', telephone: '', email: '' };
+      this.nouveauClient = {
+        id: crypto.randomUUID(),
+        nom: '', type: 'boutique', secteur: '', produitsAchetes: '', notes: '',
+        responsableId: '',
+        adresseFacturation: { adresse: '', ville: '', telephone: '', email: '', contactIds: [contact1.id] },
+        adressesLivraison: [{
+          id: crypto.randomUUID(), nom: 'Magasin principal',
+          adresse: '', ville: '', telephone: '', email: '', actif: true,
+          contactIds: [contact1.id]
+        }],
+        contacts: [contact1]
+      };
+      this.showForm = true;
     },
-    async chargerConsignations() {
-        this.consignations = await db.consignations.where('statut').equals('en_attente').toArray();
-    },
-    async chargerTauxChangeJour() {
-      const taux = await db.taux_change.where('date').equals(new Date().toISOString().slice(0,10)).first();
-      this.tauxChangeJour = taux ? taux.taux : 2500;
-    },
-    async ajouterClient() {
+    async ajouterClient(data) {
       try {
-        await apiService.ajouter('clients', this.nouveauClient, { audit: true });
+        const { id, ...rest } = data;
+        await apiService.ajouter('clients', rest);
         await this.chargerClients();
-        this.nouveauClient = { nom: '', type: 'boutique', nbPointsVente: 1, adresse: '', secteur: '', telephone: '', email: '', produitsAchetes: '', notes: '' };
+        this.nouveauClient = null;
         this.showForm = false;
         alert('Client ajouté');
-      } catch (error) { console.error(error); alert('Erreur'); }
+      } catch (e) { console.error(e); alert('Erreur'); }
     },
     async supprimerClient(id) {
       if (!confirm('Supprimer ce client ?')) return;
       try {
-        await apiService.supprimer('clients', id, { audit: true });
+        await apiService.supprimer('clients', id);
         await this.chargerClients();
-      } catch (error) { console.error(error); alert('Erreur'); }
+      } catch (e) { console.error(e); alert('Erreur'); }
     },
-    editerClient(client) { this.clientEnEdition = { ...client }; },
-    async sauvegarderEdition() {
+    editerClient(client) {
+      this.clientEnEdition = JSON.parse(JSON.stringify(client));
+    },
+    async sauvegarderEdition(data) {
       try {
-        await apiService.modifier('clients', this.clientEnEdition.id, this.clientEnEdition, { audit: true });
+        const { id, ...rest } = data;
+        await apiService.modifier('clients', id, rest);
         await this.chargerClients();
         this.clientEnEdition = null;
         alert('Client modifié');
-      } catch (error) { console.error(error); alert('Erreur'); }
+      } catch (e) { console.error(e); alert('Erreur'); }
     },
-    tri(colonne) {
-      if (this.triColonne === colonne) this.triOrdre = this.triOrdre === 'asc' ? 'desc' : 'asc';
-      else { this.triColonne = colonne; this.triOrdre = 'asc'; }
+    tri(col) {
+      if (this.triColonne === col) this.triOrdre = this.triOrdre === 'asc' ? 'desc' : 'asc';
+      else { this.triColonne = col; this.triOrdre = 'asc'; }
     },
-    formatDate(dateString) { return dateString ? new Date(dateString).toLocaleDateString('fr-FR') : ''; },
-    formatMontant(montant, deviseOrigine) {
-      if (montant === undefined || montant === null) montant = 0;
-      if (!deviseOrigine) return '0';
-      
-      // Conversion si nécessaire
-      let montantConverti = montant;
-      if (deviseOrigine !== this.deviseAffichage) {
-        if (this.deviseAffichage === 'CDF') {
-          montantConverti = montant * this.tauxChangeJour;
-        } else {
-          montantConverti = montant / this.tauxChangeJour;
-        }
+    // ✅ Icône de tri : flèche active si colonne triée, sinon icône discrète
+    getSortIcon(col) {
+      if (this.triColonne === col) {
+        return this.triOrdre === 'asc' ? 'bi bi-caret-up-fill' : 'bi bi-caret-down-fill';
       }
-      
-      // Formatage selon la devise d'affichage
-      if (this.deviseAffichage === 'CDF') {
-        let formatted = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0, useGrouping: true }).format(Math.round(montantConverti));
-        return formatted.replace(/\s/g, "'");
-      } else {
-        let formatted = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: true }).format(montantConverti);
-        return formatted.replace(/\s/g, "'");
+      return 'bi bi-arrow-down-up text-muted opacity-25';
+    },
+    getSortTitle(col) {
+      if (this.triColonne === col) {
+        return this.triOrdre === 'asc' ? 'Trier décroissant' : 'Trier croissant';
       }
+      return 'Cliquer pour trier';
     },
-    getClientNom(id) { const c = this.clients.find(c => c.id === id); return c ? c.nom : '-'; },
-    getConditionnementNom(id) {
-        const cond = this.conditionnements.find(c => c.id === id);
-        return cond ? cond.nom : '-';
+    getResponsableNom(id) {
+      if (!id) return '⚠️ Non assigné';
+      const u = this.usersResponsables.find(u => u.id === id);
+      return u ? u.nom : '(supprimé)';
     },
-
-    // ========== DÉTAIL CLIENT ==========
+    formatDate(d) { return d ? new Date(d).toLocaleDateString('fr-FR') : ''; },
+    formatMontant(m, dev) {
+      if (m === undefined || m === null) return '0';
+      if (dev === 'CDF') return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Math.round(m)).replace(/\s/g, "'");
+      return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(m).replace(/\s/g, "'");
+    },
+    // ✅ Conversion de devise (1 USD = tauxChangeJour CDF)
+    convertirMontant(montant, deviseSource, deviseCible) {
+      if (!montant) return 0;
+      if (deviseSource === deviseCible) return montant;
+      if (deviseSource === 'USD' && deviseCible === 'CDF') return montant * this.tauxChangeJour;
+      if (deviseSource === 'CDF' && deviseCible === 'USD') return montant / this.tauxChangeJour;
+      return montant;
+    },
+    contactsPourAdresse(client, adrId) {
+      const adr = (client.adressesLivraison || []).find(a => a.id === adrId);
+      if (!adr) return [];
+      const ids = adr.contactIds || [];
+      return (client.contacts || []).filter(c => ids.includes(c.id));
+    },
     async chargerDetailClient() {
-      if (!this.clientDetailId) { this.clientDetail = null; return; }
+      if (!this.clientDetailId) {
+        this.clientDetail = null;
+        this.facturesClientDetail = [];
+        this.volumeRestant = 0;
+        return;
+      }
       this.clientDetail = this.clients.find(c => c.id === this.clientDetailId);
       if (!this.clientDetail) return;
 
       const factures = await db.factures.where('clientId').equals(this.clientDetailId).toArray();
-      const facturesImpayees = factures.filter(f => f.statutPaiement !== 'payée');
-      this.nbFacturesImpayees = facturesImpayees.length;
 
-      // Champ de montant selon la devise d'affichage
-      const champMontant = this.deviseAffichage === 'CDF' ? 'montant_cdf' : 'montant_usd';
+      // ✅ Enrichir chaque facture avec le total payé en devise facture
+      //    (même logique que la page Factures : cumul de montant_converti_facture
+      //     sur les mouvements de caisse validés, toutes devises confondues)
+      // Strategy A : totalPaye recalculé depuis les paiements bruts
+      const facturesEnrichies = await Promise.all(factures.map(async (f) => {
+        const totalPaye = await totalPayeFacture(f.id, f.devise);
+        return { ...f, totalPaye };
+      }));
 
-      // ----- Sommes dues (conversion via champs double devise) -----
-      let totalDues = 0;
-      for (let f of facturesImpayees) {
-        const montantRestant = f.totalHT - (f.montantPaye || 0);
-        if (f[champMontant] !== undefined) {
-          // La facture a les champs double devise : on applique le prorata du reste dû
-          const ratio = f.totalHT > 0 ? montantRestant / f.totalHT : 1;
-          totalDues += f[champMontant] * ratio;
-        } else {
-          // Fallback pour anciennes factures sans champs double devise
-          let montant = montantRestant;
-          if (f.devise !== this.deviseAffichage) {
-            if (this.deviseAffichage === 'CDF') montant = montant * this.tauxChangeJour;
-            else montant = montant / this.tauxChangeJour;
-          }
-          totalDues += montant;
-        }
-      }
-      this.sommesDuTotal = totalDues;
+      this.facturesClientDetail = facturesEnrichies
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
 
-      // ----- Volume restant à livrer -----
-      let volumeFacture = 0, volumeLivre = 0;
+      // ✅ Volume à livrer = somme des volumes des factures NON livrées.
+      //    Le statutLivraison est la source de vérité : une facture "livrée"
+      //    ne contribue plus, même si ses bl_lignes ont divergé après édition.
+      let volRestant = 0;
       const capacites = {};
-      this.conditionnements.forEach(cond => capacites[cond.id] = cond.capaciteL);
-      for (let f of factures) {
-        const lignesFacture = await db.facture_lignes.where('factureId').equals(f.id).toArray();
-        volumeFacture += lignesFacture.reduce((sum, l) => sum + l.quantite * (capacites[l.conditionnementId] || 0), 0);
-        if (f.bonLivraisonId) {
-          const blLignes = await db.bl_lignes.where('blId').equals(f.bonLivraisonId).toArray();
-          volumeLivre += blLignes.reduce((sum, l) => sum + l.quantiteLivree * (capacites[l.conditionnementId] || 0), 0);
-        }
+      this.conditionnements.forEach(c => capacites[c.id] = c.capaciteL);
+      for (const f of factures) {
+        if (f.typeFacture === 'autre') continue;      // pas de conditionnement
+        if (f.statutLivraison === 'livrée') continue; // déjà livrée → 0 restant
+        const lignes = await db.facture_lignes.where('factureId').equals(f.id).toArray();
+        volRestant += lignes.reduce((s, l) => s + l.quantite * (capacites[l.conditionnementId] || 0), 0);
       }
-      this.volumeRestant = volumeFacture - volumeLivre;
-
-      // ----- Historique des opérations -----
-      let ops = [];
-      for (let f of factures) {
-        // Montant de la facture dans la devise d'affichage
-        let montantFacture = f.totalHT;
-        if (f[champMontant] !== undefined) {
-          montantFacture = f[champMontant];
-        } else {
-          if (f.devise !== this.deviseAffichage) {
-            if (this.deviseAffichage === 'CDF') montantFacture = f.totalHT * this.tauxChangeJour;
-            else montantFacture = f.totalHT / this.tauxChangeJour;
-          }
-        }
-
-        ops.push({
-          id: f.id,
-          date: f.date,
-          type: 'Facture',
-          ref: f.numero,
-          montant: montantFacture,
-          devise: this.deviseAffichage,
-          statut: this.getPaiementLabel(f),
-          badgeClass: this.getPaiementClass(f),
-          data: f
-        });
-
-        // Paiements liés à cette facture
-        const paiements = await db.mouvementsCaisse.where({ factureId: f.id, type: 'entree', status: 'validé' }).toArray();
-        for (let p of paiements) {
-          let montantPaiement = p.montant;
-          if (p[champMontant] !== undefined) {
-            montantPaiement = p[champMontant];
-          } else {
-            if (p.devise !== this.deviseAffichage) {
-              if (this.deviseAffichage === 'CDF') montantPaiement = p.montant * this.tauxChangeJour;
-              else montantPaiement = p.montant / this.tauxChangeJour;
-            }
-          }
-
-          ops.push({
-            id: p.id,
-            date: p.date,
-            type: 'Paiement',
-            ref: `Paiement facture ${f.numero}`,
-            montant: montantPaiement,
-            devise: this.deviseAffichage,
-            statut: 'Effectué',
-            badgeClass: 'bg-success',
-            data: p
-          });
-        }
-
-        // Bon de livraison associé
-        if (f.bonLivraisonId) {
-          const bl = await db.bons_livraison.get(f.bonLivraisonId);
-          if (bl) {
-            ops.push({
-              id: bl.id,
-              date: bl.date,
-              type: 'Bon de livraison',
-              ref: bl.numero,
-              montant: 0,
-              devise: null,
-              statut: bl.statut,
-              badgeClass: bl.statut === 'livré' ? 'bg-success' : 'bg-warning',
-              data: bl
-            });
-          }
-        }
-      }
-
-      // Tri par date décroissante
-      ops.sort((a,b) => new Date(b.date) - new Date(a.date));
-      this.historiqueOperations = ops;
+      this.volumeRestant = volRestant;
     },
-
-    async voirDetailOperation(op) {
-      if (op.type === 'Facture') {
-        const lignes = await db.facture_lignes.where('factureId').equals(op.id).toArray();
-        op.lignes = lignes;
-      }
-      this.detailOperation = op;
+    // ✅ Badges simplifiés pour la liste des factures dans le détail client
+    getPaiementLabelSimple(f) {
+      if (f.statutPaiement === 'payée') return 'Payée';
+      if (f.statutPaiement === 'partiel') return 'Partiel';
+      return 'En attente';
     },
-
-    getPaiementLabel(facture) {
-      const statut = facture.statutPaiement;
-      const echeance = facture.echeance;
-      const livraison = facture.statutLivraison;
-      const dateEcheance = facture.dateEcheance ? new Date(facture.dateEcheance) : null;
-      const aujourdhui = new Date();
-
-      // Payée
-      if (statut === 'payée') return 'Payée';
-
-      // Paiement partiel
-      if (statut === 'partiel') {
-        if (echeance === 'livraison') {
-          if (livraison === 'livrée') {
-            const jours = Math.floor((aujourdhui - new Date(facture.dateLivraison)) / (1000*3600*24));
-            return `Paiement partiel - retard de ${jours} jour${jours>1?'s':''}`;
-          } else {
-            return 'Paiement partiel - en attente de livraison';
-          }
-        } else {
-          if (!dateEcheance) return 'Paiement partiel';
-          if (dateEcheance < aujourdhui) {
-            const jours = Math.floor((aujourdhui - dateEcheance) / (1000*3600*24));
-            return `Paiement partiel - retard de ${jours} jour${jours>1?'s':''}`;
-          } else {
-            const jours = Math.floor((dateEcheance - aujourdhui) / (1000*3600*24));
-            const dateStr = this.formatDate(facture.dateEcheance); // utilisation de votre méthode existante
-            return `Paiement partiel - reste ${jours} jour${jours>1?'s':''} (échéance ${dateStr})`;
-          }
-        }
-      }
-
-      // Impayé (en_attente)
-      if (echeance === 'livraison') {
-        if (livraison === 'livrée') {
-          const jours = Math.floor((aujourdhui - new Date(facture.dateLivraison)) / (1000*3600*24));
-          return `Retard de paiement de ${jours} jour${jours>1?'s':''}`;
-        } else {
-          return 'Paiement à la livraison';
-        }
-      } else {
-        if (!dateEcheance) return 'En attente de paiement';
-        if (dateEcheance < aujourdhui) {
-          const jours = Math.floor((aujourdhui - dateEcheance) / (1000*3600*24));
-          return `Retard de paiement de ${jours} jour${jours>1?'s':''}`;
-        } else {
-          const jours = Math.floor((dateEcheance - aujourdhui) / (1000*3600*24));
-          const dateStr = this.formatDate(facture.dateEcheance);
-          return `À payer d'ici ${dateStr} (${jours} jour${jours>1?'s':''})`;
-        }
-      }
-    },
-
-    getPaiementClass(facture) {
-      const label = this.getPaiementLabel(facture);
-      if (label === 'Payée') return 'bg-success text-white';
-      if (label.includes('Retard')) return 'bg-danger text-white';
-      if (label.includes('Paiement partiel')) return 'bg-warning text-dark';
+    getPaiementClassSimple(f) {
+      if (f.statutPaiement === 'payée') return 'bg-success';
+      if (f.statutPaiement === 'partiel') return 'bg-warning text-dark';
       return 'bg-info text-dark';
     },
-
-    // =========== CONSIGNE ===========
-
-    async enregistrerRetourConsignation(cons) {
-        await db.consignations.update(cons.id, { statut: 'retourné', quantite_retournee: cons.quantite_attendue });
-        const facture = await db.factures.get(cons.factureId);
-        if (facture) {
-            // Retrouver l'article de fourniture associé au conditionnement
-            const composants = this.conditionnementComposants.filter(c => c.conditionnement_id === cons.conditionnementId);
-            let articleId = null;
-            for (const comp of composants) {
-                const article = this.articlesFourniture.find(a => a.id === comp.article_fourniture_id);
-                if (article && article.type === 'contenant_vide') {
-                    articleId = article.id;
-                    break;
-                }
-            }
-            if (articleId) {
-                await this.ajusterStockFourniture(articleId, facture.siteId, cons.quantite_attendue);
-            }
-        }
-        await this.chargerConsignations();
+    getLivraisonLabelSimple(f) {
+      return f.statutLivraison === 'livrée' ? 'Livrée' : 'À livrer';
     },
-    async ajusterStockFourniture(articleId, siteId, delta) {
-        let stock = this.stocksFournitures.find(s => s.article_id === articleId && s.site_id === siteId);
-        if (stock) {
-            stock.quantite += delta;
-            if (stock.quantite < 0) stock.quantite = 0;
-            await db.stocks_fournitures.update(stock.id, { quantite: stock.quantite });
-        } else if (delta > 0) {
-            const newStock = {
-                id: crypto.randomUUID(),
-                article_id: articleId,
-                site_id: siteId,
-                quantite: delta
-            };
-            await db.stocks_fournitures.add(newStock);
-            this.stocksFournitures.push(newStock);
-        }
+    getLivraisonClassSimple(f) {
+      return f.statutLivraison === 'livrée' ? 'bg-success' : 'bg-primary';
     },
-
-    // ========== STATISTIQUES ==========
-    async chargerStatistiques() {
-      let dateDebut, dateFin;
-      if (this.periodeType === 'annee') {
-        dateDebut = new Date(this.statsAnnee, 0, 1);
-        dateFin = new Date(this.statsAnnee, 11, 31);
-      } else if (this.periodeType === 'mois') {
-        dateDebut = new Date(this.statsAnnee, this.statsMois - 1, 1);
-        dateFin = new Date(this.statsAnnee, this.statsMois, 0);
+    triFacture(col) {
+      if (this.triFactureColonne === col) {
+        this.triFactureOrdre = this.triFactureOrdre === 'asc' ? 'desc' : 'asc';
       } else {
-        const moisDebut = (this.statsTrimestre - 1) * 3;
-        dateDebut = new Date(this.statsAnnee, moisDebut, 1);
-        dateFin = new Date(this.statsAnnee, moisDebut + 3, 0);
+        this.triFactureColonne = col;
+        this.triFactureOrdre = 'asc';
       }
-      const debutStr = dateDebut.toISOString().slice(0,10);
-      const finStr = dateFin.toISOString().slice(0,10);
-
-      const factures = await db.factures.where('date').between(debutStr, finStr).toArray();
-      const facturesPayees = factures.filter(f => f.statutPaiement === 'payée');
-      this.nbCommandes = factures.length;
-
-      // CA avec conversion dans devise d'affichage
-      let caTemp = 0;
-      const champMontant = this.deviseAffichage === 'CDF' ? 'montant_cdf' : 'montant_usd';
-      for (let f of factures) {
-        if (f[champMontant] !== undefined) {
-          caTemp += f[champMontant];
-        } else {
-          let montant = f.totalHT;
-          if (f.devise !== this.deviseAffichage) {
-            if (this.deviseAffichage === 'CDF') montant = montant * this.tauxChangeJour;
-            else montant = montant / this.tauxChangeJour;
-          }
-          caTemp += montant;
-        }
-      }
-      this.ca = caTemp;
-      this.panierMoyen = this.nbCommandes ? this.ca / this.nbCommandes : 0;
-
-      // Volume total
-      let volume = 0;
-      const capacites = {};
-      this.conditionnements.forEach(cond => capacites[cond.id] = cond.capaciteL);
-      for (let f of factures) {
-        const lignes = await db.facture_lignes.where('factureId').equals(f.id).toArray();
-        volume += lignes.reduce((sum, l) => sum + l.quantite * (capacites[l.conditionnementId] || 0), 0);
-      }
-      this.volumeTotal = volume;
-
-      // Délai de paiement moyen
-      let totalJours = 0, nbPayees = 0;
-      for (let f of facturesPayees) {
-        if (f.datePaiement) {
-          const jours = (new Date(f.datePaiement) - new Date(f.date)) / (1000*3600*24);
-          totalJours += jours;
-          nbPayees++;
-        }
-      }
-      this.delaiPaiementMoyen = nbPayees ? Math.round(totalJours / nbPayees) : 0;
-
-      // Taux d'impayés après délai
-      const aujourdhui = new Date();
-      const impayesApresDelai = factures.filter(f => f.dateEcheance && new Date(f.dateEcheance) < aujourdhui && f.statutPaiement !== 'payée').length;
-      this.tauxImpayes = factures.length ? Math.round((impayesApresDelai / factures.length) * 100) : 0;
-
-      // Clients actifs (commande dans les 6 derniers mois)
-      const sixMoisAvant = new Date(); sixMoisAvant.setMonth(sixMoisAvant.getMonth() - 6);
-      const clientsAvecCommande = new Set();
-      for (let f of factures) {
-        if (new Date(f.date) >= sixMoisAvant) clientsAvecCommande.add(f.clientId);
-      }
-      this.nbClientsActifs = clientsAvecCommande.size;
-
-      // Commandes par mois
-      const nbMois = (dateFin.getFullYear() - dateDebut.getFullYear()) * 12 + (dateFin.getMonth() - dateDebut.getMonth()) + 1;
-      this.commandesParMois = nbMois ? Math.round(this.nbCommandes / nbMois) : 0;
-
-      // Factures livrées non payées
-      const livreesNonPayees = factures.filter(f => f.statutLivraison === 'livrée' && f.statutPaiement !== 'payée').length;
-      this.facturesLivreesNonPayees = livreesNonPayees;
-
-      // Top produits
-      const volumesParConditionnement = {};
-      for (let f of factures) {
-        const lignes = await db.facture_lignes.where('factureId').equals(f.id).toArray();
-        for (let l of lignes) {
-          const capacite = capacites[l.conditionnementId] || 0;
-          volumesParConditionnement[l.conditionnementId] = (volumesParConditionnement[l.conditionnementId] || 0) + l.quantite * capacite;
-        }
-      }
-      const sorted = Object.entries(volumesParConditionnement).sort((a,b) => b[1] - a[1]);
-      this.topProduits = [];
-      for (let [condId, vol] of sorted.slice(0,5)) {
-        const cond = this.conditionnements.find(c => c.id === condId);
-        if (cond) this.topProduits.push({ typeContenantId: condId, nom: cond.nom, volume: vol, pourcentage: this.volumeTotal ? Math.round((vol / this.volumeTotal)*100) : 0 });
-      }
-
-      this.initTypeChart();
-      this.initContenantChart();
     },
-
-    async initContenantChart() {
-        const ctx = document.getElementById('contenantChart');
-        if (!ctx) return;
-        if (this.contenantChart) this.contenantChart.destroy();
-
-        const factures = await db.factures.where('date').between(
-            new Date(this.statsAnnee,0,1).toISOString().slice(0,10),
-            new Date(this.statsAnnee,11,31).toISOString().slice(0,10)
-        ).toArray();
-
-        const capacites = {};
-        this.conditionnements.forEach(cond => { capacites[cond.id] = cond.capaciteL; });
-
-        const volumes = {};
-        for (let f of factures) {
-            const lignes = await db.facture_lignes.where('factureId').equals(f.id).toArray();
-            for (let l of lignes) {
-                volumes[l.conditionnementId] = (volumes[l.conditionnementId] || 0) + l.quantite * capacites[l.conditionnementId];
-            }
-        }
-
-        const labels = [], data = [];
-        for (let cond of this.conditionnements) {
-            labels.push(cond.nom);
-            data.push(volumes[cond.id] || 0);
-        }
-
-        this.contenantChart = new Chart(ctx, {
-            type: 'bar',
-            data: { labels, datasets: [{ label: 'Volume (litres)', data, backgroundColor: '#ED1C24' }] },
-            options: { responsive: true, scales: { y: { beginAtZero: true } } }
-        });
+    getSortIconFacture(col) {
+      if (this.triFactureColonne === col) {
+        return this.triFactureOrdre === 'asc' ? 'bi bi-caret-up-fill' : 'bi bi-caret-down-fill';
+      }
+      return 'bi bi-arrow-down-up text-muted opacity-25';
     },
-
-    initTypeChart() {
-      const ctx = document.getElementById('typeChart');
-      if (!ctx) return;
-      if (this.typeChart) this.typeChart.destroy();
-      const types = {};
-      for (let c of this.clients) types[c.type] = (types[c.type] || 0) + 1;
-      this.typeChart = new Chart(ctx, { type: 'pie', data: { labels: Object.keys(types), datasets: [{ data: Object.values(types), backgroundColor: ['#ED1C24', '#3498db', '#2ecc71', '#f1c40f'] }] }, options: { responsive: true } });
+    // ✅ Ouvre la facture dans la page Factures (modal de détail auto-ouvert)
+    ouvrirFacture(f) {
+      this.$router.push({ path: '/factures', query: { voir: f.id } });
     },
-
-
-    changerPeriode() {
-      if (this.periodeType === 'mois') this.statsMois = new Date().getMonth() + 1;
-      else if (this.periodeType === 'trimestre') this.statsTrimestre = Math.floor((new Date().getMonth()) / 3) + 1;
-      this.chargerStatistiques();
+    ouvrirReattribution() {
+      this.nouveauResponsableId = '';
+      this.modalReattribution = true;
+    },
+    async confirmerReattribution() {
+      if (!this.nouveauResponsableId) return;
+      for (const c of this.clientsSansResponsable) {
+        await apiService.modifier('clients', c.id, { responsableId: this.nouveauResponsableId });
+      }
+      this.modalReattribution = false;
+      await this.chargerClients();
+      alert('Clients réattribués');
     },
   },
 };

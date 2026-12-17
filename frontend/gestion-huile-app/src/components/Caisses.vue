@@ -23,39 +23,56 @@
         <i class="bi bi-wallet2"></i> Navigation
       </div>
       <div class="card-body">
-        <div class="row align-items-end">
-          <div class="col-md-3">
-            <label>Caisse principale</label>
-            <select class="form-select" v-model="caisseActiveId" @change="changerCaisse">
+        <div class="row align-items-end g-2">
+          <div class="col-12 col-md-auto">
+            <label class="d-block text-center mb-1">Caisse principale</label>
+            <select class="form-select"
+                    style="width: auto; min-width: 180px; max-width: 260px; padding-right: 2.5rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+                    v-model="caisseActiveId" @change="changerCaisse">
               <option v-for="c in caissesAccessibles" :key="c.id" :value="c.id">{{ c.nom }}</option>
             </select>
           </div>
-          <div class="col-md-3">
-            <label>Sous-caisse</label>
-            <select class="form-select" v-model="sousCaisseActiveId" @change="changerSousCaisse">
+          <div class="col-12 col-md-auto">
+            <label class="d-block text-center mb-1">Sous-caisse</label>
+            <select class="form-select"
+                    style="width: auto; min-width: 180px; max-width: 260px; padding-right: 2.5rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+                    v-model="sousCaisseActiveId" @change="changerSousCaisse">
               <option v-for="sc in sousCaisses" :key="sc.id" :value="sc.id">{{ sc.nom }} ({{ sc.devise }})</option>
             </select>
           </div>
-          <div class="col-md-4">
-            <label>Semaine</label>
-            <div class="input-group">
+          <div class="col-12 col-md-auto">
+            <label class="d-block text-center mb-1">
+              Semaine
+              <small v-if="semaineCourante"
+                     :class="semaineCourante.estCloturee ? 'text-danger' : 'text-success'">
+                ({{ semaineCourante.estCloturee ? 'clôturée' : 'en cours' }})
+              </small>
+            </label>
+            <div class="d-flex align-items-center gap-1">
               <button class="btn btn-outline-secondary" @click="semainePrecedente" :disabled="!semainePrecedenteDisponible">◀</button>
-              <select class="form-select" v-model="semaineCouranteId" @change="changerSemaine">
+              <select class="form-select"
+                      style="width: auto; min-width: 200px; padding-right: 2.5rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+                      v-model="semaineCouranteId" @change="changerSemaine">
                 <option v-for="s in semainesDisponibles" :key="s.id" :value="s.id">
                   {{ formatDateSemaine(s.dateDebut) }}
-                  <span v-if="s.estCloturee"> (Clôturée)</span>
-                  <span v-else> (En cours)</span>
                 </option>
               </select>
               <button class="btn btn-outline-secondary" @click="semaineSuivante" :disabled="!semaineSuivanteDisponible">▶</button>
             </div>
           </div>
-          <div class="col-md-2">
-            <div class="d-grid gap-2 d-flex">
-              <button class="btn btn-secondary flex-fill" @click="clotureJournaliere" :disabled="semaineCourante?.estCloturee || !peutCloturer">
+          <div class="col-12 col-md-auto">
+            <label class="d-none d-md-block text-center mb-1">&nbsp;</label>
+            <div class="d-grid gap-2" style="min-width: 160px;">
+              <button class="btn btn-secondary"
+                      style="padding: 0.5rem 0.75rem; border-radius: 8px; white-space: nowrap;"
+                      @click="clotureJournaliere"
+                      :disabled="semaineCourante?.estCloturee || !peutCloturer">
                 <i class="bi bi-sun"></i> Clôture jour
               </button>
-              <button class="btn btn-danger flex-fill" @click="cloturerSemaine" :disabled="semaineCourante?.estCloturee || !peutCloturer">
+              <button class="btn btn-danger"
+                      style="padding: 0.5rem 0.75rem; border-radius: 8px; white-space: nowrap;"
+                      @click="cloturerSemaine"
+                      :disabled="semaineCourante?.estCloturee || !peutCloturer">
                 <i class="bi bi-check2-circle"></i> Clôture semaine
               </button>
             </div>
@@ -111,6 +128,7 @@
           <div class="card">
             <div class="card-header bg-success text-white">Entrées</div>
             <div class="card-body p-0">
+              <div class="table-responsive">
               <table class="table table-sm mb-0">
                 <thead>
                   <tr>
@@ -143,6 +161,7 @@
                   <tr v-if="mouvementsEntreesTries.length === 0"><td colspan="5" class="text-center">Aucune entrée</td></tr>
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         </div>
@@ -150,6 +169,7 @@
           <div class="card">
             <div class="card-header bg-danger text-white">Sorties</div>
             <div class="card-body p-0">
+              <div class="table-responsive">
               <table class="table table-sm mb-0">
                 <thead>
                   <tr>
@@ -182,6 +202,7 @@
                   <tr v-if="mouvementsSortiesTries.length === 0"><td colspan="5" class="text-center">Aucune sortie</td></tr>
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         </div>
@@ -586,6 +607,18 @@
                 </select>
               </div>
             </div>
+            <div v-if="paiementMoisVerrouille" class="alert alert-warning">
+              <i class="bi bi-lock-fill"></i>
+              <strong>Mois verrouillé.</strong>
+              Le solde de ce travailleur pour ce mois est déjà payé le {{ formatDate(paiementMoisVerrouille.date_paiement) }}.
+              Toute opération (avance, prime, présences) est bloquée.
+              Pour débloquer, supprimez le paiement de solde dans la liste des mouvements de la caisse.
+            </div>
+            <div v-else-if="paiementSalaires.type === 'solde' && !presencesValideesPourTravailleur && paiementSalaires.travailleurId" class="alert alert-info">
+              <i class="bi bi-info-circle"></i>
+              Les présences du département de ce travailleur n'ont pas encore été validées pour ce mois.
+              Le paiement du solde sera <strong>bloqué</strong> tant qu'un responsable du département n'aura pas cliqué sur « Valider les présences » dans Travailleurs → Présences.
+            </div>
             <div class="row mb-3" v-if="paiementSalaires.type === 'avance_mois' || paiementSalaires.type === 'avance_annee'">
               <div class="col-md-6">
                 <label>Montant ({{ deviseActive }})</label>
@@ -624,7 +657,7 @@
               <strong>Primes ce mois :</strong> {{ formatMontant(totalPrimesConverties, deviseActive) }} {{ deviseActive }}<br>
               <strong>Solde du mois :</strong> {{ formatMontant(soldeEstime, deviseActive) }} {{ deviseActive }}
             </div>
-            <button class="btn btn-success" @click="validerPaiementSalaires">💾 Enregistrer paiement</button>
+            <button class="btn btn-success" @click="validerPaiementSalaires" :disabled="!!paiementMoisVerrouille">💾 Enregistrer paiement</button>
           </div>
         </div>
       </div>
@@ -802,9 +835,9 @@
 <script>
 import { db } from '../db';
 import apiService from '../services/api';
-import notificationService from '../services/notificationService';
-import { getRolePermissions } from '../utils/permissions';
-import { convertirMontants } from '../utils/taux';
+import notificationService, { notifierPresencesManquantes } from '../services/notificationService';
+import { convertirMontants, totalPayeFacture } from '../utils/taux';
+import { aujourdhuiISO } from '../utils/dates';
 
 export default {
   name: 'Caisses',
@@ -951,6 +984,9 @@ export default {
       montantSuspension: 0,
       salaireTravailleurConverti: 0,
       soldeEstime: 0,
+      paiementMoisVerrouille: null,
+      presencesValideesDuMois: false,
+      presencesValideesPourTravailleur: false,
     };
   },
   computed: {
@@ -1020,7 +1056,12 @@ export default {
     },
     soldeCourant() {
       if (!this.semaineCourante) return 0;
-      return this.deviseActive === 'USD' ? this.soldeCourantUSD : this.soldeCourantCDF;
+      const aujourdhui = aujourdhuiISO();
+      let dateRef = this.semaineCourante.dateFin;
+      if (this.semaineCourante.dateDebut <= aujourdhui && aujourdhui <= this.semaineCourante.dateFin) {
+        dateRef = aujourdhui;
+      }
+      return this.getSoldeAtDate(dateRef);
     },
     mouvementsEntreesTries() {
       return this.mouvementsSemaine
@@ -1210,7 +1251,8 @@ export default {
         handler(val) {
           if (val) {
             this.dateMouvementMin = val.dateDebut;
-            this.dateMouvementMax = val.dateFin;
+            const aujourdhui = aujourdhuiISO();
+            this.dateMouvementMax = val.dateFin < aujourdhui ? val.dateFin : aujourdhui;
           }
         },
         immediate: true
@@ -1339,6 +1381,15 @@ export default {
       const date = new Date(dateStr);
       return date.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
     },
+    formatSemaineCourt(debut, fin) {
+      const optDebut = { day: '2-digit', month: '2-digit' };
+      const optFin = { day: '2-digit', month: '2-digit', year: '2-digit' };
+      const d = new Date(debut).toLocaleDateString('fr-FR', optDebut);
+      const f = fin
+        ? new Date(fin).toLocaleDateString('fr-FR', optFin)
+        : new Date(debut).toLocaleDateString('fr-FR', optFin);
+      return `${d} → ${f}`;
+    },
     formatMoisAnnee(moisStr) {
       if (!moisStr) return '';
       const [annee, mois] = moisStr.split('-');
@@ -1395,15 +1446,15 @@ export default {
     },
     async mettreAJourDroits() {
       const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-      const permissions = await getRolePermissions(user.role);
-      this.permissionsCache = permissions || {};
+      // NOUVEAU : lire directement les permissions de l'utilisateur (par utilisateur)
+      this.permissionsCache = user.permissions || {};
 
-      const niveau = permissions?.caisses || 'aucun';
-      const peutLire = niveau === 'lecture' || niveau === 'ecriture';
+      const niveau = this.permissionsCache.caisses || 'aucun';
+      const peutLire = ['lecture', 'ecriture', 'ecriture_apres_cloture'].includes(niveau);
 
-      this.peutEcrire = niveau === 'ecriture';
+      this.peutEcrire = ['ecriture', 'ecriture_apres_cloture'].includes(niveau);
       this.peutCloturer = this.peutEcrire;
-      this.permissionApresCloture = false;
+      this.permissionApresCloture = niveau === 'ecriture_apres_cloture';
 
       if (!peutLire) {
         this.caisseActiveId = null;
@@ -1579,7 +1630,7 @@ export default {
     },
     async changerSousCaisse() {},
     allerAuxReglagesCaisses() {
-      this.$router.push({ name: 'Settings', query: { group: 'caisse_banque', tab: 'caisse-caisses' } });
+      this.$router.push({ name: 'Settings', query: { group: 'finance', tab: 'caisse-caisses' } });
     },
     async initialiserSoldeInitialSousCaisse(sousCaisse) {
       if (!sousCaisse.solde_initial || sousCaisse.solde_initial === 0) return;
@@ -1631,9 +1682,22 @@ export default {
       await db.mouvementsCaisse.add(mouvementData);
       await this.chargerDonnees();
     },
-    verifierSoldeSuffisant(montant) {
+    getSoldeAtDate(dateStr) {
+      const sc = this.sousCaisses.find(s => s.id === this.sousCaisseActiveId);
+      if (!sc) return 0;
+      let solde = sc.devise === 'USD' ? this.soldeOuvertureUSD : this.soldeOuvertureCDF;
+      const mouvementsJusquaDate = this.mouvementsSemaine.filter(m => m.date <= dateStr);
+      for (let m of mouvementsJusquaDate) {
+        if (m.devise !== sc.devise) continue;
+        if (m.type === 'entree') solde += m.montant;
+        else if (m.type === 'sortie') solde -= m.montant;
+      }
+      return solde;
+    },
+    verifierSoldeSuffisant(montant, dateMouvement) {
       if (montant <= 0) return true;
-      return this.soldeCourant >= montant;
+      const solde = dateMouvement ? this.getSoldeAtDate(dateMouvement) : this.soldeCourant;
+      return solde >= montant;
     },
     async ajusterStockCarburant(typeId, siteId, delta) {
       let stock = await db.carburant_stocks.where({ carburant_type_id: typeId, site_id: siteId }).first();
@@ -1708,8 +1772,8 @@ export default {
             return;
         }
         if (this.mouvementForm.type === 'sortie' && !this.mouvementForm.estBrouillon) {
-            if (!this.verifierSoldeSuffisant(montantOrigine)) {
-                alert('Solde insuffisant pour effectuer cette sortie.');
+            if (!this.verifierSoldeSuffisant(montantOrigine, this.mouvementForm.date)) {
+                alert('Solde insuffisant à la date spécifiée pour effectuer cette sortie.');
                 return;
             }
         }
@@ -1896,6 +1960,15 @@ export default {
         }
 
         try {
+            // 🚨 Si c'est un paiement de solde, supprimer paiements_salaires (déverrouille le mois)
+            const paiementSal = await db.paiements_salaires.where('mouvementCaisseId').equals(id).first();
+            if (paiementSal) {
+                if (!confirm(`Ce mouvement correspond au paiement de solde de ${this.getNomTravailleur(paiementSal.travailleur_id) || 'ce travailleur'} pour ${paiementSal.mois}/${paiementSal.annee}. Annuler ce paiement déverrouillera le mois. Continuer ?`)) {
+                    return;
+                }
+                await db.paiements_salaires.delete(paiementSal.id);
+            }
+
             if (avanceLiee) {
                 await db.avances.delete(avanceLiee.id);
                 if (avanceLiee.type === 'annee') {
@@ -2133,8 +2206,11 @@ export default {
       return semaine;
     },
     async enregistrerTransfert() {
+      if (this.transfertForm.date > aujourdhuiISO()) {
+        return alert('Impossible de créer un transfert avec une date future.');
+      }
       const montant = this.parseMontant(this.transfertForm.montantSource);
-      if (!this.verifierSoldeSuffisant(montant)) {
+      if (!this.verifierSoldeSuffisant(montant, this.transfertForm.date)) {
         alert('Solde insuffisant dans la caisse source.');
         return;
       }
@@ -2220,9 +2296,12 @@ export default {
       this.showChangeModal = true;
     },
     async enregistrerChange() {
+      if (this.changeForm.date > aujourdhuiISO()) {
+        return alert('Impossible de créer un change avec une date future.');
+      }
       const montantSource = this.parseMontant(this.changeForm.montantSource);
       const taux = this.parseMontant(this.changeForm.taux);
-      if (!this.verifierSoldeSuffisant(montantSource)) {
+      if (!this.verifierSoldeSuffisant(montantSource, this.changeForm.date)) {
         alert('Solde insuffisant dans la caisse source.');
         return;
       }
@@ -2886,12 +2965,13 @@ export default {
     async mettreAJourFacturePaiement(factureId) {
       const facture = await db.factures.get(factureId);
       if (!facture) return;
-      const paiements = await db.mouvementsCaisse.where({ factureId, type: 'entree', status: 'validé' }).toArray();
-      const totalPaye = paiements.reduce((sum, p) => sum + (p.montant_converti_facture || 0), 0);
+      // Strategy A : recalcul depuis les paiements bruts (robuste aux changements de taux
+      // et aux corrections de montant de mouvement qui ne mettaient pas à jour montant_converti_facture)
+      const totalPaye = await totalPayeFacture(factureId, facture.devise);
       let nouveauStatut = 'en_attente';
-      if (totalPaye >= facture.totalHT) {
+      if (totalPaye >= facture.totalHT - 0.01) {
         nouveauStatut = 'payée';
-      } else if (totalPaye > 0) {
+      } else if (totalPaye > 0.01) {
         nouveauStatut = 'partiel';
       }
       if (facture.statutPaiement !== nouveauStatut) {
@@ -2908,6 +2988,9 @@ export default {
         moisConcerne: new Date().toISOString().slice(0,7),
         libellePrime: '',
       };
+      this.paiementMoisVerrouille = null;
+      this.presencesValideesDuMois = false;
+      this.presencesValideesPourTravailleur = false;
       this.primeSelectionnee = null;
       this.primesTravailleur = [];
       this.avancesMoisConverties = 0;
@@ -2919,13 +3002,39 @@ export default {
       this.showPaiementSalairesModal = true;
     },
     async onTravailleurChange() {
+      this.paiementMoisVerrouille = null;
+      this.presencesValideesPourTravailleur = false;
       if (!this.paiementSalaires.travailleurId) {
         this.resetSalairesValues();
         return;
       }
       const toutesLesPrimes = await db.primes.where({ travailleur_id: this.paiementSalaires.travailleurId }).toArray();
       this.primesTravailleur = toutesLesPrimes.filter(p => !p.payee);
-      this.calculerSoldeEstime();
+      await this.verifierVerrouillageMois();
+      await this.calculerSoldeEstime();
+    },
+    async verifierVerrouillageMois() {
+      this.paiementMoisVerrouille = null;
+      this.presencesValideesPourTravailleur = false;
+      const travailleur = this.travailleursActifs.find(t => t.id === this.paiementSalaires.travailleurId);
+      if (!travailleur || !this.paiementSalaires.moisConcerne) return;
+      const parts = this.paiementSalaires.moisConcerne.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) return;
+      // Vérifier paiement existant
+      const paiement = await db.paiements_salaires
+        .where({ travailleur_id: travailleur.id, annee, mois })
+        .first();
+      if (paiement) {
+        this.paiementMoisVerrouille = paiement;
+      }
+      // Vérifier validation présences du département
+      const validation = await db.validations_presences
+        .where('departement').equals(travailleur.departement)
+        .and(v => v.annee === annee && v.mois === mois)
+        .first();
+      this.presencesValideesPourTravailleur = !!validation;
     },
     resetSalairesValues() {
       this.avancesMoisConverties = 0;
@@ -2945,6 +3054,19 @@ export default {
     onTypeChangeSalaires() {
       this.calculerSoldeEstime();
     },
+    async getSalaireMois(travailleurId, annee, mois) {
+      const finMois = new Date(annee, mois, 0).toISOString().slice(0, 10);
+      const lignes = await db.salaires_historique
+        .where('travailleur_id').equals(travailleurId)
+        .and(h => h.date_effet <= finMois)
+        .toArray();
+      if (lignes.length > 0) {
+        lignes.sort((a, b) => new Date(b.date_effet) - new Date(a.date_effet));
+        return lignes[0].montant;
+      }
+      const t = await db.travailleurs.get(travailleurId);
+      return t?.salaire_net_total || 0;
+    },
     async calculerSoldeEstime() {
       if (!this.paiementSalaires.travailleurId || !this.paiementSalaires.moisConcerne) {
         this.soldeEstime = 0;
@@ -2953,37 +3075,45 @@ export default {
       const travailleur = this.travailleursActifs.find(t => t.id === this.paiementSalaires.travailleurId);
       if (!travailleur) return;
 
-      const [annee, mois] = this.paiementSalaires.moisConcerne.split('-').map(Number);
+      const parts = this.paiementSalaires.moisConcerne.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) return;
+
       const deviseSalaire = travailleur.devise_salaire || 'CDF';
-      const taux = await this.getTauxPourDate(new Date().toISOString().slice(0,10));
+      // 🐛 FIX 2 : taux du dernier jour du mois concerné
+      const dernierJourMois = new Date(annee, mois, 0).toISOString().slice(0, 10);
+      const taux = await this.getTauxPourDate(dernierJourMois);
 
-      let salaireBrut = travailleur.salaire_actuel || 0;
-      this.salaireTravailleurConverti = this.convertirMontant(salaireBrut, deviseSalaire, this.deviseActive, taux);
+      // 🐛 FIX 1 : salaire historique du mois
+      const salaireNetMois = await this.getSalaireMois(travailleur.id, annee, mois);
+      this.salaireTravailleurConverti = this.convertirMontant(salaireNetMois, deviseSalaire, this.deviseActive, taux);
 
-      const avances = await db.avances.where({ travailleur_id: travailleur.id, mois_concerne: this.paiementSalaires.moisConcerne, type: 'mois' }).toArray();
+      const avances = await db.avances
+        .where({ travailleur_id: travailleur.id, mois_concerne: this.paiementSalaires.moisConcerne, type: 'mois' })
+        .toArray();
       this.avancesMoisConverties = avances.reduce((s, a) => s + this.convertirMontant(a.montant, deviseSalaire, this.deviseActive, taux), 0);
 
-      const remboursements = await db.remboursements_avances.where('mois_remboursement').equals(this.paiementSalaires.moisConcerne).toArray();
+      const remboursements = await db.remboursements_avances
+        .where('mois_remboursement').equals(this.paiementSalaires.moisConcerne)
+        .toArray();
       this.remboursementsMoisConverties = remboursements.reduce((s, r) => s + this.convertirMontant(r.montant_rembourse, deviseSalaire, this.deviseActive, taux), 0);
 
       const suspension = await db.presence_suspension.where({ travailleur_id: travailleur.id, annee, mois }).first();
       const joursSuspension = suspension ? suspension.jours_suspension : 0;
-      const salaireJournalier = salaireBrut / this.paramsConges.joursOuvrablesMois;
-      let montantSuspensionBrut = salaireJournalier * joursSuspension;
-      
-      let montantSuspensionConverti = this.convertirMontant(montantSuspensionBrut, deviseSalaire, this.deviseActive, taux);
-      
-      if (this.deviseActive === 'CDF') {
-        montantSuspensionConverti = this.arrondirCentaineInferieure(montantSuspensionConverti);
-      }
+      const salaireJournalier = salaireNetMois / this.paramsConges.joursOuvrablesMois;
+      let montantSuspensionConverti = this.convertirMontant(salaireJournalier * joursSuspension, deviseSalaire, this.deviseActive, taux);
+      if (this.deviseActive === 'CDF') montantSuspensionConverti = this.arrondirCentaineInferieure(montantSuspensionConverti);
       this.montantSuspension = montantSuspensionConverti;
 
       const primes = await db.primes.where({ travailleur_id: travailleur.id, annee, mois }).toArray();
       this.totalPrimesConverties = primes.reduce((s, p) => s + this.convertirMontant(p.montant, p.devise || 'CDF', this.deviseActive, taux), 0);
 
-      const posteNom = `Salaire - ${travailleur.departement}`;
-      const mouvementsSemaine = this.mouvementsSemaine.filter(m => m.posteBudgetaire === posteNom && m.designation.includes(travailleur.nom));
-      const dejaPaye = mouvementsSemaine.reduce((s, m) => s + m.montant, 0);
+      // 🐛 FIX 3 : chercher les paiements existants via paiements_salaires
+      const paiementExistant = await db.paiements_salaires
+        .where({ travailleur_id: travailleur.id, annee, mois })
+        .first();
+      const dejaPaye = paiementExistant ? this.convertirMontant(paiementExistant.montant_paye, deviseSalaire, this.deviseActive, taux) : 0;
 
       const salaireProrata = this.salaireTravailleurConverti - this.montantSuspension;
       this.soldeEstime = salaireProrata - this.avancesMoisConverties - this.remboursementsMoisConverties + this.totalPrimesConverties - dejaPaye;
@@ -3042,6 +3172,40 @@ export default {
       if (!travailleur) {
         alert("Travailleur introuvable.");
         return;
+      }
+
+      const partsMois = this.paiementSalaires.moisConcerne.split('-').map(Number);
+      const anneeMois = partsMois[0];
+      const moisMois = partsMois[1];
+      if (!anneeMois || !moisMois) {
+        alert('Mois invalide.');
+        return;
+      }
+
+      // 🚨 Vérifier le paiement existant (mois déjà payé)
+      const paiementExistant = await db.paiements_salaires
+        .where({ travailleur_id: travailleur.id, annee: anneeMois, mois: moisMois })
+        .first();
+      if (paiementExistant) {
+        alert(`Le solde de ${travailleur.nom} ${travailleur.prenom} pour ${moisMois}/${anneeMois} est déjà payé. Toute opération sur ce mois est bloquée.\n\nPour débloquer, annulez le paiement de solde dans la caisse.`);
+        return;
+      }
+
+      // 🚨 Vérifier validation présences (uniquement pour paiement de SOLDE)
+      if (this.paiementSalaires.type === 'solde') {
+        const validation = await db.validations_presences
+          .where('departement').equals(travailleur.departement)
+          .and(v => v.annee === anneeMois && v.mois === moisMois)
+          .first();
+        if (!validation) {
+          // Notifier les responsables
+          try {
+            const moisLibelle = new Date(anneeMois, moisMois - 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            await notifierPresencesManquantes(travailleur.departement, anneeMois, moisMois, travailleur, moisLibelle);
+          } catch (e) { console.warn('Notif présences échouée', e); }
+          alert(`Impossible de payer le solde : les présences du département "${travailleur.departement}" n'ont pas été validées pour ${moisMois}/${anneeMois}.\n\nUn responsable du département doit d'abord cliquer sur "Valider les présences" dans l'onglet Travailleurs → Présences.`);
+          return;
+        }
       }
 
       const posteNom = `Salaire - ${travailleur.departement}`;
@@ -3203,6 +3367,21 @@ export default {
 
         if (this.paiementSalaires.type === 'prime' && primeId) {
           await apiService.modifier('primes', primeId, { payee: true });
+        }
+
+        // 🚨 Créer la ligne paiements_salaires pour le paiement de SOLDE
+        if (this.paiementSalaires.type === 'solde') {
+          await db.paiements_salaires.add({
+            id: crypto.randomUUID(),
+            travailleur_id: travailleur.id,
+            annee: anneeMois,
+            mois: moisMois,
+            montant_paye: montant,
+            devise: this.deviseActive,
+            date_paiement: dateJour,
+            mouvementCaisseId: mouvementId,
+            validePar: JSON.parse(localStorage.getItem('currentUser') || '{}').id
+          });
         }
 
         alert("Paiement enregistré avec succès.");

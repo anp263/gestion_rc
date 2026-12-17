@@ -12,7 +12,7 @@ import Caisses from '../components/Caisses.vue';
 import Budget from '../components/Budget.vue';
 import Banque from '../components/Banque.vue';
 import Travailleurs from '../components/Travailleurs.vue';
-import { getRolePermissions } from '../utils/permissions';
+import { getRolePermissions, getUserPermissions } from '../utils/permissions';
 
 const routes = [
   {
@@ -75,16 +75,16 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/analyse-couts',
+    name: 'AnalyseCouts',
+    component: () => import('../components/AnalyseCouts.vue'),
+    meta: { requiresAuth: true, permission: 'analyse_couts' }
+  },
+  {
     path: '/banque',
     name: 'Banque',
     component: Banque,
     meta: { requiresAuth: true }
-  },
-  {
-    path: '/comptabilite',
-    name: 'Comptabilite',
-    component: () => import('../components/Comptabilite.vue'),
-    meta: { requiresAuth: true, permission: 'comptabilite' }
   },
   {
     path: '/travailleurs',         // Nouvelle route

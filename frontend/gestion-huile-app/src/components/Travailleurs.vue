@@ -4,14 +4,13 @@
 
     <!-- Sélecteur d'année -->
     <div class="card mb-3">
-      <div class="card-body d-flex justify-content-between align-items-center">
+      <div class="card-body">
         <div class="w-25">
           <label>Année de travail</label>
           <select class="form-select" v-model="anneeSelectionnee" @change="changerAnnee">
             <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
           </select>
         </div>
-        <button class="btn btn-warning" @click="nouvelleAnnee">📅 Nouvelle année</button>
       </div>
     </div>
 
@@ -31,7 +30,7 @@
       <div class="card">
         <div class="card-header d-flex justify-content-between">
           <span><i class="bi bi-people"></i> Travailleurs</span>
-          <button class="btn btn-sm btn-success" @click="nouveauTravailleur">➕ Nouveau</button>
+          <button class="btn btn-sm btn-success" @click="nouveauTravailleur" :disabled="departementsEcriture.length === 0">➕ Nouveau</button>
         </div>
         <div class="card-body">
           <table class="table table-hover">
@@ -49,7 +48,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="t in travailleurs" :key="t.id">
+              <tr v-for="t in travailleursFiltres" :key="t.id">
                 <td class="text-start">{{ t.nom }}</td>
                 <td class="text-start">{{ t.postnom || '-' }}</td>
                 <td class="text-start">{{ t.prenom }}</td>
@@ -60,8 +59,8 @@
                 <td class="text-center"><input type="checkbox" v-model="t.actif" @change="sauvegarderActifTravailleur(t)"></td>
                 <td class="text-nowrap">
                   <button class="btn btn-sm btn-outline-primary" @click="voirDetailsTravailleur(t)">👁️</button>
-                  <button class="btn btn-sm btn-info ms-1" @click="editerTravailleur(t)">✏️</button>
-                  <button class="btn btn-sm btn-danger ms-1" @click="supprimerTravailleur(t.id)">🗑️</button>
+                  <button v-if="peutEcrireDepartement(t.departement)" class="btn btn-sm btn-info ms-1" @click="editerTravailleur(t)">✏️</button>
+                  <button v-if="peutEcrireDepartement(t.departement)" class="btn btn-sm btn-danger ms-1" @click="supprimerTravailleur(t.id)">🗑️</button>
                 </td>
               </tr>
             </tbody>
@@ -79,6 +78,14 @@
             </div>
             <div class="modal-body">
               <form @submit.prevent="sauvegarderTravailleur">
+                <div v-if="!estNouveauTravailleur" class="alert alert-info py-2 mb-3">
+                  <i class="bi bi-info-circle"></i>
+                  <small>
+                    Les modifications de <strong>salaire, poste, département, personnes à charge, IPR et CNSS</strong>
+                    seront effectives au <strong>1er du mois suivant</strong>. Les autres champs sont immédiats.
+                  </small>
+                </div>
+
                 <div class="row">
                   <div class="col-md-4 mb-2"><label>Nom</label><input type="text" class="form-control" v-model="editionTravailleur.nom" required></div>
                   <div class="col-md-4 mb-2"><label>Postnom</label><input type="text" class="form-control" v-model="editionTravailleur.postnom"></div>
@@ -86,39 +93,73 @@
                 </div>
                 <div class="row">
                   <div class="col-md-4 mb-2"><label>Date naissance</label><input type="date" class="form-control" v-model="editionTravailleur.date_naissance"></div>
-                  <div class="col-md-4 mb-2"><label>Date début</label><input type="date" class="form-control" v-model="editionTravailleur.date_debut"></div>
-                  <div class="col-md-4 mb-2"><label>Département</label>
-                    <select class="form-select" v-model="editionTravailleur.departement">
+                  <div class="col-md-4 mb-2"><label>Date début</label><input type="date" class="form-control" v-model="editionTravailleur.date_debut" :min="estNouveauTravailleur ? new Date().toISOString().slice(0,10) : null"></div>
+                  <div class="col-md-4 mb-2">
+                    <label>Département <span v-if="champsModifies.departement && !estNouveauTravailleur" class="badge bg-warning text-dark">⏱️ différé</span></label>
+                    <select class="form-select" v-model="editionTravailleur.departement" @change="onChampChange('departement')">
                       <option v-for="dep in departements" :key="dep" :value="dep">{{ dep }}</option>
                     </select>
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col-md-4 mb-2"><label>Poste (fonction)</label>
-                    <select class="form-select" v-model="editionTravailleur.poste_travail_id">
+                  <div class="col-md-4 mb-2">
+                    <label>Poste (fonction) <span v-if="champsModifies.poste_travail_id && !estNouveauTravailleur" class="badge bg-warning text-dark">⏱️ différé</span></label>
+                    <select class="form-select" v-model="editionTravailleur.poste_travail_id" @change="onChampChange('poste_travail_id')">
                       <option v-for="pt in postesTravail" :key="pt" :value="pt">{{ pt }}</option>
                     </select>
                   </div>
-                  <div class="col-md-4 mb-2"><label>Nb personnes à charge</label>
-                    <input type="number" class="form-control" v-model.number="editionTravailleur.nb_personnes_charge" min="0" max="9">
+                  <div class="col-md-4 mb-2">
+                    <label>Nb personnes à charge <span v-if="champsModifies.nb_personnes_charge && !estNouveauTravailleur" class="badge bg-warning text-dark">⏱️ différé</span></label>
+                    <input type="number" class="form-control" v-model.number="editionTravailleur.nb_personnes_charge" min="0" max="9" @change="onChampChange('nb_personnes_charge')">
                   </div>
-                  <div class="col-md-4 mb-2"><label>Salaire net mensuel total (CDF)</label>
-                    <input type="number" class="form-control" v-model.number="editionTravailleur.salaire_net_total" required>
+                  <div class="col-md-4 mb-2">
+                    <label>Salaire net mensuel total (CDF) <span v-if="champsModifies.salaire_net_total && !estNouveauTravailleur" class="badge bg-warning text-dark">⏱️ différé</span></label>
+                    <input type="text" class="form-control" :value="salaireFieldValue" @input="onSalaireInput" @blur="onSalaireBlur" required>
+                    <small v-if="!estNouveauTravailleur" class="text-muted">Effectif au 1er du mois suivant</small>
                   </div>
                 </div>
                 <div class="row">
                   <div class="col-md-6 mb-2">
-                    <label>Soumis Impôts</label>
-                    <input type="checkbox" v-model="editionTravailleur.soumis_ipr">
+                    <label>Soumis Impôts <span v-if="champsModifies.soumis_ipr && !estNouveauTravailleur" class="badge bg-warning text-dark">⏱️ différé</span></label>
+                    <input type="checkbox" v-model="editionTravailleur.soumis_ipr" @change="onChampChange('soumis_ipr')">
                   </div>
                   <div class="col-md-6 mb-2">
-                    <label>Soumis Charges sociales</label>
-                    <input type="checkbox" v-model="editionTravailleur.soumis_cnss">
+                    <label>Soumis Charges sociales <span v-if="champsModifies.soumis_cnss && !estNouveauTravailleur" class="badge bg-warning text-dark">⏱️ différé</span></label>
+                    <input type="checkbox" v-model="editionTravailleur.soumis_cnss" @change="onChampChange('soumis_cnss')">
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col-md-4 mb-2"><label>Actif</label><input type="checkbox" v-model="editionTravailleur.actif"></div>
+                  <div class="col-md-4 mb-2"><label>Actif</label><input type="checkbox" v-model="editionTravailleur.actif" @change="onChampChange('actif')"></div>
                 </div>
+
+                <!-- Historique des changements (uniquement si le travailleur existe) -->
+                <div v-if="!estNouveauTravailleur" class="card bg-light mb-3">
+                  <div class="card-header"><strong><i class="bi bi-clock-history me-1"></i>Historique des changements</strong></div>
+                  <div class="card-body p-2">
+                    <table v-if="historiqueChangements.length > 0" class="table table-sm mb-0">
+                      <thead>
+                        <tr>
+                          <th>Date de modification</th>
+                          <th>Champ</th>
+                          <th>Ancienne valeur</th>
+                          <th>Nouvelle valeur</th>
+                          <th>Effectif au</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="h in historiqueChangements" :key="h.id">
+                          <td><small>{{ formatDateHeure(h.date_modification) }}</small></td>
+                          <td><small>{{ getChampLabel(h.champ) }}</small></td>
+                          <td class="text-danger"><small>{{ formatValeurChamp(h.champ, h.ancien_valeur) }}</small></td>
+                          <td class="text-success"><small>{{ formatValeurChamp(h.champ, h.nouvelle_valeur) }}</small></td>
+                          <td><small>{{ h.date_effet ? formatDate(h.date_effet) : '—' }}</small></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <div v-else class="text-muted small">Aucun changement enregistré.</div>
+                  </div>
+                </div>
+
                 <button type="submit" class="btn btn-success">Enregistrer</button>
               </form>
             </div>
@@ -159,31 +200,51 @@
             </select>
         </div>
         <div class="card-body">
-          <table class="table table-sm">
-            <thead>
-              <tr>
-                <th>Nom</th>
-                <th>Jours de vacances</th>
-                <th>Jours d'absence/suspension</th>
-                <th>Motif</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="ligne in presenceTableau" :key="ligne.travailleur_id">
-                <td>{{ ligne.nom }}</td>
-                <td>
-                  <input type="number" class="form-control form-control-sm" v-model.number="ligne.jours_vacances" min="0" :max="paramsConges.joursVacancesAnnuels">
-                </td>
-                <td>
-                  <input type="number" class="form-control form-control-sm" v-model.number="ligne.jours_suspension" min="0" :max="paramsConges.joursOuvrablesMois">
-                </td>
-                <td>
-                  <input type="text" class="form-control form-control-sm" v-model="ligne.motif">
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <button class="btn btn-primary mt-3" @click="sauvegarderPresenceTableau">Enregistrer les modifications</button>
+          <div v-for="(lignes, dept) in presenceTableauParDept" :key="dept" class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="mb-0">
+                <i class="bi bi-building me-1"></i>{{ dept }}
+                <small class="text-muted">({{ lignes.length }} travailleur{{ lignes.length > 1 ? 's' : '' }})</small>
+              </h5>
+              <div>
+                <span v-if="estValide(dept)" class="text-success small me-2">
+                  <i class="bi bi-check-circle-fill"></i> Validé le {{ formatDate(getDateValidation(dept)) }}
+                </span>
+                <button
+                  v-if="!estValide(dept) && peutEcrireDepartement(dept)"
+                  class="btn btn-sm btn-success"
+                  @click="validerPresences(dept)">
+                  ✅ Valider les présences
+                </button>
+                <button
+                  v-else-if="estValide(dept) && peutEcrireDepartement(dept)"
+                  class="btn btn-sm btn-outline-warning"
+                  @click="corrigerPresences(dept)">
+                  🔓 Corriger
+                </button>
+              </div>
+            </div>
+            <table class="table table-sm table-bordered mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Nom</th>
+                  <th style="width: 120px;">Jours de vacances</th>
+                  <th style="width: 120px;">Jours de maladie</th>
+                  <th style="width: 120px;">Jours d'absence/suspension</th>
+                  <th>Motif</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="ligne in lignes" :key="ligne.travailleur_id">
+                  <td>{{ ligne.nom }}</td>
+                  <td><input type="number" class="form-control form-control-sm" v-model.number="ligne.jours_vacances" min="0" :max="paramsConges.joursVacancesAnnuels" :disabled="estValide(dept)"></td>
+                  <td><input type="number" class="form-control form-control-sm" v-model.number="ligne.jours_maladie" min="0" :disabled="estValide(dept)"></td>
+                  <td><input type="number" class="form-control form-control-sm" v-model.number="ligne.jours_suspension" min="0" :max="paramsConges.joursOuvrablesMois" :disabled="estValide(dept)"></td>
+                  <td><input type="text" class="form-control form-control-sm" v-model="ligne.motif" :disabled="estValide(dept)"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -559,6 +620,7 @@ import { hasPermission } from '../utils/permissions';
 import apiService from '../services/api';
 import { trouverBrutDepuisNetImposable, calculerTout } from '../services/calculCharges';
 import { enregistrerChangements } from '../services/historiqueService';
+import { getAnneesDisponibles, estMoisFutur, aujourdhuiISO } from '../utils/dates';
 
 export default {
   name: 'Travailleurs',
@@ -566,7 +628,7 @@ export default {
     return {
       onglet: 'liste',
       anneeSelectionnee: new Date().getFullYear(),
-      anneesDisponibles: [2025, 2026, 2027, 2028, 2029, 2030],
+      anneesDisponibles: getAnneesDisponibles(),
       travailleurs: [],
       postesTravail: [],
       paramsConges: { joursVacancesAnnuels: 26, joursOuvrablesMois: 26, plafondAvanceMois: 80 },
@@ -574,7 +636,6 @@ export default {
       editionTravailleur: { soumis_ipr: true, soumis_cnss: true, nb_personnes_charge: 0 },
       departements: [],
       // Présence
-      moisPresence: '',
       presenceTableau: [],
       // Avances
       avancesEnCours: [],
@@ -612,10 +673,85 @@ export default {
       showSelectionModal: false,
       selectedTravailleurs: [],
       coordonneesEntreprise: { nom: '', adresse: '', telephone: '', email: '', logo: '' },
+      // Accès par département
+      currentUser: JSON.parse(localStorage.getItem('currentUser') || '{}'),
+      // Historique des changements
+      historiqueChangements: [],
+      originalTravailleur: null,
+      champsModifies: {},
+      salaireInputRaw: null,
+      primeValeurRaw: null,
+      estNouveauTravailleur: false,
+      // Validations des présences
+      validationsPresences: [],
+      moisPresence: '',
     };
   },
   computed: {
-    travailleursActifs() { return this.travailleurs.filter(t => t.actif); },
+    /**
+     * Retourne la liste des départements auxquels l'utilisateur a accès (lecture ou écriture).
+     * Si l'utilisateur a '*' dans travailleursDepartements, retourne tous les départements.
+     */
+    departementsAccessibles() {
+      const perms = this.currentUser?.travailleursDepartements || {};
+      if (perms['*'] === 'ecriture' || perms['*'] === 'lecture') {
+        return this.departements.slice();
+      }
+      return Object.entries(perms)
+        .filter(([, niveau]) => niveau === 'lecture' || niveau === 'ecriture')
+        .map(([dept]) => dept);
+    },
+    /**
+     * Départements où l'utilisateur peut écrire (peut valider les présences, ajouter primes, etc.).
+     */
+    departementsEcriture() {
+      const perms = this.currentUser?.travailleursDepartements || {};
+      if (perms['*'] === 'ecriture') return this.departements.slice();
+      return Object.entries(perms)
+        .filter(([, niveau]) => niveau === 'ecriture')
+        .map(([dept]) => dept);
+    },
+    /**
+     * Vrai si l'utilisateur peut écrire sur le département donné.
+     */
+    // (méthode, pas computed) -> voir peutEcrireDepartement ci-dessous
+    /**
+     * Travailleurs actifs filtrés par les départements accessibles.
+     */
+    travailleursActifs() {
+      const accessibles = this.departementsAccessibles;
+      return this.travailleurs.filter(t => t.actif && (accessibles.length === 0 || accessibles.includes(t.departement)));
+    },
+    /**
+     * Liste complète filtrée par les départements accessibles (pour l'affichage).
+     */
+    travailleursFiltres() {
+      const accessibles = this.departementsAccessibles;
+      return this.travailleurs.filter(t => accessibles.length === 0 || accessibles.includes(t.departement));
+    },
+    salaireFieldValue() {
+      if (this.salaireInputRaw !== null) return this.salaireInputRaw;
+      const val = this.editionTravailleur?.salaire_net_total;
+      if (val === null || val === undefined || val === 0 || val === '') return '';
+      return new Intl.NumberFormat('fr-FR').format(Math.round(val)).replace(/\s/g, "'");
+    },
+    primeValeurFieldValue() {
+      if (this.primeValeurRaw !== null) return this.primeValeurRaw;
+      const val = this.primeForm?.valeur;
+      if (val === null || val === undefined || val === 0 || val === '') return '';
+      return new Intl.NumberFormat('fr-FR').format(Math.round(val)).replace(/\s/g, "'");
+    },
+    presenceTableauParDept() {
+      const grouped = {};
+      for (const ligne of this.presenceTableau) {
+        const t = this.travailleurs.find(tr => tr.id === ligne.travailleur_id);
+        if (!t) continue;
+        const dept = t.departement;
+        if (!grouped[dept]) grouped[dept] = [];
+        grouped[dept].push(ligne);
+      }
+      return grouped;
+    },
     moisDisponibles() {
         const options = [];
         const aujourdhui = new Date();
@@ -667,7 +803,7 @@ export default {
       immediate: true
     },
     moisPresence: {
-      handler(val) { if (val) this.chargerPresenceTableau(); },
+      handler(val) { if (val) { this.chargerPresenceTableau(); this.chargerValidationsPresences(); } },
       immediate: true
     },
     moisDecompte: {
@@ -680,20 +816,102 @@ export default {
   async mounted() {
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
     if (!await hasPermission(user, 'travailleurs', 'lecture')) return this.$router.push('/');
-    await this.chargerDonnees();
-    await this.chargerParamsCharges();
-    this.chargerPresenceTableau();
-    this.chargerHistoriqueTravailleur();
-    this.chargerHistoriqueAnnee();
+
+    // ⚠️ Initialiser les mois AVANT tout appel qui en dépend
     const mc = this.getMoisLocal();
-    if (this.onglet === 'impots') this.chargerImpotsCharges();
     this.moisPresence = mc;
     this.moisDecompte = mc;
     this.moisImpots = mc;
     this.ficheMois = mc;
     this.primeForm.moisStr = mc;
+
+    await this.chargerDonnees();
+    await this.chargerParamsCharges();
+    this.chargerPresenceTableau();
+    this.chargerHistoriqueTravailleur();
+    this.chargerHistoriqueAnnee();
+    if (this.onglet === 'impots') this.chargerImpotsCharges();
   },
   methods: {
+    peutEcrireDepartement(departement) {
+      return this.departementsEcriture.includes(departement);
+    },
+    calcularDateEffet() {
+      const now = new Date();
+      if (now.getDate() === 1) return aujourdhuiISO();
+      const d = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      return d.toISOString().slice(0, 10);
+    },
+    onChampChange(champ) {
+      if (!this.originalTravailleur) return;
+      if (JSON.stringify(this.originalTravailleur[champ]) !== JSON.stringify(this.editionTravailleur[champ])) {
+        this.champsModifies[champ] = true;
+      } else {
+        delete this.champsModifies[champ];
+      }
+    },
+    onSalaireInput(event) {
+      this.salaireInputRaw = event.target.value;
+      const cleaned = event.target.value.replace(/[^\d]/g, '');
+      this.editionTravailleur.salaire_net_total = cleaned ? parseInt(cleaned, 10) : 0;
+      this.onChampChange('salaire_net_total');
+    },
+    onSalaireBlur() {
+      this.salaireInputRaw = null;
+    },
+    onPrimeValeurInput(event) {
+      this.primeValeurRaw = event.target.value;
+      const cleaned = event.target.value.replace(/[^\d]/g, '');
+      this.primeForm.valeur = cleaned ? parseInt(cleaned, 10) : 0;
+    },
+    onPrimeValeurBlur() {
+      this.primeValeurRaw = null;
+    },
+    getChampLabel(champ) {
+      const labels = {
+        nom: 'Nom', postnom: 'Postnom', prenom: 'Prénom',
+        date_naissance: 'Date naissance', date_debut: 'Date début',
+        departement: 'Département', poste_travail_id: 'Poste',
+        nb_personnes_charge: 'Personnes à charge',
+        salaire_net_total: 'Salaire net',
+        soumis_ipr: 'Soumis IPR', soumis_cnss: 'Soumis CNSS', actif: 'Actif'
+      };
+      return labels[champ] || champ;
+    },
+    formatValeurChamp(champ, val) {
+      if (val === null || val === undefined) return '(vide)';
+      if (champ === 'salaire_net_total') return this.formatMontant(val, 'CDF');
+      if (['soumis_ipr', 'soumis_cnss', 'actif'].includes(champ)) return val ? 'Oui' : 'Non';
+      return String(val);
+    },
+    formatDateHeure(dateStr) {
+      if (!dateStr) return '';
+      return new Date(dateStr).toLocaleString('fr-FR');
+    },
+    async chargerHistoriqueChangements(travailleurId) {
+      if (!travailleurId) { this.historiqueChangements = []; return; }
+      const hist = await db.travailleurs_historique.where('travailleur_id').equals(travailleurId).toArray();
+      hist.sort((a, b) => new Date(b.date_modification) - new Date(a.date_modification));
+      this.historiqueChangements = hist;
+    },
+    /**
+     * Retourne le salaire net du travailleur pour un mois donné (historique).
+     * Cherche dans salaires_historique la ligne la plus récente dont date_effet <= fin du mois.
+     * Fallback : travailleur.salaire_net_total.
+     */
+    async getSalaireMois(travailleurId, annee, mois) {
+      const finMois = new Date(annee, mois, 0).toISOString().slice(0, 10);
+      const lignes = await db.salaires_historique
+        .where('travailleur_id').equals(travailleurId)
+        .and(h => h.date_effet <= finMois)
+        .toArray();
+      if (lignes.length > 0) {
+        lignes.sort((a, b) => new Date(b.date_effet) - new Date(a.date_effet));
+        return lignes[0].montant;
+      }
+      const t = await db.travailleurs.get(travailleurId);
+      return t?.salaire_net_total || 0;
+    },
     arrondirCentaineInferieure(montant) { return Math.floor(montant / 100) * 100; },
     formatMontant(montant, devise) {
       if (montant === undefined || montant === null) return '0';
@@ -764,6 +982,23 @@ export default {
       this.primes = await db.primes.toArray();
       const coord = await db.reglages.where('cle').equals('coordonnees').first();
       this.coordonneesEntreprise = coord ? coord.valeur : { nom: '', adresse: '', telephone: '', email: '', logo: '' };
+      // Charger les validations de présence pour le mois affiché
+      await this.chargerValidationsPresences();
+      // Si on édite un travailleur, recharger son historique
+      if (this.editionTravailleur?.id) {
+        await this.chargerHistoriqueChangements(this.editionTravailleur.id);
+      }
+    },
+    async chargerValidationsPresences() {
+      if (!this.moisPresence) { this.validationsPresences = []; return; }
+      const parts = this.moisPresence.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) { this.validationsPresences = []; return; }
+      this.validationsPresences = await db.validations_presences
+        .where('annee').equals(annee)
+        .and(v => v.mois === mois)
+        .toArray();
     },
     async chargerParamsCharges() {
       const reg = await db.reglages.where('cle').equals('parametres_charges_sociales').first();
@@ -783,39 +1018,137 @@ export default {
     },
     // Liste
     nouveauTravailleur() {
+      this.estNouveauTravailleur = true;
       this.editionTravailleur = {
-        id: null, nom: '', postnom: '', prenom: '', date_naissance: '', date_debut: '',
-        departement: this.departements[0] || '', poste_travail_id: this.postesTravail[0] || '',
+        id: null, nom: '', postnom: '', prenom: '', date_naissance: '', date_debut: aujourdhuiISO(),
+        departement: this.departementsEcriture[0] || this.departements[0] || '', poste_travail_id: this.postesTravail[0] || '',
         salaire_net_total: 0, nb_personnes_charge: 0, soumis_ipr: true, soumis_cnss: true, actif: true
       };
+      this.originalTravailleur = null;
+      this.historiqueChangements = [];
+      this.champsModifies = {};
+      this.salaireInputRaw = null;
       this.showTravailleurModal = true;
     },
-    editerTravailleur(t) { this.editionTravailleur = { ...t }; this.showTravailleurModal = true; },
+    editerTravailleur(t) {
+      this.estNouveauTravailleur = false;
+      this.editionTravailleur = { ...t };
+      this.originalTravailleur = { ...t };
+      this.champsModifies = {};
+      this.salaireInputRaw = null;
+      this.chargerHistoriqueChangements(t.id);
+      this.showTravailleurModal = true;
+    },
     voirDetailsTravailleur(t) { this.detailsTravailleur = t; this.showDetailsModal = true; },
     async sauvegarderActifTravailleur(t) { await db.travailleurs.update(t.id, { actif: t.actif }); },
     async sauvegarderTravailleur() {
-      if (!this.editionTravailleur.nom || !this.editionTravailleur.prenom) return alert("Nom et prénom obligatoires");
-      await this.chargerParamsCharges();
-      let brut = 0;
-      if (this.editionTravailleur.salaire_net_total) {
-        const netImposableCible = this.editionTravailleur.salaire_net_total - this.paramsCharges.indemnites_fixes.transport - this.paramsCharges.indemnites_fixes.logement;
-        brut = trouverBrutDepuisNetImposable(netImposableCible, this.paramsCharges, this.editionTravailleur.nb_personnes_charge || 0);
+      if (!this.editionTravailleur.nom || !this.editionTravailleur.prenom) {
+        return alert("Nom et prénom obligatoires");
       }
-      const data = {
-        ...this.editionTravailleur,
-        salaire_brut_calcule: brut,
-        salaire_actuel: this.editionTravailleur.salaire_net_total, // pour compatibilité
-        devise_salaire: 'CDF'
-      };
-      const ancien = data.id ? await db.travailleurs.get(data.id) : null;
-      if (ancien) {
-        await enregistrerChangements(data.id, ancien, data);
-        await db.travailleurs.update(data.id, data);
+      if (this.estNouveauTravailleur && this.editionTravailleur.date_debut < aujourdhuiISO()) {
+        return alert("La date d'embauche ne peut pas être dans le passé.");
+      }
+
+      await this.chargerParamsCharges();
+      const data = { ...this.editionTravailleur, devise_salaire: 'CDF' };
+      if (data.salaire_net_total) {
+        const netImposableCible = data.salaire_net_total - this.paramsCharges.indemnites_fixes.transport - this.paramsCharges.indemnites_fixes.logement;
+        data.salaire_brut_calcule = trouverBrutDepuisNetImposable(netImposableCible, this.paramsCharges, data.nb_personnes_charge || 0);
       } else {
+        data.salaire_brut_calcule = 0;
+      }
+      data.salaire_actuel = data.salaire_net_total;
+
+      const ancien = data.id ? await db.travailleurs.get(data.id) : null;
+      const maintenant = new Date().toISOString();
+
+      if (!ancien) {
+        // ─── Nouveau travailleur ───
         data.id = crypto.randomUUID();
         await apiService.ajouter('travailleurs', data);
+
+        const champsInitiaux = ['nom', 'prenom', 'postnom', 'departement', 'poste_travail_id',
+                                'salaire_net_total', 'date_debut', 'nb_personnes_charge',
+                                'soumis_ipr', 'soumis_cnss'];
+        for (const champ of champsInitiaux) {
+          if (data[champ] === null || data[champ] === undefined) continue;
+          await db.travailleurs_historique.add({
+            id: crypto.randomUUID(),
+            travailleur_id: data.id,
+            date_modification: maintenant,
+            date_effet: null,
+            modifie_par: this.currentUser.id,
+            champ,
+            ancien_valeur: null,
+            nouvelle_valeur: data[champ]
+          });
+        }
+
+        await db.salaires_historique.add({
+          id: crypto.randomUUID(),
+          travailleur_id: data.id,
+          date_effet: data.date_debut || aujourdhuiISO(),
+          montant: data.salaire_net_total || 0,
+          motif: 'Salaire initial'
+        });
+      } else {
+        // ─── Modification d'un travailleur existant ───
+        const dateEffet = this.calcularDateEffet();
+        const champsDifferes = ['salaire_net_total', 'poste_travail_id', 'departement',
+                                'nb_personnes_charge', 'soumis_ipr', 'soumis_cnss'];
+        const champsInstantanes = ['nom', 'postnom', 'prenom', 'date_naissance', 'date_debut', 'actif'];
+
+        for (const champ of champsDifferes) {
+          if (JSON.stringify(ancien[champ]) === JSON.stringify(data[champ])) continue;
+          await db.travailleurs_historique.add({
+            id: crypto.randomUUID(),
+            travailleur_id: data.id,
+            date_modification: maintenant,
+            date_effet: dateEffet,
+            modifie_par: this.currentUser.id,
+            champ,
+            ancien_valeur: ancien[champ] ?? null,
+            nouvelle_valeur: data[champ] ?? null
+          });
+
+          if (champ === 'salaire_net_total') {
+            const existing = await db.salaires_historique
+              .where({ travailleur_id: data.id, date_effet: dateEffet })
+              .first();
+            if (existing) {
+              await db.salaires_historique.update(existing.id, { montant: data[champ] });
+            } else {
+              await db.salaires_historique.add({
+                id: crypto.randomUUID(),
+                travailleur_id: data.id,
+                date_effet: dateEffet,
+                montant: data[champ],
+                motif: 'Modification via fiche travailleur'
+              });
+            }
+          }
+        }
+
+        for (const champ of champsInstantanes) {
+          if (JSON.stringify(ancien[champ]) === JSON.stringify(data[champ])) continue;
+          await db.travailleurs_historique.add({
+            id: crypto.randomUUID(),
+            travailleur_id: data.id,
+            date_modification: maintenant,
+            date_effet: null,
+            modifie_par: this.currentUser.id,
+            champ,
+            ancien_valeur: ancien[champ] ?? null,
+            nouvelle_valeur: data[champ] ?? null
+          });
+        }
+
+        await db.travailleurs.update(data.id, data);
       }
+
       this.showTravailleurModal = false;
+      this.champsModifies = {};
+      this.salaireInputRaw = null;
       await this.chargerDonnees();
     },
     async supprimerTravailleur(id) {
@@ -826,27 +1159,130 @@ export default {
     },
     // Présence
     async chargerPresenceTableau() {
-      const [annee, mois] = this.moisPresence.split('-').map(Number);
+      if (!this.moisPresence) { this.presenceTableau = []; return; }
+      const parts = this.moisPresence.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois || isNaN(annee) || isNaN(mois)) { this.presenceTableau = []; return; }
       const lignes = [];
       for (let t of this.travailleursActifs) {
         let presence = await db.presence_suspension.where({ travailleur_id: t.id, annee, mois }).first();
-        if (!presence) presence = { travailleur_id: t.id, annee, mois, jours_vacances: 0, jours_suspension: 0, motif: '' };
+        if (!presence) {
+          presence = { travailleur_id: t.id, annee, mois, jours_vacances: 0, jours_maladie: 0, jours_suspension: 0, motif: '' };
+        } else if (presence.jours_maladie === undefined) {
+          presence = { ...presence, jours_maladie: 0 };
+        }
         lignes.push({ ...presence, nom: `${t.nom} ${t.prenom}` });
       }
       this.presenceTableau = lignes;
     },
-    async sauvegarderPresenceTableau() {
-      for (let ligne of this.presenceTableau) {
-        const { travailleur_id, annee, mois, jours_vacances, jours_suspension, motif } = ligne;
-        const existant = await db.presence_suspension.where({ travailleur_id, annee, mois }).first();
+    estValide(departement) {
+      if (!this.moisPresence) return false;
+      const parts = this.moisPresence.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) return false;
+      return this.validationsPresences.some(v =>
+        v.departement === departement && v.annee === annee && v.mois === mois
+      );
+    },
+    getDateValidation(departement) {
+      if (!this.moisPresence) return '';
+      const parts = this.moisPresence.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) return '';
+      const v = this.validationsPresences.find(v =>
+        v.departement === departement && v.annee === annee && v.mois === mois
+      );
+      return v ? v.dateValidation : '';
+    },
+    async validerPresences(departement) {
+      if (!this.peutEcrireDepartement(departement)) {
+        return alert("Vous n'avez pas les droits pour valider ce département.");
+      }
+      if (!this.moisPresence) return;
+      const parts = this.moisPresence.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) return;
+      if (estMoisFutur(annee, mois)) {
+        return alert("Impossible de valider les présences d'un mois futur.");
+      }
+      if (!confirm(`Valider les présences de ${departement} pour ${mois}/${annee} ?\n\nLes présences ne pourront plus être modifiées.`)) return;
+
+      // Sauvegarder les présences affichées du département
+      const lignesDept = (this.presenceTableauParDept[departement] || []);
+      for (const ligne of lignesDept) {
+        const { travailleur_id, annee: an, mois: mo, jours_vacances, jours_maladie, jours_suspension, motif } = ligne;
+        const existant = await db.presence_suspension.where({ travailleur_id, annee: an, mois: mo }).first();
+        const data = {
+          jours_vacances: jours_vacances || 0,
+          jours_maladie: jours_maladie || 0,
+          jours_suspension: jours_suspension || 0,
+          motif: motif || ''
+        };
         if (existant) {
-          await db.presence_suspension.update(existant.id, { jours_vacances, jours_suspension, motif });
+          await db.presence_suspension.update(existant.id, data);
         } else {
-          await db.presence_suspension.add({ id: crypto.randomUUID(), travailleur_id, annee, mois, jours_vacances, jours_suspension, motif });
+          await db.presence_suspension.add({
+            id: crypto.randomUUID(),
+            travailleur_id, annee: an, mois: mo, ...data
+          });
         }
       }
-      alert('Présences enregistrées');
-      this.chargerPresenceTableau();
+
+      // Créer les lignes manquantes (0/0/0/0) pour les travailleurs absents du tableau
+      const travailleursDept = this.travailleurs.filter(t => t.departement === departement && t.actif);
+      for (const t of travailleursDept) {
+        const existant = await db.presence_suspension.where({ travailleur_id: t.id, annee, mois }).first();
+        if (!existant) {
+          await db.presence_suspension.add({
+            id: crypto.randomUUID(),
+            travailleur_id: t.id,
+            annee, mois,
+            jours_vacances: 0, jours_maladie: 0, jours_suspension: 0, motif: ''
+          });
+        }
+      }
+
+      // Insérer la validation
+      await db.validations_presences.add({
+        id: crypto.randomUUID(),
+        departement,
+        annee, mois,
+        dateValidation: new Date().toISOString(),
+        validePar: this.currentUser.id
+      });
+
+      await this.chargerValidationsPresences();
+      await this.chargerPresenceTableau();
+      alert(`Présences de ${departement} validées pour ${mois}/${annee}.`);
+    },
+    async corrigerPresences(departement) {
+      if (!this.moisPresence) return;
+      const parts = this.moisPresence.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) return;
+      // Vérifier qu'aucun paiement de solde n'existe pour un travailleur du département
+      const travailleursDept = this.travailleurs.filter(t => t.departement === departement);
+      for (const t of travailleursDept) {
+        const paiement = await db.paiements_salaires
+          .where({ travailleur_id: t.id, annee, mois })
+          .first();
+        if (paiement) {
+          return alert(`Impossible de corriger : le solde de ${t.nom} ${t.prenom} est déjà payé pour ce mois.\n\nAnnulez d'abord le paiement dans la caisse.`);
+        }
+      }
+      if (!confirm(`Corriger les présences de ${departement} ?\n\nCela débloquera la modification.`)) return;
+      const v = await db.validations_presences
+        .where('departement').equals(departement)
+        .and(v => v.annee === annee && v.mois === mois)
+        .first();
+      if (v) await db.validations_presences.delete(v.id);
+      await this.chargerValidationsPresences();
+      alert(`Présences de ${departement} déverrouillées pour correction.`);
     },
     // Avances
     ouvrirEcheancierAvance(av) {
@@ -898,7 +1334,35 @@ export default {
     },
     // Primes
     async attribuerPrimes() {
-      const [annee, mois] = this.primeForm.moisStr.split('-').map(Number);
+      if (!this.primeForm.moisStr) return alert('Sélectionnez un mois');
+      const parts = this.primeForm.moisStr.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) return alert('Mois invalide');
+
+      // Vérifier qu'aucun bénéficiaire n'est déjà payé pour ce mois
+      let beneficiairesCheck = [];
+      if (this.primeForm.mode === 'individuel') {
+        if (!this.primeForm.travailleur_id) return alert('Sélectionnez un travailleur');
+        beneficiairesCheck = [this.primeForm.travailleur_id];
+      } else {
+        beneficiairesCheck = this.primeForm.beneficiaires;
+        if (!beneficiairesCheck.length) return alert('Sélectionnez au moins un bénéficiaire');
+      }
+      for (const tid of beneficiairesCheck) {
+        const t = this.travailleurs.find(tr => tr.id === tid);
+        if (!t) continue;
+        if (!this.peutEcrireDepartement(t.departement)) {
+          return alert(`Vous n'avez pas les droits d'écriture sur le département de ${t.nom}.`);
+        }
+        const paiementExistant = await db.paiements_salaires
+          .where({ travailleur_id: tid, annee, mois })
+          .first();
+        if (paiementExistant) {
+          return alert(`Le solde de ${t.nom} ${t.prenom} pour ${mois}/${annee} est déjà payé. Impossible d'ajouter une prime.`);
+        }
+      }
+
       const baseMontant = this.primeForm.valeur;
       let beneficiaires = [];
       if (this.primeForm.mode === 'individuel') {
@@ -927,10 +1391,14 @@ export default {
     },
     // Décompte
     async chargerDecompte() {
-        const [annee, mois] = this.moisDecompte.split('-').map(Number);
+        if (!this.moisDecompte) { this.decompte = []; return; }
+        const parts = this.moisDecompte.split('-').map(Number);
+        const annee = parts[0];
+        const mois = parts[1];
+        if (!annee || !mois || isNaN(annee) || isNaN(mois)) { this.decompte = []; return; }
         const res = [];
         for (let t of this.travailleursActifs) {
-            const salaireNet = t.salaire_net_total || 0;
+            const salaireNet = await this.getSalaireMois(t.id, annee, mois);
             // Avances
             const avances = (await db.avances.where({ travailleur_id: t.id, mois_concerne: this.moisDecompte }).toArray())
             .reduce((s, a) => s + a.montant, 0);
@@ -990,19 +1458,25 @@ export default {
         win.print();
     },
     // Fiche de paie
-    genererFichePaie() {
+    async genererFichePaie() {
       if (!this.ficheTravailleurId || !this.ficheMois) {
         this.fichePaieHtml = '';
         return;
       }
-      this.fichePaieHtml = this.getFichePaieHTML(this.ficheTravailleurId, this.ficheMois);
+      const parts = this.ficheMois.split('-').map(Number);
+      const annee = parts[0];
+      const mois = parts[1];
+      if (!annee || !mois) { this.fichePaieHtml = ''; return; }
+      const salaireMois = await this.getSalaireMois(this.ficheTravailleurId, annee, mois);
+      this.fichePaieHtml = this.getFichePaieHTML(this.ficheTravailleurId, this.ficheMois, salaireMois);
     },
-    getFichePaieHTML(travailleurId, moisStr) {
+    getFichePaieHTML(travailleurId, moisStr, salaireMois = null) {
       const t = this.travailleurs.find(tr => tr.id === travailleurId);
       if (!t) return '';
       const ligne = this.decompte.find(d => d.travailleur_id === travailleurId);
       if (!ligne) return '';
 
+      const salaireBase = salaireMois !== null ? salaireMois : (t.salaire_net_total || 0);
       const indemnites = this.paramsCharges.indemnites_fixes.transport + this.paramsCharges.indemnites_fixes.logement;
       const primesMois = ligne.primes || 0;
       const suspension = ligne.montant_suspension || 0;
@@ -1010,7 +1484,7 @@ export default {
       const joursTravailles = this.paramsConges.joursOuvrablesMois - joursSuspension;
 
       // Net de base (salaire net – suspension, sans prime et sans indemnités)
-      const salaireNetBase = (t.salaire_net_total || 0) - suspension - indemnites;
+      const salaireNetBase = salaireBase - suspension - indemnites;
       // Net total imposable = salaireNetBase + primes (indemnités déjà retirées)
       const netTotalImposable = salaireNetBase + primesMois;
       // Le net imposable final doit être positif
@@ -1089,9 +1563,14 @@ export default {
     },
     async exporterFichesSelection() {
         if (!this.selectedTravailleurs.length) return alert('Sélectionnez au moins un travailleur');
+        const parts = this.ficheMois.split('-').map(Number);
+        const anneeSel = parts[0];
+        const moisSel = parts[1];
+        if (!anneeSel || !moisSel) return alert('Mois invalide');
         let html = '<html><head><title>Fiches de paie</title></head><body>';
         for (let tid of this.selectedTravailleurs) {
-            const ficheHTML = this.getFichePaieHTML(tid, this.ficheMois);
+            const salaireMois = await this.getSalaireMois(tid, anneeSel, moisSel);
+            const ficheHTML = this.getFichePaieHTML(tid, this.ficheMois, salaireMois);
             html += `<div style="page-break-after:always;">${ficheHTML}</div>`;
         }
         html += '</body></html>';
@@ -1117,7 +1596,11 @@ export default {
             travailleursFiltres = travailleursFiltres.filter(t => t.id === this.filtreNomImpots);
         }
         const lignes = [];
-        const [annee, mois] = this.moisImpots.split('-').map(Number);
+        if (!this.moisImpots) { this.lignesImpots = []; this.totauxImpots = null; return; }
+        const parts = this.moisImpots.split('-').map(Number);
+        const annee = parts[0];
+        const mois = parts[1];
+        if (!annee || !mois || isNaN(annee) || isNaN(mois)) { this.lignesImpots = []; this.totauxImpots = null; return; }
         for (let t of travailleursFiltres) {
             // Primes du mois
             const primes = (await db.primes.where({ travailleur_id: t.id, annee, mois }).toArray())
@@ -1128,8 +1611,9 @@ export default {
             const salaireJournalier = (t.salaire_net_total || 0) / this.paramsConges.joursOuvrablesMois;
             const montantSusp = this.arrondirCentaineInferieure(salaireJournalier * js);
             
+            const salaireBaseMois = await this.getSalaireMois(t.id, annee, mois);
             // Base nette imposable = salaire net + primes - suspension
-            const netBase = (t.salaire_net_total || 0) + primes - montantSusp;
+            const netBase = salaireBaseMois + primes - montantSusp;
             const netImposableCible = netBase - this.paramsCharges.indemnites_fixes.transport - this.paramsCharges.indemnites_fixes.logement;
             const brut = trouverBrutDepuisNetImposable(netImposableCible, this.paramsCharges, t.nb_personnes_charge || 0);
             const details = calculerTout(brut, this.paramsCharges, t.nb_personnes_charge || 0);
@@ -1244,20 +1728,6 @@ export default {
       });
     },
     changerAnnee() { this.chargerPresenceTableau(); },
-    async nouvelleAnnee() {
-      if (!confirm(`Archiver l'année ${this.anneeSelectionnee} et passer à ${this.anneeSelectionnee+1} ?`)) return;
-      const archive = { id: crypto.randomUUID(), annee: this.anneeSelectionnee, date: new Date().toISOString(),
-        presence: await db.presence_suspension.where('annee').equals(this.anneeSelectionnee).toArray(),
-        avances: await db.avances.where('type').equals('annee').filter(a => a.statut !== 'termine').toArray(),
-        primes: await db.primes.where('annee').equals(this.anneeSelectionnee).toArray()
-      };
-      await db.archive_annee.add(archive);
-      await db.presence_suspension.where('annee').equals(this.anneeSelectionnee).delete();
-      await db.primes.where('annee').equals(this.anneeSelectionnee).delete();
-      this.anneeSelectionnee += 1;
-      await this.chargerDonnees();
-      alert(`Nouvelle année ${this.anneeSelectionnee} activée.`);
-    },
   }
 };
 </script>

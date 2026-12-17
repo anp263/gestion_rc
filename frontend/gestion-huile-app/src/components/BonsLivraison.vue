@@ -111,8 +111,10 @@ export default {
       nouveauBL: {
         factureId: '',
         siteId: '',
-        date: new Date().toISOString().slice(0,10)
+        date: new Date().toISOString().slice(0,10),
+        contactLivraisonId: ''
       },
+      contactLivraisonCourant: null,
       lignesBL: [],
       clients: [],
     };
@@ -141,6 +143,16 @@ export default {
     },
     async chargerLignesFacture() {
       if (!this.nouveauBL.factureId) return;
+      const facture = await db.factures.get(this.nouveauBL.factureId);
+      if (facture) {
+        const client = await db.clients.get(facture.clientId);
+        const contactsAdr = (client?.contacts || []).filter(c => {
+          const adr = (client?.adressesLivraison || []).find(a => a.id === facture.adresseLivraisonId);
+          return (adr?.contactIds || []).includes(c.id);
+        });
+        this.contactLivraisonCourant = contactsAdr;
+        this.nouveauBL.contactLivraisonId = facture.contactLivraisonId || (contactsAdr.length === 1 ? contactsAdr[0].id : '');
+      }
       const lignes = await db.facture_lignes.where('factureId').equals(this.nouveauBL.factureId).toArray();
       const bls = await db.bons_livraison.where('factureId').equals(this.nouveauBL.factureId).toArray();
       const blIds = bls.map(b => b.id);
@@ -176,6 +188,7 @@ export default {
         date: this.nouveauBL.date,
         siteId: this.nouveauBL.siteId,
         statut: 'brouillon',
+        contactLivraisonId: this.nouveauBL.contactLivraisonId || null,
         vendeurId: JSON.parse(localStorage.getItem('currentUser')).id,
         superviseurValidation: null,
         notes: ''

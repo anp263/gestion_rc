@@ -1,48 +1,40 @@
 <template>
     <div class="container-fluid">
-        <h2 class="mb-4" style="color: #ED1C24;">Budgets</h2>
-
-        <div class="card mb-3">
-            <div class="card-body py-2">
-                <div class="row align-items-center">
-                    <div class="col-auto"><strong>Devise d'affichage :</strong></div>
-                    <div class="col-auto">
-                        <div class="btn-group" role="group">
-                            <button type="button" class="btn"
-                                :class="deviseAffichage === 'USD' ? 'btn-primary' : 'btn-outline-secondary'"
-                                @click="changerDevise('USD')">USD ($)</button>
-                            <button type="button" class="btn"
-                                :class="deviseAffichage === 'CDF' ? 'btn-primary' : 'btn-outline-secondary'"
-                                @click="changerDevise('CDF')">CDF (FC)</button>
-                        </div>
-                    </div>
-                </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0" style="color: #ED1C24;">Budgets</h2>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn"
+                    :class="deviseAffichage === 'USD' ? 'btn-primary' : 'btn-outline-secondary'"
+                    @click="changerDevise('USD')">USD ($)</button>
+                <button type="button" class="btn"
+                    :class="deviseAffichage === 'CDF' ? 'btn-primary' : 'btn-outline-secondary'"
+                    @click="changerDevise('CDF')">CDF (FC)</button>
             </div>
         </div>
 
         <ul class="nav nav-tabs">
             <li class="nav-item">
-                <a class="nav-link" :class="{ active: onglet === 'budget' }" href="#"
-                    @click.prevent="onglet = 'budget'">📊 Saisie budget</a>
-            </li>
-            <li class="nav-item">
                 <a class="nav-link" :class="{ active: onglet === 'suivi' }" href="#"
-                    @click.prevent="onglet = 'suivi'">📈 Suivi budgétaire</a>
+                    @click.prevent="onglet = 'suivi'">� Suivi budgétaire</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" :class="{ active: onglet === 'tresorerie' }" href="#"
-                    @click.prevent="onglet = 'tresorerie'">💰 Trésorerie</a>
+                    @click.prevent="onglet = 'tresorerie'">� Trésorerie</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" :class="{ active: onglet === 'budget' }" href="#"
+                    @click.prevent="onglet = 'budget'">� Saisie budget</a>
             </li>
         </ul>
 
         <!-- ==================== ONGLET SAISIE DU BUDGET ==================== -->
-        <div v-if="onglet === 'budget'" class="mt-3">
+        <div v-show="onglet === 'budget'" class="mt-3">
             <div class="row mb-3">
                 <div class="col-md-4">
                     <div class="card border-success">
                         <div class="card-body py-2">
                             <small class="text-muted">Total revenus prévus</small>
-                            <h4 class="text-success mb-0">{{ formatMontant(totalRevenusAffichage, deviseAffichage) }} {{ deviseAffichage }}</h4>
+                            <h4 class="text-success mb-0 kpi-montant">{{ formatMontant(totalRevenusAffichage, deviseAffichage) }} {{ deviseAffichage }}</h4>
                         </div>
                     </div>
                 </div>
@@ -50,7 +42,7 @@
                     <div class="card border-warning">
                         <div class="card-body py-2">
                             <small class="text-muted">Total dépenses prévues</small>
-                            <h4 class="text-warning mb-0">{{ formatMontant(totalDepensesAffichage, deviseAffichage) }} {{ deviseAffichage }}</h4>
+                            <h4 class="text-warning mb-0 kpi-montant">{{ formatMontant(totalDepensesAffichage, deviseAffichage) }} {{ deviseAffichage }}</h4>
                         </div>
                     </div>
                 </div>
@@ -58,7 +50,7 @@
                     <div class="card" :class="soldeTotalAffichage >= 0 ? 'border-success' : 'border-danger'">
                         <div class="card-body py-2">
                             <small class="text-muted">Variation de trésorerie</small>
-                            <h4 class="mb-0" :class="soldeTotalAffichage >= 0 ? 'text-success' : 'text-danger'">
+                            <h4 class="mb-0 kpi-montant" :class="soldeTotalAffichage >= 0 ? 'text-success' : 'text-danger'">
                                 {{ formatMontant(soldeTotalAffichage, deviseAffichage) }} {{ deviseAffichage }}
                             </h4>
                         </div>
@@ -68,22 +60,39 @@
 
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
-                    <span><i class="bi bi-pencil-square"></i> Budget annuel {{ anneeBudget }}</span>
-                    <div class="d-flex gap-2">
+                    <span>
+                        <i class="bi bi-pencil-square"></i> Budget annuel {{ anneeBudget }}
+                        <span v-if="versionBudgetEditee" class="badge bg-primary ms-2">
+                            {{ versionBudgetEditee.nom }} {{ versionBudgetEditee.estBase ? '⭐' : '' }}
+                        </span>
+                    </span>
+                    <div class="d-flex gap-2 align-items-center">
                         <select v-model="anneeBudget" class="form-select form-select-sm w-auto">
                             <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
                         </select>
-                        <button class="btn btn-sm btn-success" @click="sauvegarderBudget">💾 Enregistrer</button>
-                        <button class="btn btn-sm btn-secondary" @click="chargerHistorique">📜 Historique</button>
+                        <button class="btn btn-sm btn-light" @click="sauvegarderBudget" title="Enregistrer">
+                            <i class="bi bi-save"></i> Enregistrer
+                        </button>
+                        <button class="btn btn-sm btn-light" @click="chargerHistorique" title="Historique">
+                            <i class="bi bi-clock-history"></i>
+                        </button>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button class="btn btn-light" @click="exporterTableau('budget-table-wrapper', 'budget_annuel')" title="Exporter en PNG">
+                                <i class="bi bi-file-earmark-image"></i>
+                            </button>
+                            <button class="btn btn-light" @click="exporterTableauCSV('budget-table-wrapper', 'budget_annuel')" title="Exporter en CSV">
+                                <i class="bi bi-filetype-csv"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body p-0">
-                    <div class="budget-table-wrapper" ref="budgetTableWrapper">
+                    <div class="budget-table-wrapper" ref="budgetTableWrapper" id="budget-table-wrapper">
                         <table class="table budget-input-table">
                             <thead>
                                 <tr class="header-row">
                                     <th class="col-poste">Poste</th>
-                                    <th class="col-total text-center">Total annuel</th>
+                                    <th class="col-total text-center">Total</th>
                                     <th v-for="m in 12" :key="m" class="text-center col-mois">{{ moisNoms[m-1] }}</th>
                                 </tr>
                             </thead>
@@ -101,12 +110,11 @@
                                 <tr class="section-header section-depenses">
                                     <td colspan="14">
                                         <i class="bi bi-cart-dash"></i> DÉPENSES
-                                        <span class="text-muted ms-2">— Total : {{ formatMontant(totalDepensesAffichage, deviseAffichage) }} {{ deviseAffichage }}</span>
                                     </td>
                                 </tr>
                                 <tr v-for="poste in postesDepenses" :key="poste.id" class="row-poste">
                                     <td class="fw-bold col-poste"><i class="bi bi-dot text-warning"></i>{{ poste.nom }}</td>
-                                    <td class="text-end fw-bold col-total bg-light">{{ formatMontant(totalParPosteAffichage[poste.id], deviseAffichage) }}</td>
+                                    <td class="text-end fw-bold col-total bg-light">{{ formatBudgetMontant(totalParPosteAffichage[poste.id], deviseAffichage) }}</td>
                                     <td v-for="m in 12" :key="m" class="col-mois">
                                         <input type="text" class="form-control form-control-sm text-end"
                                             :data-poste-id="poste.id"
@@ -119,19 +127,18 @@
                                 </tr>
                                 <tr class="total-row total-depenses">
                                     <td class="col-poste fw-bold">TOTAL DÉPENSES</td>
-                                    <td class="col-total text-end fw-bold">{{ formatMontant(totalDepensesAffichage, deviseAffichage) }}</td>
-                                    <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois">{{ formatMontant(totalDepensesMoisAffichage[m-1], deviseAffichage) }}</td>
+                                    <td class="col-total text-end fw-bold">{{ formatBudgetMontant(totalDepensesAffichage, deviseAffichage) }}</td>
+                                    <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois">{{ formatBudgetMontant(totalDepensesMoisAffichage[m-1], deviseAffichage) }}</td>
                                 </tr>
 
                                 <tr class="section-header section-revenus">
                                     <td colspan="14">
                                         <i class="bi bi-cart-plus"></i> REVENUS
-                                        <span class="text-muted ms-2">— Total : {{ formatMontant(totalRevenusAffichage, deviseAffichage) }} {{ deviseAffichage }}</span>
                                     </td>
                                 </tr>
                                 <tr v-for="poste in postesRevenus" :key="poste.id" class="row-poste">
                                     <td class="fw-bold col-poste"><i class="bi bi-dot text-success"></i>{{ poste.nom }}</td>
-                                    <td class="text-end fw-bold col-total bg-light">{{ formatMontant(totalParPosteAffichage[poste.id], deviseAffichage) }}</td>
+                                    <td class="text-end fw-bold col-total bg-light">{{ formatBudgetMontant(totalParPosteAffichage[poste.id], deviseAffichage) }}</td>
                                     <td v-for="m in 12" :key="m" class="col-mois">
                                         <input type="text" class="form-control form-control-sm text-end"
                                             :data-poste-id="poste.id"
@@ -144,15 +151,15 @@
                                 </tr>
                                 <tr class="total-row total-revenus">
                                     <td class="col-poste fw-bold">TOTAL REVENUS</td>
-                                    <td class="col-total text-end fw-bold">{{ formatMontant(totalRevenusAffichage, deviseAffichage) }}</td>
-                                    <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois">{{ formatMontant(totalRevenusMoisAffichage[m-1], deviseAffichage) }}</td>
+                                    <td class="col-total text-end fw-bold">{{ formatBudgetMontant(totalRevenusAffichage, deviseAffichage) }}</td>
+                                    <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois">{{ formatBudgetMontant(totalRevenusMoisAffichage[m-1], deviseAffichage) }}</td>
                                 </tr>
                                 <tr class="total-row total-variation">
                                     <td class="col-poste fw-bold">VARIATION TRÉSORERIE</td>
-                                    <td class="col-total text-end fw-bold" :class="soldeTotalAffichage >= 0 ? 'text-success' : 'text-danger'">{{ formatMontant(soldeTotalAffichage, deviseAffichage) }}</td>
+                                    <td class="col-total text-end fw-bold" :class="soldeTotalAffichage >= 0 ? 'text-success' : 'text-danger'">{{ formatBudgetMontant(soldeTotalAffichage, deviseAffichage) }}</td>
                                     <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois"
                                         :class="soldeMoisAffichage[m-1] >= 0 ? 'text-success' : 'text-danger'">
-                                        {{ formatMontant(soldeMoisAffichage[m-1], deviseAffichage) }}
+                                        {{ formatBudgetMontant(soldeMoisAffichage[m-1], deviseAffichage) }}
                                     </td>
                                 </tr>
                             </tbody>
@@ -170,8 +177,8 @@
                         </div>
                         <div class="modal-body">
                             <p class="text-muted small">
-                                Chaque sauvegarde crée une nouvelle version. La version la plus récente est utilisée pour les calculs.
-                                Restaurer charge les données <strong>en mémoire uniquement</strong> ; n'oubliez pas de cliquer sur 💾 Enregistrer.
+                                Chaque sauvegarde crée une nouvelle version. La version marquée ⭐ est utilisée par défaut pour les calculs (modifiable dans les onglets Suivi et Trésorerie).
+                                Restaurer copie les données dans le tableau actuel <strong>en mémoire uniquement</strong> ; n'oubliez pas de cliquer sur 💾 Enregistrer pour valider.
                             </p>
                             <table class="table table-sm">
                                 <thead>
@@ -179,16 +186,20 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="v in versions" :key="v.version"
-                                        :class="v.version === versions[0]?.version ? 'table-success' : ''">
+                                        :class="v.estBase ? 'table-success' : ''">
                                         <td>
-                                            {{ v.version }}
-                                            <span v-if="v.version === versions[0]?.version" class="badge bg-success ms-1">Active</span>
+                                            {{ v.nom }}
+                                            <span v-if="v.estBase" class="badge bg-success ms-1">⭐ Base</span>
+                                            <span v-else class="badge bg-secondary ms-1">V{{ v.version }}</span>
                                         </td>
                                         <td>{{ formatDate(v.date_creation) }}</td>
                                         <td>{{ v.utilisateur_nom || '-' }}</td>
                                         <td>
-                                            <button class="btn btn-sm btn-primary" @click="restaurerVersion(v)">
+                                            <button class="btn btn-sm btn-primary me-1" @click="restaurerVersion(v)">
                                                 <i class="bi bi-arrow-counterclockwise"></i> Restaurer
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" @click="supprimerVersion(v)" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -198,21 +209,50 @@
                     </div>
                 </div>
             </div>
+                        <!-- Modal Enregistrement Budget -->
+            <div v-if="showSaveModal" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Enregistrer le budget</h5>
+                            <button type="button" class="btn-close" @click="showSaveModal = false"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label>Nom du budget (optionnel)</label>
+                                <input type="text" class="form-control" v-model="saveForm.nom" placeholder="Ex: Budget initial, Révision...">
+                            </div>
+                            <div class="mb-3">
+                                <label>Date</label>
+                                <input type="date" class="form-control" v-model="saveForm.date">
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="chkBaseSave" v-model="saveForm.estBase">
+                                <label class="form-check-label" for="chkBaseSave">Définir comme budget de base (⭐)</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" @click="showSaveModal = false">Annuler</button>
+                            <button class="btn btn-primary" @click="confirmerSauvegarde">Enregistrer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- ==================== ONGLET SUIVI ==================== -->
-        <div v-if="onglet === 'suivi'" class="mt-3">
+        <div v-show="onglet === 'suivi'" class="mt-3">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Tableau de bord budgétaire</h5>
-                    <div class="btn-group ms-2" role="group">
-                        <button type="button" class="btn btn-sm"
+                    <div class="btn-group btn-group-sm ms-2" role="group">
+                        <button type="button" class="btn"
                             :class="vueKPI === 'mois' ? 'btn-primary' : 'btn-outline-primary'"
                             @click="vueKPI = 'mois'">Mois</button>
-                        <button type="button" class="btn btn-sm"
+                        <button type="button" class="btn"
                             :class="vueKPI === 'cumul' ? 'btn-primary' : 'btn-outline-primary'"
                             @click="vueKPI = 'cumul'">Cumul</button>
-                        <button type="button" class="btn btn-sm"
+                        <button type="button" class="btn"
                             :class="vueKPI === 'annee' ? 'btn-primary' : 'btn-outline-primary'"
                             @click="vueKPI = 'annee'">Année</button>
                     </div>
@@ -225,13 +265,25 @@
                         <small v-else>Total annuel</small>
                     </span>
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 align-items-center">
                     <select v-model="anneeSuivi" class="form-select form-select-sm w-auto">
                         <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
                     </select>
-                    <button class="btn btn-sm btn-outline-primary" @click="exporterSuivi">
-                        <i class="bi bi-camera"></i> Exporter
-                    </button>
+                    <select v-model="versionBudgetSuiviId" class="form-select form-select-sm w-auto"
+                            @change="localStorage.setItem('budget_suivi_' + anneeSuivi, versionBudgetSuiviId); chargerRealises()" title="Version du budget de référence">
+                        <option value="last">Dernière version enregistrée</option>
+                        <option v-for="v in versionsBudgetSuivi" :key="v.version" :value="v.version">
+                            {{ v.estBase ? '⭐ ' : '' }}V{{ v.version }} - {{ v.nom }} ({{ formatDate(v.date_creation) }})
+                        </option>
+                    </select>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary" @click="exporterTableau('suivi-budget-table', 'suivi_budget_' + vueKPI)" title="Exporter en PNG">
+                            <i class="bi bi-file-earmark-image"></i>
+                        </button>
+                        <button class="btn btn-outline-primary" @click="exporterTableauCSV('suivi-budget-table', 'suivi_budget_' + vueKPI)" title="Exporter en CSV">
+                            <i class="bi bi-filetype-csv"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -331,26 +383,44 @@
 
             <div class="row mb-4">
                 <div class="col-md-6 mb-3">
-                    <div class="card h-100">
-                        <div class="card-header"><i class="bi bi-graph-up"></i> Évolution du chiffre d'affaires</div>
+                    <div class="card h-100" id="card-chart-ca">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-graph-up"></i> Évolution du CA</span>
+                            <button class="btn btn-sm btn-light" @click="exporterGraphique('chartCA', 'Évolution du CA', 'chart_ca')" title="Exporter en PNG">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
                         <div class="card-body"><div class="chart-wrapper"><canvas id="chartCA"></canvas></div></div>
                     </div>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <div class="card h-100">
-                        <div class="card-header"><i class="bi bi-graph-down"></i> Évolution des dépenses</div>
+                    <div class="card h-100" id="card-chart-depenses">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-graph-down"></i> Évolution des dépenses</span>
+                            <button class="btn btn-sm btn-light" @click="exporterGraphique('chartDepenses', 'Évolution des dépenses', 'chart_depenses')" title="Exporter en PNG">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
                         <div class="card-body"><div class="chart-wrapper"><canvas id="chartDepenses"></canvas></div></div>
                     </div>
                 </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="card-synthese">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <span><i class="bi bi-table"></i> Synthèse annuelle par poste</span>
-                    <div class="d-flex gap-2">
+                    <div class="d-flex gap-2 align-items-center">
                         <span class="badge bg-success">≤100%</span>
                         <span class="badge bg-warning text-dark">100-110%</span>
                         <span class="badge bg-danger">>110%</span>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button class="btn btn-light" @click="exporterTableau('card-synthese', 'synthese_annuelle')" title="Exporter en PNG">
+                                <i class="bi bi-file-earmark-image"></i>
+                            </button>
+                            <button class="btn btn-light" @click="exporterTableauCSV('card-synthese', 'synthese_annuelle')" title="Exporter en CSV">
+                                <i class="bi bi-filetype-csv"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body p-0">
@@ -417,6 +487,7 @@
                         <button type="button" class="btn-close" @click="posteEnDetail = null"></button>
                     </div>
                     <div class="modal-body p-0">
+                        <div class="table-responsive" id="modal-detail-poste">
                         <table class="table table-sm mb-0">
                             <thead class="table-light">
                                 <tr><th>Mois</th><th class="text-end">Prévu</th><th class="text-end">Réalisé</th><th class="text-end">Écart</th><th class="text-center">%</th></tr>
@@ -451,8 +522,17 @@
                                 </tr>
                             </tbody>
                         </table>
+                        </div>
                     </div>
                     <div class="modal-footer">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button class="btn btn-outline-secondary" @click="exporterTableau('modal-detail-poste', 'detail_' + posteEnDetail.nom)" title="Exporter en PNG">
+                                <i class="bi bi-file-earmark-image"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" @click="exporterTableauCSV('modal-detail-poste', 'detail_' + posteEnDetail.nom)" title="Exporter en CSV">
+                                <i class="bi bi-filetype-csv"></i>
+                            </button>
+                        </div>
                         <button class="btn btn-outline-secondary" @click="voirMouvementsPoste(posteEnDetail)">
                             <i class="bi bi-list-ul"></i> Voir les mouvements
                         </button>
@@ -510,11 +590,19 @@
                             <small class="text-muted">
                                 {{ mouvementsPosteFiltresTries.length }} mouvement(s) ·
                                 Total (CDF) : <strong>{{ formatMontant(totalMouvementsPosteCDF, 'CDF') }}</strong>
-                                · Total ({{ deviseAffichage }}) : <strong>{{ formatMontant(convertirVersDevise(totalMouvementsPosteCDF, deviseAffichage), deviseAffichage) }}</strong>
+                                · Total ({{ deviseAffichage }}) : <strong>{{ formatMontant(totalMouvementsPosteDevise, deviseAffichage) }}</strong>
                             </small>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button class="btn btn-outline-secondary" @click="exporterTableau('modal-mouvements-table', 'mouvements_' + mouvementsPosteEnDetail.nom)" title="Exporter en PNG">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" @click="exporterTableauCSV('modal-mouvements-table', 'mouvements_' + mouvementsPosteEnDetail.nom)" title="Exporter en CSV">
+                                    <i class="bi bi-filetype-csv"></i>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="table-responsive" style="max-height: 55vh;">
+                        <div class="table-responsive" style="max-height: 55vh;" id="modal-mouvements-table">
                             <table class="table table-sm table-hover mb-0">
                                 <thead class="table-light sticky-top">
                                     <tr>
@@ -526,10 +614,10 @@
                                         <th @click="triMouvementsPoste('source')" style="cursor: pointer; width: 90px;">Source</th>
                                         <th @click="triMouvementsPoste('designation')" style="cursor: pointer;">Désignation</th>
                                         <th @click="triMouvementsPoste('justificatif')" style="cursor: pointer;">Justificatif</th>
-                                        <th style="width: 70px;">Devise</th>
-                                        <th @click="triMouvementsPoste('montant')" style="cursor: pointer; width: 120px; text-align: right;">Montant d'origine</th>
-                                        <th style="width: 130px; text-align: right;">Montant CDF</th>
-                                        <th style="width: 130px; text-align: right;" class="bg-primary text-white">Montant {{ deviseAffichage }}</th>
+                                        <th style="width: 100px;">Devise d'origine</th>
+                                        <th @click="triMouvementsPoste('montant')" style="cursor: pointer; width: 130px; text-align: right;">Montant d'origine</th>
+                                        <th style="width: 100px; text-align: right;">Taux de change</th>
+                                        <th style="width: 140px; text-align: right;" class="bg-primary text-white">Montant {{ deviseAffichage }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -545,9 +633,9 @@
                                         <td>{{ m.justificatif || '-' }}</td>
                                         <td>{{ m.devise }}</td>
                                         <td class="text-end">{{ formatMontant(m.montant, m.devise) }}</td>
-                                        <td class="text-end">{{ formatMontant(m.montantCDF, 'CDF') }}</td>
+                                        <td class="text-end">{{ formatMontant(m.taux, 'CDF') }}</td>
                                         <td class="text-end fw-bold text-primary">
-                                            {{ formatMontant(convertirVersDevise(m.montantCDF, deviseAffichage), deviseAffichage) }}
+                                            {{ deviseAffichage === 'CDF' ? formatMontant(m.montantCDF, 'CDF') : formatMontant(m.montantUSD, 'USD') }}
                                         </td>
                                     </tr>
                                     <tr v-if="mouvementsPosteFiltresTries.length === 0">
@@ -565,24 +653,46 @@
         </div>
 
         <!-- ==================== ONGLET TRÉSORERIE ==================== -->
-        <div v-if="onglet === 'tresorerie'" class="mt-3">
-            <div class="card mb-3">
-                <div class="card-header d-flex justify-content-between">
-                    <span><i class="bi bi-cash-stack"></i> Trésorerie combinée : passé (réel) + futur (budget)</span>
-                    <div class="d-flex gap-3">
-                        <span><i class="bi bi-circle-fill text-success"></i> Réel</span>
-                        <span><i class="bi bi-circle-fill text-primary"></i> Projeté</span>
+        <div v-show="onglet === 'tresorerie'" class="mt-3">
+            <div class="card mb-3" id="card-tresorerie-global">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                    <span><i class="bi bi-cash-stack"></i> Évolution de la trésorerie</span>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button class="btn btn-sm btn-light" @click="exporterGraphique('chartTresorerie', 'Évolution de la trésorerie', 'tresorerie')" title="Exporter le graphique en PNG">
+                            <i class="bi bi-download"></i>
+                        </button>
+                        <button class="btn btn-sm btn-light" @click="exporterElement('card-tresorerie-global', 'tresorerie_globale')" title="Exporter toute la carte en PNG">
+                            <i class="bi bi-camera"></i>
+                        </button>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="row mb-3 align-items-end">
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label>Année</label>
                             <select v-model="anneeTreso" class="form-select" @change="reinitialiserTresorerie">
                                 <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
                             </select>
                         </div>
                         <div class="col-md-5">
+                            <label>Budget de référence</label>
+                            <select v-model="versionBudgetTresoId" class="form-select w-auto" @change="localStorage.setItem('budget_treso_' + anneeTreso, versionBudgetTresoId); reinitialiserTresorerie()">
+                                <option value="last">Dernière version enregistrée</option>
+                                <option v-for="v in versionsBudgetTreso" :key="v.version" :value="v.version">
+                                    {{ v.estBase ? '⭐ ' : '' }}V{{ v.version }} - {{ v.nom }} ({{ formatDate(v.date_creation) }})
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-5 text-end">
+                            <button class="btn btn-outline-secondary" @click="showConfigSolde = !showConfigSolde">
+                                <i class="bi bi-gear"></i> Ajuster le solde initial ({{ formatMontant(soldeInitialTreso, deviseAffichage) }} {{ deviseAffichage }})
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Panneau caché pour ajuster le solde -->
+                    <div v-if="showConfigSolde" class="row mb-3 align-items-center bg-light p-3 rounded border">
+                        <div class="col-md-6">
                             <label>Solde au 1ᵉʳ janvier ({{ deviseAffichage }})</label>
                             <div class="input-group">
                                 <input type="text" class="form-control"
@@ -601,7 +711,7 @@
                                 <i class="bi bi-exclamation-triangle"></i> {{ messageSoldeInitial }}
                             </div>
                         </div>
-                        <div class="col-md-4 d-flex gap-2 align-items-center">
+                        <div class="col-md-6">
                             <button class="btn btn-outline-primary" @click="recalculerSoldeInitial">
                                 <i class="bi bi-arrow-repeat"></i> Recalculer
                             </button>
@@ -653,14 +763,18 @@
                     </div>
 
                     <div class="row mb-3">
-                        <div class="col-md-12">
-                            <div class="chart-wrapper" style="height: 350px;">
+                        <div class="col-md-12" id="card-chart-tresorerie">
+                            <div class="legende-tresorerie">
+                                <span><i class="bi bi-circle-fill" style="color:#28a745;"></i> Réel (passé)</span>
+                                <span><i class="bi bi-circle-fill" style="color:#0d6efd;"></i> Projeté (futur)</span>
+                            </div>
+                            <div class="chart-wrapper" style="height: 300px;">
                                 <canvas id="chartTresorerie"></canvas>
                             </div>
                         </div>
                     </div>
 
-                    <div class="table-responsive">
+                    <div class="table-responsive" id="card-table-tresorerie">
                         <table class="table table-bordered table-sm align-middle">
                             <thead>
                                 <tr class="table-light">
@@ -699,7 +813,7 @@
                                         <span v-else class="text-muted">—</span>
                                     </td>
                                     <td class="text-end fw-bold"
-                                        :class="(soldesTreso[idx]?.soldeContinu || 0) >= 0 ? 'text-success' : 'text-danger'">
+                                        :class="[soldesTreso[idx]?.statut === 'futur' ? 'solde-futur' : 'solde-passe', (soldesTreso[idx]?.soldeContinu || 0) >= 0 ? 'text-success' : 'text-danger']">
                                         {{ formatMontant(soldesTreso[idx]?.soldeContinu || 0, deviseAffichage) }}
                                     </td>
                                     <td class="text-end"
@@ -727,9 +841,9 @@ export default {
     data() {
         const maintenant = new Date();
         return {
-            onglet: 'budget',
+            onglet: 'suivi',
             deviseAffichage: 'CDF',
-            anneesDisponibles: [2026, 2027, 2028, 2029, 2030],
+            anneesDisponibles: [2024, 2025, 2026, 2027, 2028, 2029, 2030],
             anneeBudget: maintenant.getFullYear(),
             anneeSuivi: maintenant.getFullYear(),
             anneeTreso: maintenant.getFullYear(),
@@ -740,8 +854,10 @@ export default {
             tauxMensuels: Array(12).fill(2500),
             versions: [],
             showHistorique: false,
-            modificationsNonSauvegardees: false,
-
+            saveAsBase: false,
+            versionBudgetEditee: null,
+            showSaveModal: false,
+            saveForm: { nom: '', date: new Date().toISOString().slice(0, 10), estBase: false },
             vueKPI: 'mois',
             moisKPI: maintenant.getMonth(),
 
@@ -762,10 +878,16 @@ export default {
             triMouvementsPosteOrdre: 'desc',
 
             modeManuelSoldeInitial: false,
+            showConfigSolde: false,
             soldeInitialAutoCalcule: null,
             soldeInitialSaisi: 0,
             soldesTreso: [],
             messageSoldeInitial: '',
+            tauxJanvierTreso: 1000,
+            versionsBudgetSuivi: [],
+            versionsBudgetTreso: [],
+            versionBudgetSuiviId: '',
+            versionBudgetTresoId: '',
 
             chartCA: null,
             chartDepenses: null,
@@ -863,13 +985,16 @@ export default {
         totalMouvementsPosteCDF() {
             return this.mouvementsPosteFiltresTries.reduce((s, m) => s + (m.montantCDF || 0), 0);
         },
+        totalMouvementsPosteDevise() {
+            if (this.deviseAffichage === 'CDF') return this.totalMouvementsPosteCDF;
+            return this.mouvementsPosteFiltresTries.reduce((s, m) => s + (m.montantUSD || 0), 0);
+        },
 
         soldeInitialTreso() {
             if (this.modeManuelSoldeInitial) return this.soldeInitialSaisi;
             const baseCDF = this.soldeInitialAutoCalcule || 0;
             if (this.deviseAffichage === 'CDF') return baseCDF;
-            const taux = this.tauxMensuels[0] || 2500;
-            return baseCDF / taux;
+            return baseCDF / (this.tauxJanvierTreso || 1000);
         },
         soldeActuel() {
             if (!this.soldesTreso.length) return null;
@@ -986,11 +1111,9 @@ export default {
         anneeSuivi() { this.chargerPostesSuivi(); },
         anneeTreso() { this.reinitialiserTresorerie(); },
         deviseAffichage(newVal, oldVal) {
-            // Rafraîchir les inputs avec la nouvelle devise (méthode robuste via DOM)
             this.$nextTick(() => this.rafraichirTousLesInputs());
-
             if (this.modeManuelSoldeInitial && oldVal && newVal !== oldVal) {
-                const taux = this.tauxMensuels[0] || 2500;
+                const taux = this.tauxJanvierTreso || 1000;
                 if (oldVal === 'CDF' && newVal === 'USD') this.soldeInitialSaisi = this.soldeInitialSaisi / taux;
                 else if (oldVal === 'USD' && newVal === 'CDF') this.soldeInitialSaisi = this.soldeInitialSaisi * taux;
             }
@@ -998,9 +1121,18 @@ export default {
             this.reinitialiserTresorerie();
         },
         onglet(val) {
-            if (val === 'suivi') this.$nextTick(() => setTimeout(() => this.renderSuiviCharts(), 150));
-            else if (val === 'tresorerie') this.$nextTick(() => setTimeout(() => this.renderChartTresorerie(), 150));
-            else if (val === 'budget') this.$nextTick(() => this.rafraichirTousLesInputs());
+            this.detruireCharts();
+            setTimeout(() => {
+                if (val === 'suivi') this.renderSuiviCharts();
+                else if (val === 'tresorerie') this.renderChartTresorerie();
+                else if (val === 'budget') this.$nextTick(() => this.rafraichirTousLesInputs());
+            }, 300); // Laisse le temps à Vue d'afficher le canvas
+        },
+        tauxMensuels: {
+            deep: true,
+            handler() {
+                this.$nextTick(() => this.rafraichirTousLesInputs());
+            }
         },
         budgetData: {
             deep: true,
@@ -1020,36 +1152,276 @@ export default {
     beforeUnmount() { this.detruireCharts(); },
     methods: {
         detruireCharts() {
-            if (this.chartCA) { try { this.chartCA.destroy(); } catch (e) { /* ignore */ } this.chartCA = null; }
-            if (this.chartDepenses) { try { this.chartDepenses.destroy(); } catch (e) { /* ignore */ } this.chartDepenses = null; }
-            if (this.chartTresorerie) { try { this.chartTresorerie.destroy(); } catch (e) { /* ignore */ } this.chartTresorerie = null; }
+            [this.chartCA, this.chartDepenses, this.chartTresorerie].forEach(chart => {
+                if (chart) {
+                    try { chart.stop(); } catch (e) { /* ignore */ }
+                    try { chart.destroy(); } catch (e) { /* ignore */ }
+                }
+            });
+            this.chartCA = null;
+            this.chartDepenses = null;
+            this.chartTresorerie = null;
         },
 
-        formatMontant(montant, devise) {
-            if (montant === undefined || montant === null) montant = 0;
-            if (devise === 'USD') {
-                return new Intl.NumberFormat('fr-FR', { useGrouping: true, maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(montant);
+        safeCreateChart(canvasId, config) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || !canvas.isConnected || canvas.offsetParent === null || canvas.offsetWidth === 0) return null;
+            const existing = Chart.getChart(canvas);
+            if (existing) {
+                try { existing.stop(); } catch (e) { /* ignore */ }
+                try { existing.destroy(); } catch (e) { /* ignore */ }
             }
-            const formatter = new Intl.NumberFormat('fr-FR', { useGrouping: true, maximumFractionDigits: 0, minimumFractionDigits: 0 });
-            return formatter.format(Math.round(montant));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+            try {
+                // Désactive les animations : évite l'erreur "ctx is null" lors des changements rapides
+                if (!config.options) config.options = {};
+                config.options.animation = false;
+                const chart = new Chart(ctx, config);
+                if (canvasId === 'chartCA') this.chartCA = chart;
+                else if (canvasId === 'chartDepenses') this.chartDepenses = chart;
+                else if (canvasId === 'chartTresorerie') this.chartTresorerie = chart;
+                return chart;
+            } catch (e) {
+                console.warn('Erreur création chart', canvasId, e);
+                return null;
+            }
+        },
+        formatMontant(montant, devise) {
+            if (montant === undefined || montant === null || isNaN(montant)) montant = 0;
+            return new Intl.NumberFormat('fr-FR', {
+                useGrouping: true,
+                maximumFractionDigits: 0,
+                minimumFractionDigits: 0
+            }).format(Math.round(montant));
+        },
+        formatBudgetMontant(montant, devise) {
+            if (montant === undefined || montant === null || isNaN(montant)) montant = 0;
+            if (devise === 'CDF') {
+                return new Intl.NumberFormat('fr-FR', {
+                    useGrouping: true,
+                    maximumFractionDigits: 0, // Suppression des décimales
+                    minimumFractionDigits: 0
+                }).format(Math.round(montant / 1000)); 
+            }
+            return new Intl.NumberFormat('fr-FR', {
+                useGrouping: true,
+                maximumFractionDigits: 0,
+                minimumFractionDigits: 0
+            }).format(Math.round(montant));
         },
         formatDate(dateStr) { return dateStr ? new Date(dateStr).toLocaleDateString('fr-FR') : ''; },
+        genLabelMoisCourt(annee, mois) {
+            const d = new Date(annee, mois - 1, 1);
+            const m = d.toLocaleDateString('fr-FR', { month: 'short' });
+            const yy = String(annee).slice(-2);
+            return `${m}-${yy}`;
+        },
         changerDevise(devise) {
             if (devise === this.deviseAffichage) return;
             this.deviseAffichage = devise;
         },
 
-        // ============ SAISIE CELLULES ============
-        getCellDisplayValue(posteId, moisIndex) {
-            const valeurCDF = (this.budgetData[posteId] || [])[moisIndex] || 0;
-            if (valeurCDF === 0) return '';
-            if (this.deviseAffichage === 'CDF') return Math.round(valeurCDF).toString();
-            const taux = this.tauxMensuels[moisIndex] || 2500;
-            const valeurUSD = valeurCDF / taux;
-            if (valeurUSD < 10) return (Math.round(valeurUSD * 100) / 100).toString();
-            if (valeurUSD < 1000) return (Math.round(valeurUSD * 10) / 10).toString();
-            return Math.round(valeurUSD).toString();
+        // ============ EXPORTS ============
+        async exporterGraphique(canvasId, titre, nomFichier) {
+            const chartInstance = Chart.getChart(document.getElementById(canvasId));
+            if (!chartInstance) { alert('Graphique introuvable.'); return; }
+            const scale = 4;
+            const w = chartInstance.width;
+            const h = chartInstance.height;
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            tempCanvas.style.cssText = 'position:absolute; left:-9999px;';
+            document.body.appendChild(tempCanvas);
+            let hiChart = null;
+            try {
+                const newData = JSON.parse(JSON.stringify(chartInstance.data));
+                const origDs = chartInstance.data.datasets;
+                newData.datasets.forEach((ds, i) => {
+                    const orig = origDs[i];
+                    if (!orig) return;
+                    if (orig.segment) ds.segment = orig.segment;
+                    if (typeof orig.pointBackgroundColor === 'function') ds.pointBackgroundColor = orig.pointBackgroundColor;
+                    if (typeof orig.borderColor === 'function') ds.borderColor = orig.borderColor;
+                    if (typeof orig.backgroundColor === 'function') ds.backgroundColor = orig.backgroundColor;
+                });
+                
+                // ⚠️ Construire une config EXPORT propre (jamais spread chartInstance.options)
+                const cleanScales = {};
+                const origScales = chartInstance.options.scales || {};
+                for (const scaleId of Object.keys(origScales)) {
+                    const s = origScales[scaleId];
+                    cleanScales[scaleId] = {
+                        type: s.type || 'linear',
+                        position: s.position || 'left',
+                        beginAtZero: s.beginAtZero !== false,
+                        stacked: s.stacked || false,
+                        display: s.display !== false,
+                        title: s.title && s.title.text ? { display: true, text: s.title.text } : { display: false }
+                    };
+                }
+                
+                hiChart = new Chart(tempCanvas, {
+                    type: chartInstance.config.type,
+                    data: newData,
+                    options: {
+                        responsive: false,
+                        maintainAspectRatio: false,
+                        devicePixelRatio: scale,
+                        animation: false,
+                        plugins: {
+                            legend: {
+                                display: chartInstance.options.plugins?.legend?.display !== false,
+                                position: chartInstance.options.plugins?.legend?.position || 'top'
+                            },
+                            tooltip: { enabled: false }
+                        },
+                        scales: cleanScales
+                    }
+                });
+                await new Promise(r => setTimeout(r, 500));
+                const margin = 30;
+                const titleFontSize = 26 * scale;
+                const titleHeight = titleFontSize * 1.8;
+                const finalCanvas = document.createElement('canvas');
+                finalCanvas.width = tempCanvas.width + margin * 2;
+                finalCanvas.height = tempCanvas.height + titleHeight + margin;
+                const ctx = finalCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                ctx.fillStyle = '#333';
+                ctx.font = `bold ${titleFontSize}px 'Poppins', Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(titre, finalCanvas.width / 2, margin);
+                ctx.drawImage(tempCanvas, margin, titleHeight);
+                const link = document.createElement('a');
+                link.download = `${nomFichier}.png`;
+                link.href = finalCanvas.toDataURL('image/png', 1.0);
+                link.click();
+            } catch (e) {
+                console.error(e);
+                alert("Erreur export graphique");
+            } finally {
+                if (hiChart) {
+                    try { hiChart.stop(); } catch (e) { /* ignore */ }
+                    try { hiChart.destroy(); } catch (e) { /* ignore */ }
+                }
+                document.body.removeChild(tempCanvas);
+            }
         },
+
+        async exporterTableau(elementId, nomFichier) {
+            const container = document.getElementById(elementId);
+            if (!container) { alert("Élément introuvable pour l'export."); return; }
+            const originalStyles = {
+                maxHeight: container.style.maxHeight,
+                overflow: container.style.overflow,
+                height: container.style.height
+            };
+            let modalBody = null;
+            let modalBodyStyles = null;
+            if (container.closest('.modal')) {
+                modalBody = container.closest('.modal-body');
+                if (modalBody) {
+                    modalBodyStyles = { maxHeight: modalBody.style.maxHeight, overflow: modalBody.style.overflow };
+                    modalBody.style.maxHeight = 'none';
+                    modalBody.style.overflow = 'visible';
+                }
+            }
+            container.style.maxHeight = 'none';
+            container.style.overflow = 'visible';
+            container.style.height = 'auto';
+            try {
+                await new Promise(r => setTimeout(r, 300));
+                const canvas = await html2canvas(container, {
+                    scale: 3,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false,
+                    windowWidth: Math.max(container.scrollWidth, document.documentElement.offsetWidth),
+                    windowHeight: container.scrollHeight + 200
+                });
+                const link = document.createElement('a');
+                link.download = `${nomFichier}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            } catch (error) {
+                console.error('Erreur export tableau:', error);
+                alert("Impossible d'exporter le tableau.");
+            } finally {
+                container.style.maxHeight = originalStyles.maxHeight;
+                container.style.overflow = originalStyles.overflow;
+                container.style.height = originalStyles.height;
+                if (modalBody && modalBodyStyles) {
+                    modalBody.style.maxHeight = modalBodyStyles.maxHeight;
+                    modalBody.style.overflow = modalBodyStyles.overflow;
+                }
+            }
+        },
+
+        exporterTableauCSV(elementId, nomFichier) {
+            const container = document.getElementById(elementId);
+            if (!container) { alert("Élément introuvable."); return; }
+            const table = container.tagName === 'TABLE' ? container : container.querySelector('table');
+            if (!table) { alert("Aucun tableau trouvé dans cet élément."); return; }
+            const rows = table.querySelectorAll('tr');
+            const data = [];
+            rows.forEach(tr => {
+                const cells = [];
+                tr.querySelectorAll('th, td').forEach(cell => {
+                    const colspan = parseInt(cell.getAttribute('colspan') || '1', 10);
+                    const input = cell.querySelector('input');
+                    let value = input ? input.value : cell.innerText;
+                    value = (value || '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
+                    cells.push(value);
+                    for (let i = 1; i < colspan; i++) cells.push('');
+                });
+                data.push(cells);
+            });
+            const maxCols = Math.max(...data.map(r => r.length), 0);
+            const padded = data.map(r => {
+                const c = [...r];
+                while (c.length < maxCols) c.push('');
+                return c;
+            });
+            const escape = (val) => {
+                const s = String(val == null ? '' : val);
+                if (s.includes(';') || s.includes('"') || s.includes('\n')) {
+                    return '"' + s.replace(/"/g, '""') + '"';
+                }
+                return s;
+            };
+            const csv = padded.map(row => row.map(escape).join(';')).join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${nomFichier}.csv`;
+            link.click();
+        },
+
+        async exporterElement(elementId, nomFichier) {
+            const element = document.getElementById(elementId);
+            if (!element) { alert("Élément introuvable pour l'export."); return; }
+            try {
+                const canvas = await html2canvas(element, {
+                    scale: 3,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false
+                });
+                const link = document.createElement('a');
+                link.download = `${nomFichier}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            } catch (error) {
+                console.error('Erreur export:', error);
+                alert("Impossible d'exporter cet élément.");
+            }
+        },
+
+        // ============ SAISIE CELLULES ============
         onCellInput(posteId, moisIndex, event) {
             const input = event.target;
             const cleaned = input.value.replace(/'/g, '').replace(/\s/g, '').replace(/,/g, '.');
@@ -1058,6 +1430,8 @@ export default {
             let valeurCDF = number;
             if (this.deviseAffichage === 'USD') {
                 valeurCDF = number * (this.tauxMensuels[moisIndex] || 2500);
+            } else {
+                valeurCDF = number * 1000; // L'utilisateur tape "450", on stocke 450 000
             }
             if (!this.budgetData[posteId]) this.budgetData[posteId] = Array(12).fill(0);
             this.budgetData[posteId][moisIndex] = valeurCDF;
@@ -1069,17 +1443,12 @@ export default {
             const valeurCDF = (this.budgetData[posteId] || [])[moisIndex] || 0;
             if (valeurCDF === 0) { input.value = ''; return; }
             if (this.deviseAffichage === 'CDF') {
-                input.value = this.formatMontant(valeurCDF, 'CDF');
+                input.value = this.formatBudgetMontant(valeurCDF, 'CDF');
             } else {
                 const taux = this.tauxMensuels[moisIndex] || 2500;
-                input.value = this.formatMontant(valeurCDF / taux, 'USD');
+                input.value = this.formatBudgetMontant(valeurCDF / taux, 'USD');
             }
         },
-        /**
-         * ⭐ Méthode clé : rafraîchit TOUS les inputs via manipulation directe du DOM.
-         * Cette méthode est robuste : elle fonctionne même si l'utilisateur a modifié
-         * un input et que la valeur liée a changé (Vue ne met pas toujours à jour le DOM).
-         */
         rafraichirTousLesInputs() {
             if (this.onglet !== 'budget') return;
             const wrapper = this.$refs.budgetTableWrapper;
@@ -1091,18 +1460,13 @@ export default {
                 if (!posteId || isNaN(moisIndex)) return;
                 const valeurCDF = (this.budgetData[posteId] || [])[moisIndex] || 0;
                 let affichage;
-                if (valeurCDF === 0) {
-                    affichage = '';
-                } else if (this.deviseAffichage === 'CDF') {
-                    affichage = this.formatMontant(valeurCDF, 'CDF');
-                } else {
+                if (valeurCDF === 0) affichage = '';
+                else if (this.deviseAffichage === 'CDF') affichage = this.formatBudgetMontant(valeurCDF, 'CDF');
+                else {
                     const taux = this.tauxMensuels[moisIndex] || 2500;
-                    affichage = this.formatMontant(valeurCDF / taux, 'USD');
+                    affichage = this.formatBudgetMontant(valeurCDF / taux, 'USD');
                 }
-                // Mettre à jour seulement si différent pour éviter les boucles
-                if (input.value !== affichage) {
-                    input.value = affichage;
-                }
+                if (input.value !== affichage) input.value = affichage;
             });
         },
 
@@ -1124,10 +1488,18 @@ export default {
             this.sauvegarderTauxMensuels();
             this.$nextTick(() => this.rafraichirTousLesInputs());
         },
-        convertirVersDevise(montantCDF, deviseCible) {
+        convertirVersDevise(montantCDF, deviseCible, dateMouvement = null) {
             if (deviseCible === 'CDF') return montantCDF;
-            const tauxMoyen = this.tauxMensuels.reduce((a, b) => a + b, 0) / 12 || 2500;
-            return montantCDF / tauxMoyen;
+            let taux;
+            if (dateMouvement) {
+                const mois = new Date(dateMouvement).getMonth();
+                taux = this.tauxMensuels[mois];
+            } else {
+                // Moyenne (utile pour les totaux agrégés sur l'année)
+                const valides = this.tauxMensuels.filter(t => t > 0);
+                taux = valides.length ? valides.reduce((a, b) => a + b, 0) / valides.length : 2500;
+            }
+            return montantCDF / (taux || 2500);
         },
 
         getPourcentageClassDepenses(pct) {
@@ -1159,7 +1531,6 @@ export default {
         },
         voirDetailPoste(poste) { this.posteEnDetail = poste; },
 
-        // ============ MOUVEMENTS POSTE ============
         async voirMouvementsPoste(poste) {
             this.mouvementsPosteEnDetail = poste;
             this.mouvementsPoste = [];
@@ -1173,17 +1544,32 @@ export default {
             const dateDebut = `${this.anneeSuivi}-01-01`;
             const dateFin = `${this.anneeSuivi}-12-31`;
 
+            const toutesSemaines = await db.semaines_caisse.toArray();
+            const idsSemainesCloturees = toutesSemaines
+                .filter(s => s.estCloturee === true)
+                .map(s => s.id);
+
             try {
                 const mvtsCaisse = await db.mouvementsCaisse
                     .where('date').between(dateDebut, dateFin, true, true)
-                    .and(m => m.posteBudgetaire === poste.nom && !m.annule && !m.remplaceParCorrection)
+                    .and(m => m.posteBudgetaire === poste.nom
+                        && !m.annule
+                        && !m.remplaceParCorrection
+                        && !m.aJustifier
+                        && !m.correctionComptable
+                        && idsSemainesCloturees.includes(m.semaineId))
                     .toArray();
                 for (const m of mvtsCaisse) {
+                    const tauxMvt = await this.getTauxPourDate(m.date);
+                    const montantCDF = m.montant_cdf || (m.devise === 'CDF' ? m.montant : m.montant * tauxMvt);
                     tousMouvements.push({
                         id: m.id, date: m.date, source: 'Caisse',
                         designation: m.designation || '', justificatif: m.justificatif || '',
                         devise: m.devise, montant: m.montant,
-                        montantCDF: m.montant_cdf || 0, commentaire: m.commentaire || ''
+                        taux: tauxMvt,
+                        montantCDF: montantCDF,
+                        montantUSD: montantCDF / tauxMvt,
+                        commentaire: m.commentaire || ''
                     });
                 }
                 const mvtsManuels = await db.ecritures_manuelles
@@ -1191,23 +1577,35 @@ export default {
                     .and(m => m.posteBudgetaire === poste.nom)
                     .toArray();
                 for (const m of mvtsManuels) {
+                    const tauxMvt = await this.getTauxPourDate(m.date);
+                    const montantCDF = m.montant_cdf || (m.devise === 'CDF' ? m.montant : m.montant * tauxMvt);
                     tousMouvements.push({
                         id: m.id, date: m.date, source: 'Manuelle',
                         designation: m.designation || '', justificatif: m.justificatif || '',
                         devise: m.devise, montant: m.montant,
-                        montantCDF: m.montant_cdf || 0, commentaire: m.commentaire || ''
+                        taux: tauxMvt,
+                        montantCDF: montantCDF,
+                        montantUSD: montantCDF / tauxMvt,
+                        commentaire: m.commentaire || ''
                     });
                 }
                 const mvtsBanque = await db.mouvements_bancaires
                     .where('date_operation').between(dateDebut, dateFin, true, true)
-                    .and(m => m.poste_id === poste.id && m.statut === 'valide')
+                    .and(m => m.poste_id === poste.id
+                        && m.statut === 'valide'
+                        && !m.correctionComptable)
                     .toArray();
                 for (const m of mvtsBanque) {
+                    const tauxMvt = await this.getTauxPourDate(m.date_operation);
+                    const montantCDF = m.montant_cdf || (m.devise === 'CDF' ? m.montant : m.montant * tauxMvt);
                     tousMouvements.push({
                         id: m.id, date: m.date_operation, source: 'Banque',
                         designation: m.libelle || '', justificatif: '',
                         devise: m.devise, montant: m.montant,
-                        montantCDF: m.montant_cdf || 0, commentaire: m.commentaire || ''
+                        taux: tauxMvt,
+                        montantCDF: montantCDF,
+                        montantUSD: montantCDF / tauxMvt,
+                        commentaire: m.commentaire || ''
                     });
                 }
                 tousMouvements.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -1237,6 +1635,42 @@ export default {
             }
         },
 
+        async chargerVersionsBudget(annee, cible) {
+            const versions = await db.budget_versions.where('annee').equals(annee).sortBy('version');
+            const baseVersion = versions.find(v => v.estBase) || versions[0];
+            
+            if (cible === 'suivi') {
+                this.versionsBudgetSuivi = versions;
+                const stored = localStorage.getItem(`budget_suivi_${annee}`);
+                if (stored && versions.some(v => v.version === parseInt(stored))) {
+                    this.versionBudgetSuiviId = parseInt(stored);
+                } else if (baseVersion) {
+                    this.versionBudgetSuiviId = baseVersion.version;
+                }
+            } else {
+                this.versionsBudgetTreso = versions;
+                const stored = localStorage.getItem(`budget_treso_${annee}`);
+                if (stored && versions.some(v => v.version === parseInt(stored))) {
+                    this.versionBudgetTresoId = parseInt(stored);
+                } else if (baseVersion) {
+                    this.versionBudgetTresoId = baseVersion.version;
+                }
+            }
+        },
+        getBudgetDataSelonVersion(annee, versionId) {
+            const versions = versionId === 'last'
+                ? (annee === this.anneeSuivi ? this.versionsBudgetSuivi : this.versionsBudgetTreso)
+                : null;
+            let selected;
+            if (versionId === 'last') {
+                selected = versions && versions.length ? versions[versions.length - 1] : null;
+            } else {
+                const liste = annee === this.anneeSuivi ? this.versionsBudgetSuivi : this.versionsBudgetTreso;
+                selected = liste.find(v => v.version === versionId);
+            }
+            return selected ? selected.donnees : {};
+        },
+
         async chargerPostes() {
             this.postesBudgetaires = await db.postes_budgetaires.where('annee').equals(this.anneeBudget).toArray();
             if (this.postesBudgetaires.length === 0) {
@@ -1251,6 +1685,7 @@ export default {
         },
         async chargerPostesSuivi() {
             this.postesBudgetaires = await db.postes_budgetaires.where('annee').equals(this.anneeSuivi).toArray();
+            await this.chargerVersionsBudget(this.anneeSuivi, 'suivi');
             await this.chargerRealises();
             await this.$nextTick();
             setTimeout(() => this.renderSuiviCharts(), 150);
@@ -1261,26 +1696,48 @@ export default {
             if (versions.length === 0) {
                 this.budgetData = {};
                 for (let p of this.postesBudgetaires) this.budgetData[p.id] = Array(12).fill(0);
+                this.versionBudgetEditee = null;
             } else {
                 this.budgetData = JSON.parse(JSON.stringify(versions[0].donnees));
+                this.versionBudgetEditee = versions[0];
             }
             this.modificationsNonSauvegardees = false;
         },
-        async sauvegarderBudget() {
+        sauvegarderBudget() {
+            this.saveForm.estBase = this.saveAsBase;
+            this.showSaveModal = true;
+        },
+        async confirmerSauvegarde() {
             const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-            const count = await db.budget_versions.where('annee').equals(this.anneeBudget).count();
-            const nouvelleVersion = count + 1;
+            const versions = await db.budget_versions.where('annee').equals(this.anneeBudget).toArray();
+            const nouvelleVersion = versions.length + 1;
+            const estPremiereVersion = versions.length === 0;
+            const doitEtreBase = this.saveForm.estBase || estPremiereVersion;
+            
+            if (doitEtreBase) {
+                for (const v of versions) {
+                    if (v.estBase) await db.budget_versions.update(v.id, { estBase: false });
+                }
+            }
+
             await db.budget_versions.add({
-                id: crypto.randomUUID(),
-                annee: this.anneeBudget,
+                id: crypto.randomUUID(), 
+                annee: this.anneeBudget, 
                 version: nouvelleVersion,
-                date_creation: new Date().toISOString(),
+                nom: this.saveForm.nom || `Version ${nouvelleVersion}`,
+                date_creation: this.saveForm.date,
                 utilisateur_id: user.id,
-                utilisateur_nom: user.nom,
+                utilisateur_nom: user.nom, 
+                estBase: doitEtreBase,
                 donnees: JSON.parse(JSON.stringify(this.budgetData))
             });
             this.modificationsNonSauvegardees = false;
-            alert(`Budget ${this.anneeBudget} version ${nouvelleVersion} sauvegardé`);
+            this.saveAsBase = false;
+            this.showSaveModal = false;
+            alert(`Budget ${this.anneeBudget} version ${nouvelleVersion} sauvegardé ${doitEtreBase ? '(Défini comme Base)' : ''}`);
+            this.chargerHistorique();
+            if (this.onglet === 'suivi') this.chargerPostesSuivi();
+            if (this.onglet === 'tresorerie') this.reinitialiserTresorerie();
         },
         async chargerHistorique() {
             this.versions = await db.budget_versions.where('annee').equals(this.anneeBudget).reverse().sortBy('version');
@@ -1294,11 +1751,27 @@ export default {
                 this.$nextTick(() => this.rafraichirTousLesInputs());
             }
         },
+        async supprimerVersion(version) {
+            if (confirm(`Supprimer définitivement la version ${version.version} (${version.nom || 'sans nom'}) ?`)) {
+                await db.budget_versions.delete(version.id);
+                await this.chargerHistorique(); // Recharge la liste
+                // Si on est sur l'onglet suivi ou tréso, on met à jour les graphiques et tableaux
+                if (this.onglet === 'suivi') this.chargerPostesSuivi();
+                if (this.onglet === 'tresorerie') this.reinitialiserTresorerie();
+            }
+        },
 
         async chargerTauxMensuels() {
             const tauxData = await db.taux_change_mensuel.where('annee').equals(this.anneeBudget).toArray();
-            const tauxParMois = Array(12).fill(2500);
+            const tauxParMois = Array(12).fill(null);
             for (let t of tauxData) tauxParMois[t.mois - 1] = t.taux;
+            for (let i = 0; i < 12; i++) {
+                if (tauxParMois[i] === null) {
+                    const dateStr = `${this.anneeBudget}-${String(i + 1).padStart(2, '0')}-01`;
+                    try { tauxParMois[i] = await this.getTauxPourDate(dateStr); }
+                    catch (e) { tauxParMois[i] = 1000; }
+                }
+            }
             this.tauxMensuels = tauxParMois;
         },
         async sauvegarderTauxMensuels() {
@@ -1319,12 +1792,13 @@ export default {
             this.pourcentageTotalParPoste = {};
 
             const postesAnnee = await db.postes_budgetaires.where('annee').equals(this.anneeSuivi).toArray();
-            const versions = await db.budget_versions.where('annee').equals(this.anneeSuivi).reverse().sortBy('version');
-            const budgetData = versions.length ? versions[0].donnees : {};
+            if (postesAnnee.length === 0) {
+                console.warn(`[Budget] Aucun poste pour l'année ${this.anneeSuivi}`);
+                return;
+            }
+            const budgetData = this.getBudgetDataSelonVersion(this.anneeSuivi, this.versionBudgetSuiviId);
 
-            const tauxParMois = Array(12).fill(2500);
-            const tauxMensuels = await db.taux_change_mensuel.where('annee').equals(this.anneeSuivi).toArray();
-            for (let t of tauxMensuels) tauxParMois[t.mois - 1] = t.taux;
+            const tauxParMois = await this.getTauxParMois(this.anneeSuivi);
 
             for (let p of postesAnnee) {
                 const valeurs = budgetData[p.id] || Array(12).fill(0);
@@ -1350,7 +1824,7 @@ export default {
                     }
                 }
                 for (const mvt of banque) {
-                    const poste = postesAnnee.find(p => p.id === mvt.posteId);
+                    const poste = postesAnnee.find(p => p.id === mvt.posteId) || postesAnnee.find(p => p.nom === mvt.poste);
                     if (poste) {
                         const montant = (this.deviseAffichage === 'CDF') ? (mvt.montantCdf || 0) : (mvt.montantUsd || 0);
                         this.realiseParPosteMois[poste.id][m] += Math.abs(montant);
@@ -1381,61 +1855,81 @@ export default {
         },
 
         renderSuiviCharts() {
-            const canvasCA = document.getElementById('chartCA');
-            if (canvasCA && canvasCA.offsetParent !== null) {
-                if (this.chartCA) { try { this.chartCA.destroy(); } catch (e) { /* ignore */ } }
-                const ctx = canvasCA.getContext('2d');
-                if (ctx) {
-                    try {
-                        this.chartCA = new Chart(ctx, {
-                            type: 'line',
-                            data: {
-                                labels: this.moisNoms,
-                                datasets: [
-                                    { label: 'CA prévu', data: this.totalRevenusPrevisionMoisAffichage, borderColor: '#6c757d', backgroundColor: 'rgba(108, 117, 125, 0.1)', borderDash: [5, 5], tension: 0.2 },
-                                    { label: 'CA réalisé', data: this.totalRevenusRealiseMoisAffichage, borderColor: '#28a745', backgroundColor: 'rgba(40, 167, 69, 0.15)', fill: true, tension: 0.2 }
-                                ]
-                            },
-                            options: {
-                                responsive: true, maintainAspectRatio: false,
-                                plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + this.formatMontant(c.raw, this.deviseAffichage) } } },
-                                scales: { y: { beginAtZero: true, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) } } }
-                            }
-                        });
-                    } catch (e) { console.warn(e); }
-                }
-            }
+            const anneeSuivi = this.anneeSuivi;
+            const labels = Array.from({ length: 12 }, (_, i) => this.genLabelMoisCourt(anneeSuivi, i + 1));
 
-            const canvasDep = document.getElementById('chartDepenses');
-            if (canvasDep && canvasDep.offsetParent !== null) {
-                if (this.chartDepenses) { try { this.chartDepenses.destroy(); } catch (e) { /* ignore */ } }
-                const ctx = canvasDep.getContext('2d');
-                if (ctx) {
-                    try {
-                        this.chartDepenses = new Chart(ctx, {
-                            type: 'line',
-                            data: {
-                                labels: this.moisNoms,
-                                datasets: [
-                                    { label: 'Dépenses prévues', data: this.totalDepensesPrevisionMoisAffichage, borderColor: '#6c757d', backgroundColor: 'rgba(108, 117, 125, 0.1)', borderDash: [5, 5], tension: 0.2 },
-                                    { label: 'Dépenses réalisées', data: this.totalDepensesRealiseMoisAffichage, borderColor: '#ED1C24', backgroundColor: 'rgba(237, 28, 36, 0.15)', fill: true, tension: 0.2 }
-                                ]
-                            },
-                            options: {
-                                responsive: true, maintainAspectRatio: false,
-                                plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + this.formatMontant(c.raw, this.deviseAffichage) } } },
-                                scales: { y: { beginAtZero: true, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) } } }
-                            }
-                        });
-                    } catch (e) { console.warn(e); }
+            this.safeCreateChart('chartCA', {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'CA prévu',
+                            data: this.totalRevenusPrevisionMoisAffichage,
+                            borderColor: '#6c757d',
+                            backgroundColor: 'rgba(108, 117, 125, 0.1)',
+                            borderDash: [5, 5],
+                            tension: 0.2,
+                            fill: false
+                        },
+                        {
+                            label: 'CA réalisé',
+                            data: this.totalRevenusRealiseMoisAffichage,
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.15)',
+                            fill: true,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + this.formatMontant(c.raw, this.deviseAffichage) + ' ' + this.deviseAffichage } }
+                    },
+                    scales: { y: { beginAtZero: true, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) } } }
                 }
-            }
+            });
+
+            this.safeCreateChart('chartDepenses', {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Dépenses prévues',
+                            data: this.totalDepensesPrevisionMoisAffichage,
+                            borderColor: '#6c757d',
+                            backgroundColor: 'rgba(108, 117, 125, 0.1)',
+                            borderDash: [5, 5],
+                            tension: 0.2,
+                            fill: false
+                        },
+                        {
+                            label: 'Dépenses réalisées',
+                            data: this.totalDepensesRealiseMoisAffichage,
+                            borderColor: '#ED1C24',
+                            backgroundColor: 'rgba(237, 28, 36, 0.15)',
+                            fill: true,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + this.formatMontant(c.raw, this.deviseAffichage) + ' ' + this.deviseAffichage } }
+                    },
+                    scales: { y: { beginAtZero: true, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) } } }
+                }
+            });
         },
 
         renderChartTresorerie() {
             const canvas = document.getElementById('chartTresorerie');
-            if (!canvas || canvas.offsetParent === null) return;
-            if (this.chartTresorerie) { try { this.chartTresorerie.destroy(); } catch (e) { /* ignore */ } }
+            if (!canvas || !canvas.isConnected || canvas.offsetParent === null || canvas.offsetWidth === 0) return;
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
@@ -1445,66 +1939,49 @@ export default {
             const revenusReelsData = this.soldesTreso.map(s => s.flux.revenusReels ?? 0);
             const depensesReellesData = this.soldesTreso.map(s => s.flux.depensesReelles ?? 0);
 
-            try {
-                this.chartTresorerie = new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: this.moisNoms,
-                        datasets: [
-                            {
-                                type: 'line', label: 'Solde', data: soldeData,
-                                borderColor: '#28a745', backgroundColor: 'transparent',
-                                borderWidth: 3, tension: 0.2, pointRadius: 5,
-                                yAxisID: 'y-solde', order: 0,
-                                segment: {
-                                    borderColor: (ctx) => {
-                                        const idxFin = ctx.p1DataIndex;
-                                        const estFutur = this.soldesTreso[idxFin]?.statut === 'futur';
-                                        return estFutur ? '#0d6efd' : '#28a745';
-                                    }
-                                },
-                                pointBackgroundColor: (ctx) => {
-                                    const idx = ctx.dataIndex;
-                                    const estFutur = this.soldesTreso[idx]?.statut === 'futur';
+            this.safeCreateChart('chartTresorerie', {
+                type: 'bar',
+                data: {
+                    labels: this.moisNoms,
+                    datasets: [
+                        {
+                            type: 'line', label: 'Solde', data: soldeData,
+                            borderColor: '#28a745', backgroundColor: 'transparent',
+                            borderWidth: 3, tension: 0.2, pointRadius: 5,
+                            yAxisID: 'y-solde', order: 0,
+                            segment: {
+                                borderColor: (ctx) => {
+                                    const idxFin = ctx.p1DataIndex;
+                                    const estFutur = this.soldesTreso[idxFin]?.statut === 'futur';
                                     return estFutur ? '#0d6efd' : '#28a745';
-                                },
-                                pointBorderColor: '#fff', pointBorderWidth: 2
+                                }
                             },
-                            { type: 'bar', label: 'Revenus prévus', data: revenusPrevusData, backgroundColor: 'rgba(40, 167, 69, 0.25)', borderColor: '#28a745', borderWidth: 1, yAxisID: 'y-flux', order: 2 },
-                            { type: 'bar', label: 'Revenus réalisés', data: revenusReelsData, backgroundColor: 'rgba(40, 167, 69, 0.85)', yAxisID: 'y-flux', order: 1 },
-                            { type: 'bar', label: 'Dépenses prévues', data: depensesPrevuesData, backgroundColor: 'rgba(237, 28, 36, 0.25)', borderColor: '#ED1C24', borderWidth: 1, yAxisID: 'y-flux', order: 2 },
-                            { type: 'bar', label: 'Dépenses réalisées', data: depensesReellesData, backgroundColor: 'rgba(237, 28, 36, 0.85)', yAxisID: 'y-flux', order: 1 }
-                        ]
-                    },
-                    options: {
-                        responsive: true, maintainAspectRatio: false,
-                        interaction: { intersect: false, mode: 'index' },
-                        plugins: {
-                            tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + this.formatMontant(c.raw, this.deviseAffichage) + ' ' + this.deviseAffichage } },
-                            legend: { position: 'top' }
+                            pointBackgroundColor: (ctx) => {
+                                const idx = ctx.dataIndex;
+                                const estFutur = this.soldesTreso[idx]?.statut === 'futur';
+                                return estFutur ? '#0d6efd' : '#28a745';
+                            },
+                            pointBorderColor: '#fff', pointBorderWidth: 2
                         },
-                        scales: {
-                            'y-flux': { type: 'linear', position: 'left', title: { display: true, text: 'Flux - ' + this.deviseAffichage }, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) }, grid: { drawOnChartArea: false } },
-                            'y-solde': { type: 'linear', position: 'right', title: { display: true, text: 'Solde - ' + this.deviseAffichage }, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) }, grid: { color: 'rgba(0, 0, 0, 0.05)' } }
-                        }
+                        { type: 'bar', label: 'Revenus prévus', data: revenusPrevusData, backgroundColor: 'rgba(40, 167, 69, 0.25)', borderColor: '#28a745', borderWidth: 1, yAxisID: 'y-flux', order: 2 },
+                        { type: 'bar', label: 'Revenus réalisés', data: revenusReelsData, backgroundColor: 'rgba(40, 167, 69, 0.85)', yAxisID: 'y-flux', order: 1 },
+                        { type: 'bar', label: 'Dépenses prévues', data: depensesPrevuesData, backgroundColor: 'rgba(237, 28, 36, 0.25)', borderColor: '#ED1C24', borderWidth: 1, yAxisID: 'y-flux', order: 2 },
+                        { type: 'bar', label: 'Dépenses réalisées', data: depensesReellesData, backgroundColor: 'rgba(237, 28, 36, 0.85)', yAxisID: 'y-flux', order: 1 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: {
+                        tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + this.formatMontant(c.raw, this.deviseAffichage) + ' ' + this.deviseAffichage } },
+                        legend: { position: 'top', align: 'center' }
+                    },
+                    scales: {
+                        'y-flux': { type: 'linear', position: 'left', title: { display: true, text: 'Flux - ' + this.deviseAffichage }, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) }, grid: { drawOnChartArea: false } },
+                        'y-solde': { type: 'linear', position: 'right', title: { display: true, text: 'Solde - ' + this.deviseAffichage }, ticks: { callback: (v) => this.formatMontant(v, this.deviseAffichage) }, grid: { color: 'rgba(0, 0, 0, 0.05)' } }
                     }
-                });
-            } catch (e) { console.warn(e); }
-        },
-
-        async exporterSuivi() {
-            const element = document.getElementById('suivi-budget-table');
-            if (!element) return;
-            try {
-                const canvas = await html2canvas(element, { scale: 2, backgroundColor: '#ffffff' });
-                const link = document.createElement('a');
-                link.download = `suivi_budget_${this.anneeSuivi}_${this.vueKPI}.png`;
-                link.href = canvas.toDataURL();
-                link.click();
-            } catch (error) {
-                console.error('Erreur export:', error);
-                alert("Impossible d'exporter le tableau.");
-            }
+                }
+            });
         },
 
         async verifierClotureEtJustificatifs(annee) {
@@ -1566,19 +2043,41 @@ export default {
             return totalCDF + totalUSD * tauxDebutAnnee;
         },
         async getTauxPourDate(dateStr) {
-            const taux = await db.taux_change.where('date').equals(dateStr).first();
-            if (taux) return taux.taux;
-            const tauxAvant = await db.taux_change.where('date').below(dateStr).last();
-            return tauxAvant ? tauxAvant.taux : 2500;
+            const exact = await db.taux_change.where('date').equals(dateStr).first();
+            if (exact) return exact.taux;
+            const before = await db.taux_change.where('date').below(dateStr).last();
+            const after = await db.taux_change.where('date').above(dateStr).first();
+            if (before && after) {
+                const target = new Date(dateStr).getTime();
+                const distBefore = target - new Date(before.date).getTime();
+                const distAfter = new Date(after.date).getTime() - target;
+                return distBefore <= distAfter ? before.taux : after.taux;
+            }
+            if (before) return before.taux;
+            if (after) return after.taux;
+            return 1000;
         },
         async getTauxParMois(annee) {
-            const tauxParMois = Array(12).fill(2500);
+            const tauxParMois = Array(12).fill(null);
             const tauxMensuels = await db.taux_change_mensuel.where('annee').equals(annee).toArray();
             for (let t of tauxMensuels) tauxParMois[t.mois - 1] = t.taux;
+            for (let i = 0; i < 12; i++) {
+                if (tauxParMois[i] === null) {
+                    const dateStr = `${annee}-${String(i + 1).padStart(2, '0')}-01`;
+                    try { tauxParMois[i] = await this.getTauxPourDate(dateStr); }
+                    catch (e) { tauxParMois[i] = 1000; }
+                }
+            }
             return tauxParMois;
         },
         async reinitialiserTresorerie() {
             this.modeManuelSoldeInitial = false;
+            await this.chargerVersionsBudget(this.anneeTreso, 'treso');
+            try {
+                this.tauxJanvierTreso = await this.getTauxPourDate(`${this.anneeTreso}-01-01`);
+            } catch (e) {
+                this.tauxJanvierTreso = 1000;
+            }
             this.soldeInitialAutoCalcule = await this.calculerSoldeInitialAuto(this.anneeTreso);
             if (this.soldeInitialAutoCalcule === null) {
                 this.modeManuelSoldeInitial = true;
@@ -1598,8 +2097,7 @@ export default {
         },
 
         async calculerProjection() {
-            const versions = await db.budget_versions.where('annee').equals(this.anneeTreso).reverse().sortBy('version');
-            const budgetData = versions.length ? versions[0].donnees : {};
+            const budgetData = this.getBudgetDataSelonVersion(this.anneeTreso, this.versionBudgetTresoId);
             const postesAnnee = await db.postes_budgetaires.where('annee').equals(this.anneeTreso).toArray();
             const tauxParMois = await this.getTauxParMois(this.anneeTreso);
             const mouvementsCaisse = await db.mouvementsCaisse.where('status').equals('validé').toArray();
@@ -1626,7 +2124,8 @@ export default {
 
             const fluxReels = [];
             for (let m = 0; m < 12; m++) {
-                const estPasse = this.anneeTreso < anneeActuelle || (this.anneeTreso === anneeActuelle && m <= moisActuel);
+                // On utilise STRICTEMENT INFÉRIEUR (<) pour que le mois en cours soit projeté
+                const estPasse = this.anneeTreso < anneeActuelle || (this.anneeTreso === anneeActuelle && m < moisActuel);
                 if (!estPasse) { fluxReels.push(null); continue; }
 
                 let entrees = 0, sorties = 0;
@@ -1640,22 +2139,15 @@ export default {
                         return d.getFullYear() === this.anneeTreso && d.getMonth() === m && mvt.poste_id === p.id;
                     });
                     for (let r of mvtsCaisseMois) {
-                        let montant = r.montant;
-                        if (r.devise !== this.deviseAffichage) {
-                            if (this.deviseAffichage === 'USD') montant = r.montant / tauxParMois[m];
-                            else montant = r.montant * tauxParMois[m];
-                        }
-                        if (r.type === 'entree') entrees += montant;
-                        else sorties += montant;
+                        // On utilise les montants exacts déjà convertis
+                        const montant = this.deviseAffichage === 'CDF' ? (r.montant_cdf || 0) : (r.montant_usd || 0);
+                        if (r.type === 'entree') entrees += Math.abs(montant);
+                        else sorties += Math.abs(montant);
                     }
                     for (let r of mvtsBanqueMois) {
-                        let montant = r.montant;
-                        if (r.devise !== this.deviseAffichage) {
-                            if (this.deviseAffichage === 'USD') montant = r.montant / tauxParMois[m];
-                            else montant = r.montant * tauxParMois[m];
-                        }
-                        if (r.type === 'credit') entrees += montant;
-                        else sorties += montant;
+                        const montant = this.deviseAffichage === 'CDF' ? (r.montant_cdf || 0) : (r.montant_usd || 0);
+                        if (r.type === 'credit') entrees += Math.abs(montant);
+                        else sorties += Math.abs(montant);
                     }
                 }
                 fluxReels.push({ entrees, sorties });
@@ -1663,7 +2155,7 @@ export default {
 
             let soldeContinu = this.soldeInitialTreso;
             for (let m = 0; m < 12; m++) {
-                const estPasse = this.anneeTreso < anneeActuelle || (this.anneeTreso === anneeActuelle && m <= moisActuel);
+                const estPasse = this.anneeTreso < anneeActuelle || (this.anneeTreso === anneeActuelle && m < moisActuel);
                 const flux = estPasse ? fluxReels[m] : fluxPrevus[m];
 
                 const debut = soldeContinu;
@@ -1691,32 +2183,150 @@ export default {
 </script>
 
 <style scoped>
-.budget-table-wrapper { max-height: 72vh; overflow: auto; border-radius: 8px; border: 1px solid #dee2e6; margin: 12px; }
-.budget-input-table { border-collapse: separate; border-spacing: 0; font-size: 0.85rem; margin-bottom: 0; width: 100%; }
-.budget-input-table th, .budget-input-table td { vertical-align: middle; padding: 0.35rem 0.4rem; white-space: nowrap; border-color: #e5e5e5; }
-.budget-input-table .header-row th { background-color: #f1f3f5; font-weight: 600; color: #495057; position: sticky; top: 0; z-index: 5; border-bottom: 2px solid #adb5bd; }
-.col-poste { min-width: 200px; max-width: 200px; position: sticky; left: 0; background-color: inherit; z-index: 4; box-shadow: 2px 0 4px -2px rgba(0, 0, 0, 0.08); text-align: left; }
-.col-total { min-width: 110px; max-width: 110px; position: sticky; left: 200px; background-color: inherit; z-index: 4; box-shadow: 2px 0 4px -2px rgba(0, 0, 0, 0.08); }
-.col-mois { min-width: 95px; max-width: 95px; text-align: right; }
-.budget-input-table input.form-control { text-align: right; padding: 0.2rem 0.35rem; font-size: 0.8rem; border-radius: 4px; border: 1px solid transparent; background-color: transparent; transition: border-color 0.15s; }
-.budget-input-table input.form-control:hover { border-color: #dee2e6; background-color: #fff; }
-.budget-input-table input.form-control:focus { border-color: #ED1C24; background-color: #fff; box-shadow: 0 0 0 2px rgba(237, 28, 36, 0.1); }
+/* --- MISE EN PAGE GLOBALE ET TABLEAU --- */
+.container-fluid {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.budget-table-wrapper { 
+    /* On supprime max-height: 72vh pour laisser le tableau s'étendre sur toute la hauteur */
+    overflow-x: auto; /* Garde le défilement horizontal si l'écran est petit */
+    overflow-y: visible; /* Laisse le défilement vertical se faire par la page principale */
+    border-radius: 8px; 
+    border: 1px solid #dee2e6; 
+    margin: 0 12px 12px 12px; 
+    min-width: 0; 
+    max-width: 100%; 
+}
+
+.budget-input-table { 
+    border-collapse: separate; 
+    border-spacing: 0; 
+    font-size: 0.85rem; 
+    margin-bottom: 0; 
+    width: 100%; 
+    table-layout: fixed; 
+    min-width: 950px; /* Réduit car les chiffres en milliers sont plus courts */
+}
+
+.budget-input-table th, .budget-input-table td { 
+    vertical-align: middle; 
+    padding: 0.35rem 0.4rem; 
+    white-space: nowrap; 
+    border-color: #e5e5e5; 
+}
+
+/* En-têtes */
+.budget-input-table .header-row th { 
+    background-color: #f1f3f5; 
+    font-weight: 600; 
+    color: #495057; 
+    position: sticky; 
+    top: 0; 
+    z-index: 20; 
+    border-bottom: 2px solid #adb5bd; 
+}
+
+/* --- COLONNES FIXES (STICKY) --- */
+.col-poste { 
+    width: 160px; 
+    position: sticky; 
+    left: 0; 
+    background-color: #ffffff; /* Fond OPAQUE obligatoire */
+    z-index: 10; 
+    box-shadow: 2px 0 4px -2px rgba(0, 0, 0, 0.1); 
+    text-align: left; 
+}
+
+.col-total { 
+    width: 80px; 
+    position: sticky; 
+    left: 160px; /* Doit correspondre à la largeur exacte de .col-poste */
+    background-color: #ffffff; 
+    z-index: 10; 
+    box-shadow: 2px 0 4px -2px rgba(0, 0, 0, 0.1); 
+}
+
+.col-mois { 
+    width: 60px; 
+    text-align: right; 
+}
+
+/* --- COULEURS DES SECTIONS ET DES LIGNES --- */
+/* Ligne Taux */
 .row-taux td { background-color: #f8f9fa; font-size: 0.8rem; border-bottom: 2px solid #adb5bd; }
 .row-taux .col-poste, .row-taux .col-total { background-color: #f8f9fa; }
+
+/* En-têtes de sections (Dépenses / Revenus) */
 .section-header td { padding: 0.6rem 0.8rem !important; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.5px; }
-.section-depenses td { background-color: #fff3cd; color: #856404; border-top: 3px solid #ffc107; border-bottom: 2px solid #ffc107; }
+.section-depenses td { background-color: #f8d7da; color: #721c24; border-top: 3px solid #dc3545; border-bottom: 2px solid #dc3545; }
 .section-revenus td { background-color: #d4edda; color: #155724; border-top: 3px solid #28a745; border-bottom: 2px solid #28a745; }
-.row-poste:nth-child(even) td { background-color: #fafbfc; }
+
+/* Lignes normales (fond blanc uni pour toutes les lignes) */
+.row-poste td { background-color: #ffffff; }
+.row-poste .col-poste, .row-poste .col-total { background-color: #ffffff; }
+
+/* Garde l'effet de surbrillance uniquement au survol de la souris */
 .row-poste:hover td { background-color: #f1f3f5; }
+.row-poste:hover .col-poste, .row-poste:hover .col-total { background-color: #f1f3f5; }
+
+/* Lignes de Totaux */
 .total-row td { font-weight: 700; padding: 0.55rem 0.4rem !important; font-size: 0.85rem; }
-.total-depenses td { background-color: #fff3cd; border-top: 2px solid #ffc107; border-bottom: 2px solid #ffc107; color: #856404; }
+.total-depenses td { background-color: #f8d7da; border-top: 2px solid #dc3545; border-bottom: 2px solid #dc3545; color: #721c24; }
+.total-depenses .col-poste, .total-depenses .col-total { background-color: #f8d7da; }
 .total-revenus td { background-color: #d4edda; border-top: 2px solid #28a745; border-bottom: 2px solid #28a745; color: #155724; }
+.total-revenus .col-poste, .total-revenus .col-total { background-color: #d4edda; }
 .total-variation td { background-color: #cfe2ff; border-top: 2px solid #0d6efd; border-bottom: 2px solid #0d6efd; color: #084298; }
-.chart-wrapper { position: relative; height: 250px; width: 100%; }
-.chart-wrapper canvas { max-height: 250px !important; max-width: 100% !important; }
+.total-variation .col-poste, .total-variation .col-total { background-color: #cfe2ff; }
+
+/* --- CHAMPS DE SAISIE --- */
+.budget-input-table input.form-control { 
+    text-align: right; 
+    padding: 0.2rem 0.1rem; 
+    font-size: 0.75rem; 
+    border-radius: 4px; 
+    border: 1px solid transparent; 
+    background-color: transparent; 
+    transition: border-color 0.15s; 
+}
+.budget-input-table input.form-control:hover { 
+    border-color: #dee2e6; 
+    background-color: #fff; 
+}
+.budget-input-table input.form-control:focus { 
+    border-color: #ED1C24; 
+    background-color: #fff; 
+    box-shadow: 0 0 0 2px rgba(237, 28, 36, 0.1); 
+}
+
+/* --- CORRECTION DES MENUS DÉROULANTS (SELECT) --- */
+select.form-select {
+    padding-right: 2.25rem !important; /* Laisse la place pour la flèche */
+    padding-left: 0.75rem !important;  /* Réduit le padding gauche */
+    background-position: right 0.5rem center !important; /* Colle la flèche à droite */
+    background-size: 12px 10px !important; /* Taille de la flèche */
+    width: auto !important; /* S'adapte au contenu */
+    min-width: 150px;
+}
+
+/* --- KPI ET GRAPHIQUES --- */
 .kpi-card { border-left: 4px solid #0d6efd; transition: transform 0.2s, box-shadow 0.2s; }
 .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
 .kpi-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background-color: #f8f9fa; }
-.table thead th { font-weight: 600; color: #495057; font-size: 0.85rem; }
-.badge { font-weight: 500; padding: 0.35rem 0.6rem; }
+.kpi-montant { font-size: 1.25rem; line-height: 1.2; word-break: break-all; }
+.chart-wrapper { position: relative; height: 250px; width: 100%; }
+.chart-wrapper canvas { max-height: 100% !important; max-width: 100% !important; }
+
+/* Légende trésorerie */
+.legende-tresorerie { display: flex; justify-content: center; align-items: center; gap: 2rem; padding: 0.5rem 0; font-size: 0.9rem; color: #333; }
+.legende-tresorerie span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.legende-tresorerie i { font-size: 0.7rem; }
+/* Couleurs pour les soldes prévisionnels et réels */
+.solde-futur {
+    background-color: #fff3cd !important; /* Jaune clair pour le prévisionnel */
+}
+.solde-passe {
+    background-color: #d4edda !important; /* Vert clair pour le réel */
+}
 </style>

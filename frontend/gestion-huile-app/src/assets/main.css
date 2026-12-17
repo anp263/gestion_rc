@@ -1,0 +1,22 @@
+/* Filet de sécurité global — évite le débordement horizontal de page */
+html, body, #app {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Les cartes et leurs corps ne doivent jamais élargir leur parent flex */
+.card, .card-body {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Les colonnes Bootstrap ne doivent jamais dépasser */
+.row > * {
+  min-width: 0;
+}
+
+/* Scroll horizontal propre sur tous les wrappers de tableaux */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

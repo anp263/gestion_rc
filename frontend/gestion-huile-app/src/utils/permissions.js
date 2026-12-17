@@ -1,37 +1,59 @@
 // src/utils/permissions.js
 import { db } from '../db';
 
+/**
+ * Retourne les permissions effectives d'un utilisateur.
+ * Priorité : user.permissions (nouveau modèle) → fallback role (legacy).
+ */
+export async function getUserPermissions(user) {
+    if (!user) return {};
+    if (user.permissions && typeof user.permissions === 'object' && Object.keys(user.permissions).length > 0) {
+        return user.permissions;
+    }
+    // Fallback legacy : lire le rôle dans les réglages
+    return await getRolePermissions(user.role);
+}
+
+/**
+ * Legacy : conservé pour les rares appels qui n'ont pas encore migré.
+ */
 export async function getRolePermissions(roleName) {
     try {
-        console.log(`[PERMISSIONS] Recherche du rôle "${roleName}" dans reglages`);
-        const reglages = await db.reglages.where('cle').equals('roles').first();
-        console.log(`[PERMISSIONS] Résultat:`, reglages ? 'trouvé' : 'non trouvé');
-        if (!reglages) return null;
-        const roles = reglages.valeur;
-        const role = roles.find(r => r.nom === roleName);
-        return role?.permissions || null;
-    } catch (error) {
-        console.error('[PERMISSIONS] ERREUR LORS DE LA REQUÊTE:', error);
-        console.error('[PERMISSIONS] Détails:', {
-            message: error.message,
-            name: error.name,
-            stack: error.stack
-        });
-        // Relancer l'erreur pour qu'elle soit visible dans la console
-        throw error;
+        if (!roleName) return {};
+        const rolesReg = await db.reglages.where('cle').equals('roles').first();
+        if (!rolesReg) return {};
+        const roles = rolesReg.valeur;
+        if (Array.isArray(roles)) {
+            const role = roles.find(r => r.nom === roleName);
+            return role?.permissions || {};
+        }
+        if (typeof roles === 'object' && roles !== null) {
+            return roles[roleName] || {};
+        }
+        return {};
+    } catch (e) {
+        console.error('[permissions] getRolePermissions', e);
+        return {};
     }
 }
 
-export async function hasPermission(user, module, niveau = 'ecriture') {
+const HIERARCHY = { aucun: 0, lecture: 1, ecriture: 2, ecriture_apres_cloture: 2 };
+
+/**
+ * Vérifie si l'utilisateur possède au moins `level` sur `module`.
+ */
+export async function hasPermission(user, module, level = 'lecture') {
     if (!user) return false;
-    const permissions = await getRolePermissions(user.role);
-    if (!permissions) return false;
-    const perm = permissions[module];
-    if (niveau === 'lecture') {
-        return perm === 'lecture' || perm === 'ecriture';
-    }
-    if (niveau === 'ecriture') {
-        return perm === 'ecriture';
-    }
-    return false;
+    const perms = await getUserPermissions(user);
+    const userLevel = perms[module] || 'aucun';
+    return (HIERARCHY[userLevel] || 0) >= (HIERARCHY[level] || 1);
+}
+
+/**
+ * Récupère les permissions d'un utilisateur par son id (relit la DB).
+ */
+export async function getUserPermissionsById(userId) {
+    if (!userId) return {};
+    const user = await db.utilisateurs.get(userId);
+    return await getUserPermissions(user);
 }

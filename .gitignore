@@ -33,3 +33,7 @@ redemarrer.sh
 # Fichiers de base de données (si présents)
 *.db
 *.sqlite3
+
+# Ancien venv et sauvegardes
+venv_old/
+*.bak

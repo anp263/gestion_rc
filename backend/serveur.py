@@ -80,6 +80,30 @@ FICHIERS = {
     'journal_audit': os.path.join(DATA_FOLDER, 'journal_audit.json'),
     'objectifs_mensuels': os.path.join(DATA_FOLDER, 'objectifs_mensuels.json'),
 
+    # Nouvelles tables conditionnements & fournitures
+    'conditionnements': os.path.join(DATA_FOLDER, 'conditionnements.json'),
+    'articles_fourniture': os.path.join(DATA_FOLDER, 'articles_fourniture.json'),
+    'conditionnement_composants': os.path.join(DATA_FOLDER, 'conditionnement_composants.json'),
+    'stocks_fournitures': os.path.join(DATA_FOLDER, 'stocks_fournitures.json'),
+    'mouvements_fournitures': os.path.join(DATA_FOLDER, 'mouvements_fournitures.json'),
+
+    # Nouvelles tables conditionnements & fournitures
+    'conditionnements': os.path.join(DATA_FOLDER, 'conditionnements.json'),
+    'articles_fourniture': os.path.join(DATA_FOLDER, 'articles_fourniture.json'),
+    'conditionnement_composants': os.path.join(DATA_FOLDER, 'conditionnement_composants.json'),
+    'stocks_fournitures': os.path.join(DATA_FOLDER, 'stocks_fournitures.json'),
+    'mouvements_fournitures': os.path.join(DATA_FOLDER, 'mouvements_fournitures.json'),
+
+    # Nouvelles tables conditionnements & fournitures
+    'conditionnements': os.path.join(DATA_FOLDER, 'conditionnements.json'),
+    'articles_fourniture': os.path.join(DATA_FOLDER, 'articles_fourniture.json'),
+    'conditionnement_composants': os.path.join(DATA_FOLDER, 'conditionnement_composants.json'),
+    'stocks_fournitures': os.path.join(DATA_FOLDER, 'stocks_fournitures.json'),
+    'mouvements_fournitures': os.path.join(DATA_FOLDER, 'mouvements_fournitures.json'),
+
+    # Manuel utilisateur
+    'manuel': os.path.join(DATA_FOLDER, 'manuel.json'),
+
     # Nouvelles tables carburant & emballage
     'carburant_types': os.path.join(DATA_FOLDER, 'carburant_types.json'),
     'carburant_type_sites': os.path.join(DATA_FOLDER, 'carburant_type_sites.json'),
@@ -95,7 +119,19 @@ FICHIERS = {
 }
 
 STRUCTURES_PAR_DEFAUT = {
-    'utilisateurs': [{'id': '1', 'nom': 'Admin', 'login': 'admin', 'mot_de_passe': 'admin123', 'role': 'superviseur', 'actifVendeur': True}],
+    'utilisateurs': [{
+        'id': '1',
+        'nom': 'Admin',
+        'login': 'admin',
+        'mot_de_passe': 'admin123',
+        'role': 'superviseur',
+        'actifVendeur': True,
+        'permissions': {'recolte': 'ecriture', 'production': 'ecriture', 'stocks': 'ecriture', 'clients': 'ecriture', 'caisses': 'ecriture', 'budgets': 'ecriture', 'reglages': 'ecriture', 'factures': 'ecriture', 'travailleurs': 'ecriture', 'banque': 'ecriture', 'ventes': 'ecriture', 'comptabilite': 'ecriture'},
+        'groupes': {'admin': 'ecriture', 'finance': 'ecriture', 'production': 'ecriture', 'stock': 'ecriture', 'travailleurs': 'ecriture', 'ventes': 'ecriture'},
+        'caissesAccessibles': {},
+        'accesSites': {},
+        'clientGroups': {'*': 'ecriture'}
+    }],
     'typesContenants': [
         {'id': '1', 'nom': 'Bidon 25L', 'capaciteL': 25, 'code': 'B25', 'usage': 'vente_uniquement'},
         {'id': '2', 'nom': 'Bidon 5L', 'capaciteL': 5, 'code': 'B5', 'usage': 'vente_uniquement'},
@@ -214,12 +250,22 @@ def post_donnees(nom_fichier):
     if donnees is None:
         donnees = [] if nom_fichier not in ['reglages'] else {}
     
-    # Si c'est un dictionnaire unique (reglages) on met à jour
-    if nom_fichier == 'reglages' and isinstance(donnees, dict) and isinstance(nouvelles, dict):
-        donnees.update(nouvelles)
+    # Gestion spéciale pour le fichier 'reglages' qui est un objet unique
+    if nom_fichier == 'reglages':
+        if isinstance(nouvelles, list) and len(nouvelles) > 0:
+            # Le frontend envoie parfois [{id: '1', cle: 'reglages', valeur: {...}}]
+            if 'valeur' in nouvelles[0]:
+                donnees = nouvelles[0]['valeur']
+            elif 'cle' in nouvelles[0]:
+                donnees = {nouvelles[0]['cle']: nouvelles[0].get('valeur')}
+        elif isinstance(nouvelles, dict):
+            donnees.update(nouvelles)
+    
+    # Pour toutes les autres tables (listes)
     elif isinstance(donnees, list):
         if isinstance(nouvelles, list):
-            donnees.extend(nouvelles)
+            # Si c'est une synchronisation (liste complète), on remplace tout (évite les doublons)
+            donnees = nouvelles
         else:
             donnees.append(nouvelles)
     else:
@@ -236,10 +282,12 @@ def ajouter_entite(nom_fichier):
     if donnees is None:
         return jsonify({'erreur': 'Fichier non trouvé'}), 404
 
+    maintenant = datetime.now().isoformat()
     nouvelle_entite = request.json
     if 'id' not in nouvelle_entite:
         nouvelle_entite['id'] = str(uuid.uuid4())
-    nouvelle_entite['date_creation'] = datetime.now().isoformat()
+    nouvelle_entite['date_creation'] = maintenant
+    nouvelle_entite['updatedAt'] = maintenant
 
     if isinstance(donnees, list):
         donnees.append(nouvelle_entite)
@@ -258,20 +306,38 @@ def modifier_entite(nom_fichier, id):
         return jsonify({'erreur': 'Fichier non trouvé'}), 404
 
     modifications = request.json
-    modifications['date_modification'] = datetime.now().isoformat()
+    maintenant = datetime.now().isoformat()
+    modifications['date_modification'] = maintenant
 
     if isinstance(donnees, list):
         for i, entite in enumerate(donnees):
             if isinstance(entite, dict) and entite.get('id') == id:
+                # 🚨 VÉRIFICATION DU VERROU OPTIMISTE (Stratégie A)
+                tables_critiques = ['factures', 'clients', 'caisses', 'mouvementsCaisse', 'bons_livraison']
+                if nom_fichier in tables_critiques:
+                    client_updated = modifications.get('updatedAt')
+                    server_updated = entite.get('updatedAt')
+                    if client_updated is not None and server_updated is not None and client_updated != server_updated:
+                        return jsonify({
+                            'erreur': 'CONFLIT',
+                            'message': 'Cet enregistrement a été modifié par un autre utilisateur.',
+                            'updatedAt': server_updated
+                        }), 409
+
                 donnees[i].update(modifications)
+                # Le serveur impose sa propre date de modification
+                donnees[i]['updatedAt'] = maintenant
+
                 if ecrire_fichier(nom_fichier, donnees):
-                    return jsonify({'succes': True})
+                    return jsonify({'succes': True, 'updatedAt': maintenant})
                 return jsonify({'erreur': 'Erreur écriture'}), 500
+
         # Élément non trouvé → on l'ajoute
         modifications['id'] = id
+        modifications['updatedAt'] = maintenant
         donnees.append(modifications)
         if ecrire_fichier(nom_fichier, donnees):
-            return jsonify({'succes': True, 'message': 'Créé car absent'})
+            return jsonify({'succes': True, 'updatedAt': maintenant, 'message': 'Créé car absent'})
     else:
         # Cas d'un objet unique (reglages)
         donnees.update(modifications)

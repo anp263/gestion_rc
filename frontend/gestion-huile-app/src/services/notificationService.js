@@ -1,3 +1,4 @@
+// src/services/notificationService.js
 import { db } from '../db';
 
 const CONFIG_PAR_DEFAUT = {
@@ -134,24 +135,76 @@ const CONFIG_PAR_DEFAUT = {
         actif: true,
         destinataires: ['superviseur_huilerie'],
         modele: 'Transfert d\'emballage {numero} confirmé.'
+    },
+    presences_manquantes: {
+        actif: true,
+        destinataires: [],  // Sera complété automatiquement avec les responsables du département
+        modele: 'Le suivi des présences du mois {mois}/{annee} n\'a pas été validé pour le département {departement}. Le paiement du solde de {travailleur} est bloqué.',
+        seuils: {}
     }
 };
 
 let configCache = null;
 
+// Convertit les anciens destinataires (noms de rôles) en IDs utilisateurs
+async function migrerDestinataires(conf, utilisateurs) {
+    if (!conf || !conf.destinataires) return conf;
+    const nouveaux = [];
+    for (const d of conf.destinataires) {
+        // Si c'est déjà un ID utilisateur existant → on garde
+        if (utilisateurs.some(u => u.id === d)) {
+            nouveaux.push(d);
+        } else {
+            // Sinon c'est un ancien nom de rôle → on cherche les utilisateurs dont la fonction correspond
+            const usersRole = utilisateurs.filter(u => u.role === d);
+            for (const u of usersRole) {
+                if (!nouveaux.includes(u.id)) nouveaux.push(u.id);
+            }
+        }
+    }
+    conf.destinataires = [...new Set(nouveaux)];
+    return conf;
+}
+
 export async function getConfig() {
     if (configCache) return configCache;
     const reg = await db.reglages.where('cle').equals('notifications_config').first();
+    let config;
     if (reg && reg.valeur) {
-        configCache = reg.valeur;
+        config = reg.valeur;
     } else {
-        configCache = JSON.parse(JSON.stringify(CONFIG_PAR_DEFAUT));
+        config = JSON.parse(JSON.stringify(CONFIG_PAR_DEFAUT));
         await db.reglages.add({
             id: crypto.randomUUID(),
             cle: 'notifications_config',
-            valeur: configCache
+            valeur: config
         });
     }
+
+    // Migration : si des destinataires sont encore des noms de rôles (non-UUID), on les convertit
+    const utilisateurs = await db.utilisateurs.toArray();
+    let migrationNeeded = false;
+    for (const type in config) {
+        const conf = config[type];
+        if (conf.destinataires && conf.destinataires.some(d => !utilisateurs.some(u => u.id === d))) {
+            migrationNeeded = true;
+            break;
+        }
+    }
+    if (migrationNeeded) {
+        for (const type in config) {
+            config[type] = await migrerDestinataires(config[type], utilisateurs);
+        }
+        if (reg) {
+            await db.reglages.update(reg.id, { valeur: config });
+        } else {
+            // Si la config vient d'être créée, on l'a déjà ajoutée sans migration
+            await db.reglages.where('cle').equals('notifications_config').delete();
+            await db.reglages.add({ id: crypto.randomUUID(), cle: 'notifications_config', valeur: config });
+        }
+        console.log('✅ Destinataires notifications migrés (rôles → utilisateurs)');
+    }
+    configCache = config;
     return configCache;
 }
 
@@ -165,16 +218,24 @@ export async function envoyerMessageSysteme(type, contexte, destinataireSuppleme
         contenu = contenu.replace(new RegExp(`{${key}}`, 'g'), value);
     }
 
-    const destinataires = [...conf.destinataires];
-    if (destinataireSupplementaire && typeof destinataireSupplementaire === 'string' && !destinataires.includes(destinataireSupplementaire)) {
-        destinataires.push(destinataireSupplementaire);
+    const destinataires = [...(conf.destinataires || [])];
+
+    // Accepte un string OU un tableau
+    const extras = Array.isArray(destinataireSupplementaire)
+        ? destinataireSupplementaire
+        : (destinataireSupplementaire ? [destinataireSupplementaire] : []);
+
+    for (const userId of extras) {
+        if (userId && userId !== 'system' && !destinataires.includes(userId)) {
+            destinataires.push(userId);
+        }
     }
 
-    for (const role of destinataires) {
+    for (const userId of destinataires) {
         const message = {
             id: crypto.randomUUID(),
             expediteurId: 'system',
-            destinataireRole: role,
+            destinataireId: userId,
             type: 'systeme',
             dateEnvoi: new Date().toISOString(),
             lu: false,
@@ -184,20 +245,57 @@ export async function envoyerMessageSysteme(type, contexte, destinataireSuppleme
         };
         await db.messages.add(message);
     }
+}
 
-    if (destinataireSupplementaire && destinataireSupplementaire !== 'system' && !conf.destinataires.includes(destinataireSupplementaire)) {
-        const messageDirect = {
+/**
+ * Envoie une notification de présences manquantes à :
+ *  - les utilisateurs ayant `travailleursDepartements[departement] === 'ecriture'`
+ *  - les destinataires configurés pour `presences_manquantes` dans Settings
+ * Limite : 1 notification par jour par (travailleur, destinataire) pour éviter le spam.
+ */
+export async function notifierPresencesManquantes(departement, annee, mois, travailleur, moisLibelle) {
+    const config = await getConfig();
+    const conf = config.presences_manquantes;
+    if (!conf || !conf.actif) return;
+
+    // 1. Trouver les responsables du département
+    const utilisateurs = await db.utilisateurs.toArray();
+    const responsablesDept = utilisateurs
+        .filter(u => u.travailleursDepartements && u.travailleursDepartements[departement] === 'ecriture')
+        .map(u => u.id);
+
+    const destinataires = [...new Set([...(conf.destinataires || []), ...responsablesDept])];
+    if (destinataires.length === 0) return;
+
+    // 2. Anti-spam : ne pas envoyer plus d'1 notification par jour par destinataire
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const messagesExistants = await db.messages
+        .filter(m => m.type === 'systeme'
+            && (m.titre || '').startsWith('[presences_manquantes]')
+            && (m.dateEnvoi || '').startsWith(aujourdhui))
+        .toArray();
+
+    let contenu = conf.modele;
+    contenu = contenu.replace(/{departement}/g, departement);
+    contenu = contenu.replace(/{annee}/g, annee);
+    contenu = contenu.replace(/{mois}/g, moisLibelle);
+    contenu = contenu.replace(/{travailleur}/g, `${travailleur.nom} ${travailleur.prenom}`);
+
+    for (const userId of destinataires) {
+        const dejaEnvoye = messagesExistants.some(m => m.destinataireId === userId && (m.contexte || '').includes(`"travailleurId":"${travailleur.id}"`));
+        if (dejaEnvoye) continue;
+
+        await db.messages.add({
             id: crypto.randomUUID(),
             expediteurId: 'system',
-            destinataireId: destinataireSupplementaire,
+            destinataireId: userId,
             type: 'systeme',
             dateEnvoi: new Date().toISOString(),
             lu: false,
-            titre: `[${type}]`,
+            titre: '[presences_manquantes]',
             contenu,
-            contexte: JSON.stringify(contexte)
-        };
-        await db.messages.add(messageDirect);
+            contexte: JSON.stringify({ departement, annee, mois, travailleurId: travailleur.id })
+        });
     }
 }
 
@@ -218,13 +316,17 @@ export async function envoyerMessageDirect(expediteurId, destinataireId, titre, 
 
 export async function getMessagesNonLusCount(user) {
     if (!user) return 0;
-    const messages = await db.messages
-        .where('lu').equals(false)
-        .toArray();
-    return messages.filter(msg => (msg.destinataireRole === user.role) || (msg.destinataireId === user.id)).length;
+    // On récupère tous les messages et on filtre manuellement
+    // pour éviter les erreurs d'indexation si "lu" est mal formaté
+    const messages = await db.messages.toArray();
+    return messages.filter(msg =>
+        !msg.lu && ((msg.destinataireRole === user.role) || (msg.destinataireId === user.id))
+    ).length;
 }
 
-// ========== VÉRIFICATIONS PÉRIODIQUES ==========
+// ============================================================
+// VÉRIFICATIONS PÉRIODIQUES
+// ============================================================
 
 export async function verifierTousLesMessages() {
     await verifierStocksFaibles();
@@ -237,12 +339,125 @@ export async function verifierTousLesMessages() {
     await verifierTauxExtractionBas();
     await verifierLivraisonsEnAttente();
     await verifierFacturesEnRetard();
+    await genererPrimesBonusAutomatiques();
 }
 
+// ============================================================
+// GÉNÉRATION AUTOMATIQUE DES PRIMES DE BONUS
+// ============================================================
+/**
+ * À chaque fin de mois, génère automatiquement les primes de bonus
+ * pour tous les vendeurs ayant atteint leurs objectifs le mois précédent.
+ * Idempotent : si une prime existe déjà pour un vendeur/mois, on ne recrée pas.
+ */
+export async function genererPrimesBonusAutomatiques() {
+    const maintenant = new Date();
+    // On génère pour le mois précédent
+    const moisPrec = new Date(maintenant.getFullYear(), maintenant.getMonth() - 1, 1);
+    const annee = moisPrec.getFullYear();
+    const mois = moisPrec.getMonth() + 1;
+
+    const conditionnements = await db.conditionnements.toArray();
+    const capMap = {};
+    conditionnements.forEach(c => { capMap[c.id] = c.capaciteL || 0; });
+
+    // Récupérer les vendeurs (utilisateurs avec perm clients en écriture et liés à un travailleur)
+    const utilisateurs = await db.utilisateurs.toArray();
+    const vendeurs = [];
+    for (const u of utilisateurs) {
+        if (!u.travailleur_id) continue;
+        const perms = u.permissions || {};
+        if (perms.clients === 'ecriture' || perms.clients === 'ecriture_apres_cloture') {
+            vendeurs.push(u);
+        }
+    }
+
+    for (const vendeur of vendeurs) {
+        // Si une prime existe déjà pour ce vendeur/mois, on ne recrée pas
+        const existante = await db.primes
+            .where('travailleur_id').equals(vendeur.travailleur_id)
+            .filter(p => p.annee === annee && p.mois === mois)
+            .first();
+        if (existante) continue;
+
+        const debut = new Date(annee, mois - 1, 1);
+        const fin = new Date(annee, mois, 0, 23, 59, 59);
+        const debutStr = debut.toISOString().slice(0, 10);
+        const finStr = fin.toISOString().slice(0, 10);
+
+        const paiementsMois = await db.mouvementsCaisse
+            .where('date').between(debutStr, finStr, true, true)
+            .and(m => m.type === 'entree' && m.status === 'validé')
+            .toArray();
+
+        let caEncaisse = 0;
+        let volEncaisse = 0;
+        const facturesTraitees = new Set();
+
+        for (const p of paiementsMois) {
+            if (!p.factureId) continue;
+            const facture = await db.factures.get(p.factureId);
+            if (!facture || facture.vendeurId !== vendeur.id) continue;
+            caEncaisse += (p.montant_converti_facture || 0);
+
+            if (!facturesTraitees.has(p.factureId)) {
+                const tousPaiements = await db.mouvementsCaisse
+                    .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
+                    .toArray();
+                const totalPaye = tousPaiements.reduce((s, x) => s + (x.montant_converti_facture || 0), 0);
+                if (totalPaye >= facture.totalHT - 1 && facture.typeFacture !== 'autre') {
+                    const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
+                    for (const l of lignes) {
+                        if (l.conditionnementId && capMap[l.conditionnementId]) {
+                            volEncaisse += l.quantite * capMap[l.conditionnementId];
+                        }
+                    }
+                }
+                facturesTraitees.add(p.factureId);
+            }
+        }
+
+        const prixL = volEncaisse > 0 ? caEncaisse / volEncaisse : 0;
+
+        // Objectifs du vendeur pour ce mois
+        const getObjVendeur = async (domaine) => {
+            const arr = await db.objectifs_mensuels
+                .where('annee').equals(annee)
+                .filter(o => o.domaine === domaine && o.vendeur_id === vendeur.id)
+                .toArray();
+            return arr[0]?.donnees?.[mois - 1] || 0;
+        };
+        const objVolMin = await getObjVendeur('BonusVolumeMin');
+        const objPrixMin = await getObjVendeur('BonusPrixMin');
+        const objBonusL = await getObjVendeur('BonusParLitre');
+
+        let bonus = 0;
+        if (objVolMin > 0 && volEncaisse >= objVolMin && prixL >= objPrixMin) {
+            bonus = (volEncaisse - objVolMin) * objBonusL;
+        }
+
+        if (bonus > 0) {
+            await db.primes.add({
+                id: crypto.randomUUID(),
+                travailleur_id: vendeur.travailleur_id,
+                annee, mois,
+                montant: Math.round(bonus),
+                libelle: `Bonus ventes ${new Date(annee, mois - 1).toLocaleDateString('fr-FR', { month: 'long', year: '2-digit' })}`,
+                payee: false,
+                source: 'auto'
+            });
+            console.log(`💰 Prime bonus automatique générée pour ${vendeur.nom} : ${Math.round(bonus)} CDF`);
+        }
+    }
+}
+
+// ============================================================
+// AUTRES VÉRIFICATIONS
+// ============================================================
 async function verifierStocksFaibles() {
     const config = await getConfig();
     const stocks = await db.stocks.toArray();
-    const typesContenants = await db.typesContenants.toArray();
+    const typesContenants = await db.typesContenants?.toArray() || [];
     const sites = await db.sites.toArray();
     const seuil = config.stock_faible?.seuils?.par_defaut || 10;
 
@@ -384,7 +599,7 @@ async function verifierDepassementsBudget() {
     const versions = await db.budget_versions.where('annee').equals(annee).reverse().sortBy('version');
     if (!versions.length) return;
     const budgetData = versions[0].donnees;
-    const postes = await db.budget_postes.where('annee').equals(annee).toArray();
+    const postes = await db.postes_budgetaires.where('annee').equals(annee).toArray();
     const mouvementsCaisse = await db.mouvementsCaisse.where('status').equals('validé').toArray();
     const mouvementsBancaires = await db.mouvements_bancaires.where('statut').equals('valide').toArray();
 
@@ -418,7 +633,8 @@ async function verifierTauxExtractionBas() {
     const semainesProd = await db.semaines_production.toArray();
     const consos = await db.production_consommation.toArray();
     const lots = await db.production_lot.toArray();
-    const typesContenants = await db.typesContenants.toArray();
+    const typesContenants = await db.typesContenants?.toArray() || [];
+    const conditionnements = await db.conditionnements.toArray();
 
     for (const semaine of semainesProd.slice(-1)) {
         const consosSem = consos.filter(c => c.semaineProdId === semaine.id);
@@ -426,10 +642,15 @@ async function verifierTauxExtractionBas() {
         const lotsSem = lots.filter(l => l.semaineProdId === semaine.id);
         let volumeHuile = 0;
         for (const lot of lotsSem) {
-            const contenants = JSON.parse(lot.contenants || '{}');
-            for (const [tcId, qte] of Object.entries(contenants)) {
-                const tc = typesContenants.find(t => t.id === tcId);
-                if (tc) volumeHuile += qte * tc.capaciteL;
+            if (lot.conditionnementId) {
+                const cond = conditionnements.find(c => c.id === lot.conditionnementId);
+                if (cond) volumeHuile += (lot.volumeHuileL || 0);
+            } else {
+                const contenants = JSON.parse(lot.contenants || '{}');
+                for (const [tcId, qte] of Object.entries(contenants)) {
+                    const tc = typesContenants.find(t => t.id === tcId);
+                    if (tc) volumeHuile += qte * tc.capaciteL;
+                }
             }
         }
         const huileKg = volumeHuile * 0.9;
@@ -499,5 +720,6 @@ export default {
     envoyerMessageSysteme,
     envoyerMessageDirect,
     getMessagesNonLusCount,
-    verifierTousLesMessages
+    verifierTousLesMessages,
+    genererPrimesBonusAutomatiques
 };
