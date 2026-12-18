@@ -475,10 +475,7 @@
               @change="chargerSuivi">
               <option v-for="v in vendeurs" :key="v.id" :value="v.id">{{ v.nom }}</option>
             </select>
-            <select class="form-select form-select-sm w-auto" v-model="suiviDevise" @change="chargerSuivi">
-              <option value="CDF">CDF</option>
-              <option value="USD">USD</option>
-            </select>
+
             <button class="btn btn-sm btn-outline-primary" @click="exportSuiviPDF" title="Exporter en PDF">
               <i class="bi bi-file-earmark-pdf"></i>
             </button>
@@ -538,7 +535,7 @@
     <div v-show="onglet === 'bonus' && isSuperviseur" class="mt-3">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <span><i class="bi bi-cash-stack"></i> Bonus des vendeurs — CDF</span>
+          <span><i class="bi bi-cash-stack"></i> Bonus des vendeurs — {{ deviseAffichage }}</span>
           <select class="form-select form-select-sm w-auto" v-model="bonusMoisStr" @change="chargerBonus">
             <option v-for="m in moisList" :key="m.valeur" :value="m.valeur">{{ m.libelle }}</option>
           </select>
@@ -558,20 +555,20 @@
               <thead>
                 <tr>
                   <th>Vendeur</th>
-                  <th class="text-end">Encaissement</th>
+                  <th class="text-end">Encaissement ({{ deviseAffichage }})</th>
                   <th class="text-end">Vol. encaissé (L)</th>
-                  <th class="text-end">Prix/L</th>
-                  <th class="text-end">Bonus</th>
+                  <th class="text-end">Prix/L ({{ deviseAffichage }}/L)</th>
+                  <th class="text-end">Bonus ({{ deviseAffichage }})</th>
                   <th class="text-center">Prime générée ?</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="v in bonusVendeurs" :key="v.id">
                   <td>{{ v.nom }}</td>
-                  <td class="text-end">{{ formatMontant(v.caEncaisse, 'CDF') }}</td>
+                  <td class="text-end">{{ formatMontant(v.caEncaisse, deviseAffichage) }}</td>
                   <td class="text-end">{{ formatVolume(v.volEncaisse) }}</td>
-                  <td class="text-end">{{ formatPrix(v.prixL, 'CDF') }}</td>
-                  <td class="text-end">{{ v.bonus > 0 ? formatMontant(v.bonus, 'CDF') : '-' }}</td>
+                  <td class="text-end">{{ formatPrix(v.prixL, deviseAffichage) }}</td>
+                  <td class="text-end">{{ v.bonus > 0 ? formatMontant(v.bonus, deviseAffichage) : '-' }}</td>
                   <td class="text-center">
                     <span v-if="v.primeExistante" class="badge"
                       :class="v.primePayee ? 'bg-success' : 'bg-warning'">
@@ -989,7 +986,7 @@ export default {
 
       // Suivi vendeur
       vendeurSuiviId: null,
-      suiviDevise: 'CDF',
+
       suiviMois: [],
 
       // Bonus
@@ -1056,6 +1053,10 @@ export default {
     },
     peutVoirBonus() {
       return this.isSuperviseur || this.vendeurSuiviId === this.currentUser.id;
+    },
+    suiviDevise() {
+      // ✅ Alias vers la devise globale de la page (plus de sélecteur dédié)
+      return this.deviseAffichage;
     },
     moisLabelComplet() {
       const [annee, mois] = this.moisReference.split('-').map(Number);
@@ -1223,6 +1224,11 @@ export default {
   },
 
   watch: {
+    // ✅ Recharge le bonus quand la devise d'affichage change (si onglet Bonus actif)
+    deviseAffichage() {
+      if (this.onglet === 'bonus') this.chargerBonus();
+      else if (this.onglet === 'suivi') this.chargerSuivi();
+    },
     onglet(val) {
       this.detruireTousLesCharts();
       if (val === 'stats') {
@@ -2751,41 +2757,62 @@ export default {
       const debutStr = debut.toISOString().slice(0, 10);
       const finStr = fin.toISOString().slice(0, 10);
 
-      for (const vendeur of this.vendeurs) {
-        let caEncaisse = 0;
-        let volEncaisse = 0;
+      // ✅ Charge les paiements du mois UNE SEULE FOIS (évite de refaire la requête par vendeur)
+      const paiementsMois = await db.mouvementsCaisse
+        .where('date').between(debutStr, finStr, true, true)
+        .and(m => m.type === 'entree' && m.status === 'validé')
+        .toArray();
 
-        const paiementsMois = await db.mouvementsCaisse
-          .where('date').between(debutStr, finStr, true, true)
-          .and(m => m.type === 'entree' && m.status === 'validé')
-          .toArray();
+      // ✅ Taux du jour (pour la conversion d'affichage)
+      const tauxJour = await getTauxPourDate(new Date().toISOString().slice(0, 10));
+
+      for (const vendeur of this.vendeurs) {
+        let caEncaisseCDF = 0;   // ✅ toujours en CDF (canonique bonus)
+        let volEncaisse = 0;
+        const facturesTraitees = new Set();   // ✅ évite de compter 2x une facture multi-paiements
 
         for (const p of paiementsMois) {
           if (!p.factureId) continue;
           const facture = await db.factures.get(p.factureId);
           if (!facture || facture.vendeurId !== vendeur.id) continue;
-          caEncaisse += (p.montant_converti_facture || 0);
-          if (await this.factureEstPayee(p.factureId) && facture.typeFacture !== 'autre') {
-            const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
-            for (const l of lignes) {
-              const cond = this.conditionnements.find(c => c.id === l.conditionnementId);
-              if (cond) volEncaisse += l.quantite * cond.capaciteL;
+
+          // ✅ Strategy A : convertit le paiement en CDF au taux de SA date
+          caEncaisseCDF += await convertToFactureCurrency(p.montant, p.devise, 'CDF', p.date);
+
+          // ✅ Traite chaque facture UNE seule fois pour le volume
+          if (!facturesTraitees.has(p.factureId)) {
+            facturesTraitees.add(p.factureId);
+            const tousPaiements = await db.mouvementsCaisse
+              .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
+              .toArray();
+            const totalPaye = await totalPayeFactureFromPaiements(tousPaiements, facture.devise);
+            if (totalPaye >= facture.totalHT - 0.01 && facture.typeFacture !== 'autre') {
+              const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
+              for (const l of lignes) {
+                const cond = this.conditionnements.find(c => c.id === l.conditionnementId);
+                if (cond) volEncaisse += (l.quantite || 0) * (cond.capaciteL || 0);
+              }
             }
           }
         }
 
-        const prixL = volEncaisse > 0 ? caEncaisse / volEncaisse : 0;
+        const prixLCDF = volEncaisse > 0 ? caEncaisseCDF / volEncaisse : 0;   // CDF/L
+
+        // Objectifs (stockés en CDF/L par Settings)
         const objVolMinArr = await this.getObjectif(annee, 'BonusVolumeMin', vendeur.id);
         const objPrixMinArr = await this.getObjectif(annee, 'BonusPrixMin', vendeur.id);
         const objBonusLArr = await this.getObjectif(annee, 'BonusParLitre', vendeur.id);
         const objVolMin = objVolMinArr[mois - 1] || 0;
-        const objPrixMin = objPrixMinArr[mois - 1] || 0;
-        const objBonusL = objBonusLArr[mois - 1] || 0;
+        const objPrixMin = objPrixMinArr[mois - 1] || 0;   // CDF/L
+        const objBonusL = objBonusLArr[mois - 1] || 0;     // CDF/L
 
-        let bonus = 0;
-        if (volEncaisse >= objVolMin && prixL >= objPrixMin) {
-          bonus = (volEncaisse - objVolMin) * objBonusL;
+        let bonusCDF = 0;
+        if (volEncaisse >= objVolMin && prixLCDF >= objPrixMin) {
+          bonusCDF = (volEncaisse - objVolMin) * objBonusL;   // (L) × (CDF/L) = CDF
         }
+
+        // ✅ Conversion pour l'affichage dans la devise choisie (taux du jour)
+        const conv = (x) => this.deviseAffichage === 'CDF' ? x : x / tauxJour;
 
         let primeExistante = null;
         if (vendeur.travailleur_id) {
@@ -2798,10 +2825,14 @@ export default {
           id: vendeur.id,
           nom: vendeur.nom,
           travailleur_id: vendeur.travailleur_id || null,
-          caEncaisse,
+          caEncaisse: conv(caEncaisseCDF),
           volEncaisse,
-          prixL,
-          bonus,
+          prixL: conv(prixLCDF),
+          bonus: conv(bonusCDF),
+          // Valeurs canoniques conservées pour info
+          caEncaisseCDF,
+          prixLCDF,
+          bonusCDF,
           primeExistante: !!primeExistante,
           primePayee: primeExistante ? primeExistante.payee : false
         });

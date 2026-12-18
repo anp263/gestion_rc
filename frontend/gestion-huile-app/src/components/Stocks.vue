@@ -25,7 +25,7 @@
       <li class="nav-item">
         <a class="nav-link" :class="{ active: ongletPrincipal === 'fournitures' }" href="#"
            @click.prevent="ongletPrincipal = 'fournitures'">
-          Fournitures
+          Emballage
         </a>
       </li>
     </ul>
@@ -416,6 +416,7 @@
         <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'etat' }" href="#" @click.prevent="ongletCarburant = 'etat'">État</a></li>
         <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'mouvements' }" href="#" @click.prevent="ongletCarburant = 'mouvements'">Mouvements</a></li>
         <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'inventaire' }" href="#" @click.prevent="ongletCarburant = 'inventaire'">Inventaire</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'transfert' }" href="#" @click.prevent="ongletCarburant = 'transfert'">Transfert</a></li>
       </ul>
 
       <!-- État carburant -->
@@ -449,10 +450,125 @@
         <div v-if="carburantInvType">
           <p><strong>Stock théorique :</strong> {{ carburantStockTheorique }} L</p>
           <div class="row"><div class="col-md-3"><label>Stock réel (L)</label><input type="number" step="0.01" class="form-control" v-model.number="carburantInvReel"></div><div class="col-md-3"><label>Justification si écart</label><input type="text" class="form-control" v-model="carburantInvJustification"></div></div>
-          <button class="btn btn-primary mt-2" @click="validerInventaireCarburant">Valider l'inventaire</button>
+                    <button class="btn btn-primary mt-2" @click="validerInventaireCarburant">Valider l'inventaire</button>
         </div>
       </div>
 
+      <!-- Transfert carburant -->
+      <div v-show="ongletCarburant === 'transfert'">
+        <button class="btn btn-primary mb-3" @click="nouveauTransfertCarburant" v-if="peutEcrireSite()">Nouveau transfert</button>
+
+        <div v-if="showTransfertCarburantForm" class="card mb-3">
+          <div class="card-header">Créer un transfert de carburant</div>
+          <div class="card-body">
+            <form @submit.prevent="enregistrerTransfertCarburant">
+              <div class="row">
+                <div class="col-md-4">
+                  <label>Site source *</label>
+                  <select class="form-select" v-model="transfertCarburant.siteSource" required>
+                    <option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label>Site destination *</label>
+                  <select class="form-select" v-model="transfertCarburant.siteDestination" required>
+                    <option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label>Date *</label>
+                  <input type="date" class="form-control" v-model="transfertCarburant.dateCreation" required>
+                </div>
+              </div>
+              <h5 class="mt-3">Lignes de transfert</h5>
+              <div v-for="(ligne, idx) in transfertCarburant.lignes" :key="idx" class="row mb-2">
+                <div class="col-md-4">
+                  <select class="form-select" v-model="ligne.carburant_type_id" required>
+                    <option value="">-- Type carburant --</option>
+                    <option v-for="ct in carburantTypesPourSource" :key="ct.id" :value="ct.id">{{ ct.nom }}</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <input type="number" class="form-control" v-model.number="ligne.quantite" min="1" required placeholder="Qté (L)">
+                </div>
+                <div class="col-md-3">
+                  <button type="button" class="btn btn-sm btn-danger" @click="supprimerLigneTransfertCarburant(idx)">Suppr</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" @click="ajouterLigneTransfertCarburant">Ajouter une ligne</button>
+              <div class="mt-3">
+                <button type="submit" class="btn btn-success">Enregistrer</button>
+                <button type="button" class="btn btn-secondary ms-2" @click="annulerTransfertCarburant">Annuler</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th class="text-start">Numéro</th>
+                <th class="text-start">Date création</th>
+                <th class="text-start">Origine</th>
+                <th class="text-start">Destination</th>
+                <th class="text-start">Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="t in transfertsCarburantFiltres" :key="t.id">
+                <td class="text-start">{{ t.numero }}</td>
+                <td class="text-start">{{ formatDate(t.dateCreation) }}</td>
+                <td class="text-start">{{ getSiteNom(t.siteSource) }}</td>
+                <td class="text-start">{{ getSiteNom(t.siteDestination) }}</td>
+                <td class="text-start">{{ t.statut }}</td>
+                <td>
+                  <button v-if="t.statut === 'en cours'" class="btn btn-sm btn-danger me-1" @click="annulerTransfertCarburantBackend(t.id)" title="Annuler le transfert">Annuler</button>
+                  <button v-if="t.statut === 'en cours' && peutConfirmerTransfert && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfertCarburant(t.id)">Confirmer réception</button>
+                </td>
+              </tr>
+              <tr v-if="transfertsCarburantFiltres.length === 0">
+                <td colspan="6" class="text-center text-muted">Aucun transfert de carburant</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Modal confirmation réception carburant -->
+        <div v-if="showConfirmationModalCarburant" class="modal" style="display: block; background: rgba(0,0,0,0.5); z-index: 1055;">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Confirmer la réception — {{ transfertCarburantEnCours?.numero }}</h5>
+                <button type="button" class="btn-close" @click="showConfirmationModalCarburant=false"></button>
+              </div>
+              <div class="modal-body">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th class="text-start">Carburant</th>
+                      <th class="text-end">Quantité envoyée</th>
+                      <th class="text-end">Quantité reçue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(ligne, idx) in transfertCarburantLignes" :key="idx">
+                      <td class="text-start">{{ getCarburantNom(ligne.carburant_type_id) }}</td>
+                      <td class="text-end">{{ ligne.quantite }}</td>
+                      <td class="text-end"><input type="number" class="form-control text-end" v-model.number="ligne.quantiteRecue" min="0" :max="ligne.quantite"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" @click="showConfirmationModalCarburant=false">Annuler</button>
+                <button class="btn btn-success" @click="confirmerTransfertCarburant">Confirmer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ===== FOURNITURES ===== -->
@@ -539,20 +655,114 @@
         </table>
       </div>
 
-      <!-- Retour bidons (fournitures) -->
+      <!-- Retour bidons (emballage) -->
       <div v-show="ongletFournitures === 'retour'">
-        <h5>Enregistrer un retour de bidons</h5>
-        <div class="row">
-          <div class="col-md-3">
-            <label>Conditionnement retourné</label>
-            <select class="form-select" v-model="retourForm.conditionnementId">
-              <option v-for="cond in conditionnementsRetournables" :key="cond.id" :value="cond.id">{{ cond.nom }} ({{ cond.capaciteL }}L)</option>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label>Filtrer par statut</label>
+            <select class="form-select" v-model="filtreConsignationStatut">
+              <option value="en_cours">En attente + Partiels</option>
+              <option value="en_attente">En attente seulement</option>
+              <option value="partiel">Partiels seulement</option>
+              <option value="retourne">Retournés</option>
+              <option value="tous">Tous</option>
             </select>
           </div>
-          <div class="col-md-2"><label>Quantité</label><input type="number" class="form-control" v-model.number="retourForm.quantite" min="1"></div>
-          <div class="col-md-3"><label>Site de réception</label><select class="form-select" v-model="retourForm.site_id"><option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option></select></div>
-          <div class="col-md-2"><label>Date</label><input type="date" class="form-control" v-model="retourForm.date"></div>
-          <div class="col-md-2"><button class="btn btn-primary mt-4" @click="enregistrerRetour" v-if="peutEcrireSite()">Enregistrer</button></div>
+        </div>
+        <div class="table-responsive mb-4">
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th class="text-start">Date livraison</th>
+                <th class="text-start">Client</th>
+                <th class="text-start">Facture</th>
+                <th class="text-start">Conditionnement</th>
+                <th class="text-end">Attendu</th>
+                <th class="text-end">Retourné</th>
+                <th class="text-end">Reste</th>
+                <th class="text-start">Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="c in consignationsFiltrees" :key="c.id">
+                <td class="text-start">{{ formatDate(c.dateLivraison) }}</td>
+                <td class="text-start">{{ getClientNomConsignation(c.clientId) }}</td>
+                <td class="text-start">{{ getFactureNumeroConsignation(c.factureId) }}</td>
+                <td class="text-start">{{ getConditionnementNom(c.conditionnementId) }}</td>
+                <td class="text-end">{{ c.quantite_attendue }}</td>
+                <td class="text-end">{{ c.quantite_retournee || 0 }}</td>
+                <td class="text-end">{{ (c.quantite_attendue || 0) - (c.quantite_retournee || 0) }}</td>
+                <td class="text-start">
+                  <span class="badge" :class="getConsignationBadgeClass(c)">{{ getConsignationStatutLabel(c) }}</span>
+                </td>
+                <td>
+                  <button v-if="c.statut !== 'retourne' && c.statut !== 'annule' && peutEcrireSite()" class="btn btn-sm btn-success" @click="ouvrirModalRetour(c)">Marquer retour</button>
+                </td>
+              </tr>
+              <tr v-if="consignationsFiltrees.length === 0">
+                <td colspan="9" class="text-center text-muted">Aucune consignation à afficher</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="mb-3">
+          <summary class="btn btn-link">➕ Retour exceptionnel (sans facture)</summary>
+          <div class="card mt-2">
+            <div class="card-body">
+              <h6>Enregistrer un retour manuel</h6>
+              <div class="row">
+                <div class="col-md-3">
+                  <label>Conditionnement retourné</label>
+                  <select class="form-select" v-model="retourForm.conditionnementId">
+                    <option v-for="cond in conditionnementsRetournables" :key="cond.id" :value="cond.id">{{ cond.nom }} ({{ cond.capaciteL }}L)</option>
+                  </select>
+                </div>
+                <div class="col-md-2"><label>Quantité</label><input type="number" class="form-control" v-model.number="retourForm.quantite" min="1"></div>
+                <div class="col-md-3"><label>Site de réception</label><select class="form-select" v-model="retourForm.site_id"><option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option></select></div>
+                <div class="col-md-2"><label>Date</label><input type="date" class="form-control" v-model="retourForm.date"></div>
+                <div class="col-md-2"><button class="btn btn-primary mt-4" @click="enregistrerRetour" v-if="peutEcrireSite()">Enregistrer</button></div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Modal retour -->
+        <div v-if="showRetourModal" class="modal" style="display:block; background:rgba(0,0,0,0.5); z-index:1055;">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5>Retour de bidons</h5>
+                <button type="button" class="btn-close" @click="showRetourModal=false"></button>
+              </div>
+              <div class="modal-body">
+                <p><strong>Client :</strong> {{ getClientNomConsignation(consignationEnCours?.clientId) }}</p>
+                <p><strong>Facture :</strong> {{ getFactureNumeroConsignation(consignationEnCours?.factureId) }}</p>
+                <p><strong>Conditionnement :</strong> {{ getConditionnementNom(consignationEnCours?.conditionnementId) }}</p>
+                <p><strong>Attendu :</strong> {{ consignationEnCours?.quantite_attendue }} · <strong>Déjà retourné :</strong> {{ consignationEnCours?.quantite_retournee || 0 }}</p>
+                <div class="mb-3">
+                  <label>Quantité retournée *</label>
+                  <input type="number" class="form-control" v-model.number="retourModal.quantite" min="1">
+                  <small class="text-muted">Reste à retourner : {{ (consignationEnCours?.quantite_attendue || 0) - (consignationEnCours?.quantite_retournee || 0) }} (dépassement autorisé)</small>
+                </div>
+                <div class="mb-3">
+                  <label>Site de réception *</label>
+                  <select class="form-select" v-model="retourModal.site_id">
+                    <option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label>Date *</label>
+                  <input type="date" class="form-control" v-model="retourModal.date">
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" @click="showRetourModal=false">Annuler</button>
+                <button class="btn btn-success" @click="validerRetourModal">Enregistrer le retour</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -769,6 +979,14 @@ export default {
       carburantInvType: null,
       carburantInvReel: 0,
       carburantInvJustification: '',
+      // Transferts carburant
+      transfertsCarburant: [],
+      transfertCarburantLignesData: [],
+      showTransfertCarburantForm: false,
+      transfertCarburant: { siteSource: '', siteDestination: '', dateCreation: new Date().toISOString().slice(0,10), lignes: [] },
+      showConfirmationModalCarburant: false,
+      transfertCarburantEnCours: null,
+      transfertCarburantLignes: [],
 
 
       // ========== FOURNITURES (nouveau) ==========
@@ -792,6 +1010,13 @@ export default {
       transfertFourniture: { siteSource: '', siteDestination: '', dateCreation: new Date().toISOString().slice(0,10), lignes: [] },
       // Retour bidons
       retourForm: { conditionnementId: null, quantite: 0, site_id: null, date: new Date().toISOString().slice(0,10) },
+      // Consignations (retours bidons liés aux factures)
+      consignations: [],
+      factures: [],
+      filtreConsignationStatut: 'en_cours',
+      showRetourModal: false,
+      consignationEnCours: null,
+      retourModal: { quantite: 0, site_id: null, date: new Date().toISOString().slice(0,10) },
 
       // ========== GRAPHIQUES ==========
       chartHuile: null,
@@ -1006,6 +1231,14 @@ export default {
       const s = this.carburantStocks.find(s => s.carburant_type_id === this.carburantInvType && s.site_id === this.siteActif);
       return s ? s.quantite : 0;
     },
+    transfertsCarburantFiltres() {
+      return this.transfertsCarburant.filter(t => t.siteSource === this.siteActif || t.siteDestination === this.siteActif);
+    },
+    carburantTypesPourSource() {
+      if (!this.transfertCarburant.siteSource) return [];
+      const ids = this.carburantTypeSites.filter(c => c.site_id === this.transfertCarburant.siteSource).map(c => c.carburant_type_id);
+      return this.carburantTypes.filter(ct => ids.includes(ct.id));
+    },
 
     // ---------- FOURNITURES ----------
     mouvementsFournituresFiltres() {
@@ -1016,6 +1249,25 @@ export default {
     },
     conditionnementsRetournables() {
       return this.conditionnements.filter(cond => cond.retour_possible);
+    },
+    consignationsFiltrees() {
+      let result = [...this.consignations];
+      const statut = this.filtreConsignationStatut;
+      if (statut === 'en_cours') {
+        result = result.filter(c => c.statut === 'en_attente' || c.statut === 'partiel');
+      } else if (statut === 'en_attente') {
+        result = result.filter(c => c.statut === 'en_attente');
+      } else if (statut === 'partiel') {
+        result = result.filter(c => c.statut === 'partiel');
+      } else if (statut === 'retourne') {
+        result = result.filter(c => c.statut === 'retourne');
+      } else if (statut === 'tous') {
+        // tous, y compris les annulés
+      } else {
+        result = result.filter(c => c.statut === 'en_attente' || c.statut === 'partiel');
+      }
+      result.sort((a, b) => new Date(b.dateLivraison) - new Date(a.dateLivraison));
+      return result;
     },
    
   },
@@ -1092,6 +1344,7 @@ export default {
       this.inventaireLignesData = await db.inventaire_lignes.toArray() || [];
       this.reconditionnements = await db.reconditionnements.toArray() || [];
       this.clients = await db.clients.toArray() || [];
+      this.factures = await db.factures.toArray() || [];
     },
     async chargerDonneesCarburant() {
       this.carburantTypes = await db.carburant_types.toArray();
@@ -1099,6 +1352,8 @@ export default {
       this.carburantUtilisations = await db.carburant_utilisations.toArray();
       this.carburantStocks = await db.carburant_stocks.toArray();
       this.carburantMouvements = await db.carburant_mouvements.toArray();
+      this.transfertsCarburant = await db.transferts_carburant.toArray() || [];
+      this.transfertCarburantLignesData = await db.transfert_carburant_lignes.toArray() || [];
     },
     async chargerDonneesFournitures() {
       this.articlesFourniture = await db.articles_fourniture.toArray();
@@ -1107,6 +1362,7 @@ export default {
       this.transfertsFournitures = await db.transferts_fournitures?.toArray() || [];
       this.transfertFournitureLignes = await db.transfert_fourniture_lignes?.toArray() || [];
       this.conditionnementComposants = await db.conditionnement_composants.toArray();
+      this.consignations = await db.consignations.toArray() || [];
     },
 
     // ===================== UTILITAIRES =====================
@@ -1403,6 +1659,45 @@ export default {
           quantite: this.reconditionnement.quantiteDestination,
           siteSource: null, siteDestination: this.reconditionnement.siteId
         });
+        // Retour des bidons vides utilisés en source (les bidons vidés reviennent au stock)
+        const sourceCondId = this.reconditionnement.conditionnementSource;
+        const sourceComps = this.conditionnementComposants.filter(c => c.conditionnement_id === sourceCondId);
+        for (const comp of sourceComps) {
+          const article = this.articlesFourniture.find(a => a.id === comp.article_fourniture_id);
+          if (article && article.type === 'contenant_vide') {
+            const qteRetour = this.reconditionnement.quantiteSource * comp.quantite;
+            await this.ajusterStockFourniture(article.id, this.reconditionnement.siteId, qteRetour);
+            await apiService.ajouter('mouvements_fournitures', {
+              id: crypto.randomUUID(),
+              type_id: article.id,
+              site_id: this.reconditionnement.siteId,
+              date: this.reconditionnement.date,
+              type: 'entree',
+              quantite: qteRetour,
+              source: 'reconditionnement_source',
+              reference_id: reconditionnementId,
+              commentaire: `Retour bidons vides après reconditionnement (${this.getConditionnementNom(sourceCondId)})`
+            }, { audit: true });
+          }
+        }
+        // Consommation des emballages destination (bidons vides + étiquettes + bouchons)
+        const destCondId = this.reconditionnement.conditionnementDestination;
+        const destComps = this.conditionnementComposants.filter(c => c.conditionnement_id === destCondId);
+        for (const comp of destComps) {
+          const qteConso = this.reconditionnement.quantiteDestination * comp.quantite;
+          await this.ajusterStockFourniture(comp.article_fourniture_id, this.reconditionnement.siteId, -qteConso);
+          await apiService.ajouter('mouvements_fournitures', {
+            id: crypto.randomUUID(),
+            type_id: comp.article_fourniture_id,
+            site_id: this.reconditionnement.siteId,
+            date: this.reconditionnement.date,
+            type: 'sortie',
+            quantite: qteConso,
+            source: 'reconditionnement_destination',
+            reference_id: reconditionnementId,
+            commentaire: `Consommation emballages reconditionnement (${this.getConditionnementNom(destCondId)})`
+          }, { audit: true });
+        }
         await this.chargerDonneesHuile();
         this.annulerReconditionnement();
         alert('Reconditionnement effectué');
@@ -1596,14 +1891,15 @@ export default {
     },
     getCarburantNom(id) { const t = this.carburantTypes.find(ct => ct.id === id); return t ? t.nom : '?'; },
     getUtilisationNom(id) { if (!id) return ''; const u = this.carburantUtilisations.find(cu => cu.id === id); return u ? u.nom : ''; },
-    async ajusterStockCarburant(typeId, delta) {
-      let stock = await db.carburant_stocks.where({ carburant_type_id: typeId, site_id: this.siteActif }).first();
+    async ajusterStockCarburant(typeId, delta, siteId = null) {
+      const sid = siteId || this.siteActif;
+      let stock = await db.carburant_stocks.where({ carburant_type_id: typeId, site_id: sid }).first();
       if (stock) {
         stock.quantite += delta;
         if (stock.quantite < 0) stock.quantite = 0;
         await db.carburant_stocks.update(stock.id, stock);
       } else if (delta > 0) {
-        await db.carburant_stocks.add({ id: crypto.randomUUID(), carburant_type_id: typeId, site_id: this.siteActif, quantite: delta });
+        await db.carburant_stocks.add({ id: crypto.randomUUID(), carburant_type_id: typeId, site_id: sid, quantite: delta });
       }
     },
     async verifierSeuilCarburant(typeId) {
@@ -1748,6 +2044,93 @@ export default {
       await this.verifySeuilFourniture(articleId);
       alert('Retour enregistré.');
       await this.chargerDonneesFournitures();
+    },
+    ouvrirModalRetour(consignation) {
+      this.consignationEnCours = consignation;
+      const reste = (consignation.quantite_attendue || 0) - (consignation.quantite_retournee || 0);
+      this.retourModal = {
+        quantite: reste > 0 ? reste : 1,
+        site_id: this.siteActif !== 'resume' ? this.siteActif : (this.sites[0]?.id || null),
+        date: new Date().toISOString().slice(0, 10)
+      };
+      this.showRetourModal = true;
+    },
+    async validerRetourModal() {
+      if (!this.consignationEnCours) return;
+      const qte = this.retourModal.quantite;
+      if (!qte || qte <= 0) { alert('Quantité invalide.'); return; }
+      if (!this.retourModal.site_id) { alert('Site de réception obligatoire.'); return; }
+
+      const condId = this.consignationEnCours.conditionnementId;
+      const composants = this.conditionnementComposants.filter(c => c.conditionnement_id === condId);
+      let articleId = null;
+      for (const comp of composants) {
+        const article = this.articlesFourniture.find(a => a.id === comp.article_fourniture_id);
+        if (article && article.type === 'contenant_vide') {
+          articleId = article.id;
+          break;
+        }
+      }
+      if (!articleId) {
+        alert('Aucun article "contenant vide" lié à ce conditionnement. Vérifiez le paramétrage des conditionnements.');
+        return;
+      }
+
+      try {
+        // 1. Ajuster le stock du bidon vide
+        await this.ajusterStockFourniture(articleId, this.retourModal.site_id, qte);
+
+        // 2. Créer le mouvement fourniture tracé
+        await apiService.ajouter('mouvements_fournitures', {
+          id: crypto.randomUUID(),
+          type_id: articleId,
+          site_id: this.retourModal.site_id,
+          date: this.retourModal.date,
+          type: 'entree',
+          quantite: qte,
+          source: 'retour_client',
+          reference_id: this.consignationEnCours.id,
+          commentaire: `Retour de ${qte} ${this.getConditionnementNom(condId)} — ${this.getClientNomConsignation(this.consignationEnCours.clientId)}`
+        }, { audit: true });
+
+        // 3. Mettre à jour la consignation
+        const nouvelleQte = (this.consignationEnCours.quantite_retournee || 0) + qte;
+        const nouveauStatut = nouvelleQte >= this.consignationEnCours.quantite_attendue ? 'retourne' : 'partiel';
+        await apiService.modifier('consignations', this.consignationEnCours.id, {
+          quantite_retournee: nouvelleQte,
+          statut: nouveauStatut,
+          dateDernierRetour: this.retourModal.date
+        }, { audit: true });
+
+        await this.verifySeuilFourniture(articleId);
+        await this.chargerDonneesFournitures();
+        this.showRetourModal = false;
+        this.consignationEnCours = null;
+        alert('Retour enregistré. Le stock des bidons vides a été augmenté.');
+      } catch (e) {
+        console.error(e);
+        alert('Erreur lors du retour.');
+      }
+    },
+    getClientNomConsignation(clientId) {
+      const c = this.clients.find(cl => cl.id === clientId);
+      return c ? c.nom : '-';
+    },
+    getFactureNumeroConsignation(factureId) {
+      const f = this.factures.find(fa => fa.id === factureId);
+      return f ? f.numero : '-';
+    },
+    getConsignationStatutLabel(cons) {
+      if (cons.statut === 'retourne') return 'Retourné';
+      if (cons.statut === 'annule') return 'Annulé';
+      if (cons.statut === 'partiel') return 'Partiel';
+      return 'En attente';
+    },
+    getConsignationBadgeClass(cons) {
+      if (cons.statut === 'retourne') return 'bg-success';
+      if (cons.statut === 'annule') return 'bg-secondary';
+      if (cons.statut === 'partiel') return 'bg-warning text-dark';
+      return 'bg-info text-dark';
     },
 
     // ===================== GRAPHIQUE RÉSUMÉ =====================

@@ -836,7 +836,7 @@
 import { db } from '../db';
 import apiService from '../services/api';
 import notificationService, { notifierPresencesManquantes } from '../services/notificationService';
-import { convertirMontants, totalPayeFacture } from '../utils/taux';
+import { convertirMontants, totalPayeFacture, totalPayeFactureFromPaiements } from '../utils/taux';
 import { aujourdhuiISO } from '../utils/dates';
 
 export default {
@@ -1815,7 +1815,8 @@ export default {
                 const paiements = await db.mouvementsCaisse
                     .where({ factureId: facture.id, type: 'entree', status: 'validé' })
                     .toArray();
-                const totalDejaPaye = paiements.reduce((sum, p) => sum + (p.montant_converti_facture || 0), 0);
+                // Strategy A : recalcul depuis les paiements bruts (ignore annulés/corrigés)
+                const totalDejaPaye = await totalPayeFactureFromPaiements(paiements, facture.devise);
                 const reste = facture.totalHT - totalDejaPaye;
 
                 if (montantConvertiFacture > reste) {
@@ -1905,7 +1906,7 @@ export default {
                     const paiements = await db.mouvementsCaisse
                         .where({ factureId: facture.id, type: 'entree', status: 'validé' })
                         .toArray();
-                    const totalPaye = paiements.reduce((sum, p) => sum + (p.montant_converti_facture || 0), 0);
+                    const totalPaye = await totalPayeFactureFromPaiements(paiements, facture.devise);
                     const reste = facture.totalHT - totalPaye;
                     if (reste > 0 && !depassement) {
                         alert(`Paiement enregistré. Il reste ${this.formatMontant(reste, facture.devise)} à payer sur cette facture.`);
@@ -3281,7 +3282,9 @@ export default {
             alert("Prime introuvable.");
             return;
           }
-          montant = this.convertirMontant(prime.montant, prime.devise || 'CDF', this.deviseActive, await this.getTauxPourDate(new Date().toISOString().slice(0,10)));
+          // ✅ Taux figé à la génération de la prime (fallback taux du jour si absent)
+          const tauxPrime = prime.taux_change_utilise || await this.getTauxPourDate(new Date().toISOString().slice(0,10));
+          montant = this.convertirMontant(prime.montant, prime.devise || 'CDF', this.deviseActive, tauxPrime);
           designation += `Prime: ${prime.libelle}`;
           primeId = prime.id;
           break;

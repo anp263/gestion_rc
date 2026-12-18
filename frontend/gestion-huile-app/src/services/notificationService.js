@@ -1,5 +1,6 @@
 // src/services/notificationService.js
 import { db } from '../db';
+import { getTauxPourDate } from '../utils/taux';
 
 const CONFIG_PAR_DEFAUT = {
     facture_retard: {
@@ -398,18 +399,29 @@ export async function genererPrimesBonusAutomatiques() {
             if (!p.factureId) continue;
             const facture = await db.factures.get(p.factureId);
             if (!facture || facture.vendeurId !== vendeur.id) continue;
-            caEncaisse += (p.montant_converti_facture || 0);
+
+            // ✅ Strategy A : convertir le paiement en CDF (canonique bonus) au taux de SA date
+            const tauxP = await getTauxPourDate(p.date);
+            caEncaisse += p.devise === 'CDF' ? p.montant : p.montant * tauxP;
 
             if (!facturesTraitees.has(p.factureId)) {
                 const tousPaiements = await db.mouvementsCaisse
                     .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
                     .toArray();
-                const totalPaye = tousPaiements.reduce((s, x) => s + (x.montant_converti_facture || 0), 0);
-                if (totalPaye >= facture.totalHT - 1 && facture.typeFacture !== 'autre') {
+                // ✅ Recalcul Strategy A (ignore annulés / remplacés)
+                let totalPaye = 0;
+                for (const x of tousPaiements) {
+                    if (x.annule || x.remplaceParCorrection) continue;
+                    const tx = await getTauxPourDate(x.date);
+                    totalPaye += x.devise === facture.devise
+                        ? x.montant
+                        : (facture.devise === 'CDF' ? x.montant * tx : x.montant / tx);
+                }
+                if (totalPaye >= facture.totalHT - 0.01 && facture.typeFacture !== 'autre') {
                     const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
                     for (const l of lignes) {
                         if (l.conditionnementId && capMap[l.conditionnementId]) {
-                            volEncaisse += l.quantite * capMap[l.conditionnementId];
+                            volEncaisse += (l.quantite || 0) * capMap[l.conditionnementId];
                         }
                     }
                 }
@@ -437,16 +449,20 @@ export async function genererPrimesBonusAutomatiques() {
         }
 
         if (bonus > 0) {
+            // ✅ Taux du jour de génération (pour toute conversion future USD)
+            const tauxJour = await getTauxPourDate(new Date().toISOString().slice(0, 10));
             await db.primes.add({
                 id: crypto.randomUUID(),
                 travailleur_id: vendeur.travailleur_id,
                 annee, mois,
-                montant: Math.round(bonus),
+                montant: Math.round(bonus),   // CDF (canonique)
+                devise: 'CDF',
+                taux_change_utilise: tauxJour,
                 libelle: `Bonus ventes ${new Date(annee, mois - 1).toLocaleDateString('fr-FR', { month: 'long', year: '2-digit' })}`,
                 payee: false,
                 source: 'auto'
             });
-            console.log(`💰 Prime bonus automatique générée pour ${vendeur.nom} : ${Math.round(bonus)} CDF`);
+            console.log(`💰 Prime bonus automatique générée pour ${vendeur.nom} : ${Math.round(bonus)} CDF (taux ${tauxJour})`);
         }
     }
 }

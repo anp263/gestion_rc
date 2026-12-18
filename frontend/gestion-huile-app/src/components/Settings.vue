@@ -1084,18 +1084,31 @@
             <div v-show="sousOnglet === 'ventes-bonus'" class="mt-3">
               <h4>Bonus et objectifs mensuels par vendeur</h4>
               <div class="row mb-3">
-                <div class="col-md-3">
+                <div class="col-md-2">
                   <label>Année</label>
                   <select class="form-select" v-model="bonusAnnee" @change="chargerBonusMensuel">
                     <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
                   </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                   <label>Mois</label>
                   <select class="form-select" v-model="bonusMois" @change="chargerBonusMensuel">
                     <option v-for="(nom, idx) in moisNoms" :key="idx" :value="idx+1">{{ nom }}</option>
                   </select>
                 </div>
+                <div class="col-md-2">
+                  <label>Devise</label>
+                  <select class="form-select" v-model="deviseBonus" @change="chargerBonusMensuel">
+                    <option value="CDF">CDF</option>
+                    <option value="USD">USD</option>
+                  </select>
+                </div>
+              </div>
+              <div class="alert alert-light border small mb-2">
+                <i class="bi bi-info-circle"></i>
+                Les valeurs en <strong>{{ deviseBonus }}/L</strong> sont saisies/affichées dans la devise choisie
+                mais <strong>enregistrées en CDF</strong> (taux du mois sélectionné).
+                Changer de devise recharge les valeurs enregistrées.
               </div>
               <div class="table-responsive">
                 <table class="table table-bordered">
@@ -1103,10 +1116,10 @@
                     <tr>
                       <th>Vendeur</th>
                       <th>Volume obj. (L)</th>
-                      <th>Prix moyen obj. (CDF/L)</th>
+                      <th>Prix moyen obj. ({{ deviseBonus }}/L)</th>
                       <th>Vol. min bonus (L)</th>
-                      <th>Prix min bonus (CDF/L)</th>
-                      <th>Bonus/L (CDF/L)</th>
+                      <th>Prix min bonus ({{ deviseBonus }}/L)</th>
+                      <th>Bonus/L ({{ deviseBonus }}/L)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2094,6 +2107,9 @@ export default {
       deviseSaisie: 'CDF',
       tauxMensuelsDisponibles: true,
       tauxChangeAnneeData: [],
+      // Bonus : devise d'affichage + taux mensuels (comme les objectifs)
+      deviseBonus: 'CDF',
+      tauxChangeBonusData: [],
       auditFiltre: {
         dateDebut: '',
         dateFin: '',
@@ -3699,14 +3715,20 @@ async mounted() {
       }
     },
     async sauvegarderBonusMensuel() {
+        // ✅ Recharger le taux du mois (au cas où tauxChangeBonusData pas encore chargé)
+        const tauxArr = await db.taux_change_mensuel.where('annee').equals(this.bonusAnnee).toArray();
+        const tauxMois = tauxArr[this.bonusMois - 1]?.taux || 2500;
+        // ✅ Convertit deviseBonus/L → CDF/L (stockage canonique)
+        const toCDF = (v) => this.deviseBonus === 'USD' ? v * tauxMois : v;
+
         for (const v of this.vendeurs) {
             const data = this.bonusData[v.id];
             const domaines = [
-                { nom: 'VolumeVentes', valeur: data.volumeObjectif },
-                { nom: 'PrixMoyenVente', valeur: data.prixObjectif },
-                { nom: 'BonusVolumeMin', valeur: data.volumeMin },
-                { nom: 'BonusPrixMin', valeur: data.prixMin },
-                { nom: 'BonusParLitre', valeur: data.bonusParLitre }
+                { nom: 'VolumeVentes', valeur: data.volumeObjectif },           // L : pas de conversion
+                { nom: 'PrixMoyenVente', valeur: toCDF(data.prixObjectif) },    // deviseBonus → CDF
+                { nom: 'BonusVolumeMin', valeur: data.volumeMin },              // L : pas de conversion
+                { nom: 'BonusPrixMin', valeur: toCDF(data.prixMin) },
+                { nom: 'BonusParLitre', valeur: toCDF(data.bonusParLitre) }
             ];
             for (const d of domaines) {
                 const existant = await db.objectifs_mensuels

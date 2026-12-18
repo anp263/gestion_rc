@@ -114,6 +114,12 @@ db.version(5).stores({
     parametres_analytiques: 'id, annee, type_analyse, posteId, projetId, pourcentage, nature_charge, categorie_cout, departement, [projetId+annee], [categorie_cout]',
 });
 
+// ==================== v6 : Transferts de carburant ====================
+db.version(6).stores({
+    transferts_carburant: 'id, numero, dateCreation, siteSource, siteDestination, statut, createurId, notes, dateConfirmation',
+    transfert_carburant_lignes: 'id, transfertId, carburant_type_id, quantite, quantiteRecue',
+});
+
 // ==================== POPULATE : Données initiales ====================
 db.on('populate', async () => {
     console.log("Première ouverture de la base v4 – initialisation");

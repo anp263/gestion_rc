@@ -1263,6 +1263,23 @@ export default {
             siteDestination: null
           });
         }
+        // Créer les consignations pour les conditionnements avec retour possible
+        for (let ligne of blLignes) {
+          const cond = this.conditionnements.find(c => c.id === ligne.conditionnementId);
+          if (cond && cond.retour_possible) {
+            await apiService.ajouter('consignations', {
+              id: crypto.randomUUID(),
+              factureId: facture.id,
+              clientId: facture.clientId,
+              conditionnementId: ligne.conditionnementId,
+              quantite_attendue: ligne.quantiteLivree,
+              quantite_retournee: 0,
+              dateLivraison: this.dateLivraison,
+              dateDernierRetour: null,
+              statut: 'en_attente'
+            });
+          }
+        }
         await this.chargerDonnees();
         if (facture.echeance === 'livraison' && facture.statutPaiement !== 'payée') {
           const jours = Math.floor((new Date() - new Date(facture.date)) / (1000 * 3600 * 24));
@@ -1321,6 +1338,15 @@ export default {
             siteSource: null,
             siteDestination: facture.siteId
           });
+        }
+        // Gérer les consignations liées à cette facture
+        const consignations = await db.consignations.where('factureId').equals(facture.id).toArray();
+        for (let cons of consignations) {
+          if ((cons.quantite_retournee || 0) === 0) {
+            await apiService.supprimer('consignations', cons.id);
+          } else {
+            await apiService.modifier('consignations', cons.id, { statut: 'annule' });
+          }
         }
         await this.chargerDonnees();
         await this.chargerCacheStocksLots();
