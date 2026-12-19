@@ -4,6 +4,8 @@ import router from './router'
 import store from './store'
 import { initData, db } from './db'
 import { initTestData } from './initTestData'
+import { seedManual } from './services/helpSeed'
+import { injecterContenuManuel, activerConsole } from './services/helpContenu'
 import apiService from './services/api'
 import './assets/main.css'
 
@@ -19,6 +21,13 @@ window.apiService = apiService
 
 // Initialisation des tables et données système (migrations Dexie)
 initData().catch(err => console.error("Erreur initData", err))
+
+// Seed du manuel utilisateur (idempotent — crée la structure si absente + force permission manuel:'ecriture' sur admins)
+seedManual().catch(err => console.error("Erreur seedManual", err))
+
+// Contenu rédigé du manuel (idempotent via localStorage version — survit à initTestData)
+activerConsole()
+injecterContenuManuel().catch(err => console.error("Erreur contenu manuel", err))
 
 // Vérification et création de l'utilisateur admin si nécessaire
 const ensureAdminUser = async () => {

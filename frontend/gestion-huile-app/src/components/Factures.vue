@@ -56,7 +56,7 @@
                     <select class="form-select" v-model="nouvelleFacture.vendeurId" required>
                       <option v-for="v in vendeurs" :key="v.id" :value="v.id">{{ v.nom }}</option>
                     </select>
-                    <small v-if="responsableClientInfo" class="text-muted">Responsable du client : {{ responsableClientInfo }}</small>
+                    <small v-if="clientResponsableInfo" class="text-muted">Responsable du client : {{ clientResponsableInfo }}</small>
                   </div>
                 </div>
                 <div class="row">
@@ -151,27 +151,36 @@
                   <tr>
                     <th>Conditionnement</th>
                     <th>Quantité</th>
+                    <th>Retour de consigne attendu</th>
                     <th>Prix unitaire</th>
                     <th>Total</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="(ligne, idx) in nouvelleFacture.lignes" :key="idx">
+                  <tr v-for="(ligne, idx) in nouvelleFacture.lignes" :key="idx" :class="{ 'table-secondary': ligne.estConsigne }">
                     <td class="text-start">
-                      <select class="form-select" v-model="ligne.conditionnementId" required @change="majPrixUnitaire(ligne)" :disabled="quantitesVerrouillees">
+                      <select class="form-select" v-model="ligne.conditionnementId" required @change="majPrixUnitaire(ligne)" :disabled="quantitesVerrouillees || ligne.estConsigne">
                         <option v-for="cond in conditionnements" :key="cond.id" :value="cond.id">{{ cond.nom }} ({{ cond.capaciteL }}L)</option>
                       </select>
+                      <small v-if="ligne.estConsigne" class="text-muted fst-italic">Ligne Consigne (auto)</small>
                     </td>
-                    <td class="text-end"><input type="number" class="form-control text-end" v-model.number="ligne.quantite" min="1" required @input="calculerTotalLigne(ligne)" :disabled="quantitesVerrouillees"></td>
+                    <td class="text-end"><input type="number" class="form-control text-end" v-model.number="ligne.quantite" min="1" required @input="calculerTotalLigne(ligne)" :disabled="ligne.estConsigne"></td>
+                    <td class="text-center">
+                      <input v-if="!ligne.estConsigne && isConditionnementRetournable(ligne.conditionnementId)" type="checkbox" v-model="ligne.retourAttendu" class="form-check-input">
+                      <span v-else-if="ligne.estConsigne" class="badge bg-secondary">Consigne</span>
+                      <span v-else class="text-muted">-</span>
+                    </td>
                     <td class="text-end">
                       <input type="number" step="0.01" class="form-control text-end"
                              v-model.number="ligne.prixUnitaire"
-                             :readonly="!!nouvelleFacture.tarif"
+                             :readonly="!!nouvelleFacture.tarif && !ligne.estConsigne"
                              @input="calculerTotalLigne(ligne)">
                     </td>
                     <td class="text-end">{{ formatMontant(ligne.prixTotal, nouvelleFacture.devise) }}</td>
-                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="supprimerLigneFacture(idx)" :disabled="quantitesVerrouillees">🗑️</button></td>
+                    <td class="text-center">
+                      <button v-if="!ligne.estConsigne" type="button" class="btn btn-sm btn-danger" @click="supprimerLigneFacture(idx)" :disabled="quantitesVerrouillees">🗑️</button>
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -379,7 +388,7 @@
               </thead>
               <tbody>
                 <tr v-for="l in factureLignes" :key="l.id">
-                  <td class="text-start">{{ getConditionnementNom(l.conditionnementId) }}</td>
+                  <td class="text-start">{{ l.libelle || getConditionnementNom(l.conditionnementId) }}</td>
                   <td class="text-end">{{ l.quantite }}</td>
                   <td class="text-end">{{ formatMontant(l.prixUnitaire, factureDetail.devise) }}</td>
                   <td class="text-end">{{ formatMontant(l.prixTotal, factureDetail.devise) }}</td>
@@ -441,22 +450,46 @@
             <button type="button" class="btn-close" @click="factureBLOpen = false"></button>
           </div>
           <div class="modal-body">
-            <p>Sélectionnez les lots à livrer pour chaque ligne :</p>
+            <p>Sélectionnez les lots à livrer pour chaque ligne:</p>
             <table class="table table-bordered">
-              <thead>  <tr><th>Conditionnement</th><th>Quantité facturée</th><th>Lot</th></tr> </thead>
-              <tbody>
-                <tr v-for="(ligne, idx) in lignesBL" :key="idx">
-                  <td class="text-start">{{ getConditionnementNom(ligne.conditionnementId) }}</td>
-                  <td class="text-end">{{ ligne.quantiteFacturee }}</td>
-                  <td class="text-start">
-                    <select class="form-select" v-model="ligne.lotId" required>
-                      <option value="">-- Choisir un lot --</option>
-                      <option v-for="lot in lotsDisponibles(ligne.conditionnementId)" :key="lot.id" :value="lot.id">
-                        {{ lot.numero }} (stock: {{ lot.stockDisponible }})
-                      </option>
-                    </select>
-                  </td>
+              <thead>
+                <tr>
+                  <th>Conditionnement</th>
+                  <th class="text-end">Qté facturée</th>
+                  <th>Lot</th>
+                  <th class="text-end">Quantité</th>
+                  <th></th>
                 </tr>
+              </thead>
+              <tbody>
+                <template v-for="(ligne, idx) in lignesBL" :key="idx">
+                  <tr v-for="(lot, lotIdx) in ligne.lots" :key="lotIdx">
+                    <td v-if="lotIdx === 0" :rowspan="ligne.lots.length" class="text-start align-top">{{ getConditionnementNom(ligne.conditionnementId) }}</td>
+                    <td v-if="lotIdx === 0" :rowspan="ligne.lots.length" class="text-end align-top">{{ ligne.quantiteFacturee }}</td>
+                    <td class="text-start">
+                      <select class="form-select form-select-sm" v-model="lot.lotId" required>
+                        <option value="">-- Choisir un lot --</option>
+                        <option v-for="l in lotsDisponibles(ligne.conditionnementId)" :key="l.id" :value="l.id">
+                          {{ l.numero }} (stock: {{ l.stockDisponible }})
+                        </option>
+                      </select>
+                    </td>
+                    <td class="text-end">
+                      <input type="number" class="form-control form-control-sm text-end" v-model.number="lot.quantite" min="1" :max="ligne.quantiteFacturee">
+                    </td>
+                    <td class="text-center">
+                      <button v-if="ligne.lots.length > 1" class="btn btn-sm btn-danger" @click="supprimerLotBL(ligne, lotIdx)">×</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-end">
+                      <button type="button" class="btn btn-sm btn-outline-primary" @click="ajouterLotBL(ligne)">+ Ajouter un lot</button>
+                    </td>
+                    <td colspan="2" class="text-end">
+                      <small :class="resteAVentiler(ligne) !== 0 ? 'text-danger fw-bold' : 'text-muted'">Reste à ventiler : {{ resteAVentiler(ligne) }}</small>
+                    </td>
+                  </tr>
+                </template>
               </tbody>
             </table>
           </div>
@@ -529,6 +562,7 @@ export default {
       coordonnees: { nom: '', adresse: '', telephone: '', email: '', logo: '', legalInfo: '' },
       factureEnEdition: null,
       quantitesVerrouillees: false,
+      syncingConsignes: false,
       typeFacture: 'huile',
       nouvelleFactureAutre: {
         clientId: '',
@@ -688,6 +722,15 @@ export default {
       });
     }
   },
+  watch: {
+    'nouvelleFacture.lignes': {
+      deep: true,
+      handler() {
+        if (this.syncingConsignes) return;
+        this.syncConsigneLines();
+      }
+    }
+  },
   async mounted() {
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
     const peutAcceder = await hasPermission(user, 'factures', 'lecture');
@@ -827,6 +870,10 @@ export default {
       const cond = this.conditionnements.find(c => c.id === id);
       return cond ? cond.nom : '-';
     },
+    isConditionnementRetournable(id) {
+      const cond = this.conditionnements.find(c => c.id === id);
+      return !!(cond && cond.retour_possible);
+    },
     majPrixUnitaire(ligne) {
       if (!this.nouvelleFacture.tarif) return;
       const tarif = this.tarifs.find(t => t.code === this.nouvelleFacture.tarif);
@@ -843,8 +890,52 @@ export default {
         conditionnementId: '',
         quantite: 1,
         prixUnitaire: 0,
-        prixTotal: 0
+        prixTotal: 0,
+        retourAttendu: false,
+        estConsigne: false
       });
+    },
+    syncConsigneLines() {
+      this.syncingConsignes = true;
+      try {
+        const needed = new Map();
+        for (const l of this.nouvelleFacture.lignes) {
+          if (l.estConsigne) continue;
+          if (!l.conditionnementId) continue;
+          const cond = this.conditionnements.find(c => c.id === l.conditionnementId);
+          if (!cond || !cond.retour_possible) continue;
+          if (l.retourAttendu) continue;
+          const qty = l.quantite || 0;
+          if (qty <= 0) continue;
+          needed.set(l.conditionnementId, (needed.get(l.conditionnementId) || 0) + qty);
+        }
+        for (let i = this.nouvelleFacture.lignes.length - 1; i >= 0; i--) {
+          const l = this.nouvelleFacture.lignes[i];
+          if (!l.estConsigne) continue;
+          if (!needed.has(l.conditionnementId)) {
+            this.nouvelleFacture.lignes.splice(i, 1);
+          } else {
+            const target = needed.get(l.conditionnementId);
+            if (l.quantite !== target) {
+              l.quantite = target;
+              l.prixTotal = (l.prixUnitaire || 0) * target;
+            }
+            needed.delete(l.conditionnementId);
+          }
+        }
+        for (const [condId, qty] of needed) {
+          this.nouvelleFacture.lignes.push({
+            conditionnementId: condId,
+            quantite: qty,
+            prixUnitaire: 0,
+            prixTotal: 0,
+            retourAttendu: false,
+            estConsigne: true
+          });
+        }
+      } finally {
+        this.$nextTick(() => { this.syncingConsignes = false; });
+      }
     },
     supprimerLigneFacture(idx) {
       if (this.quantitesVerrouillees) return;
@@ -863,12 +954,13 @@ export default {
     },
 
     async sauvegarderFacture() {
+      // Validation des lignes
       for (let ligne of this.nouvelleFacture.lignes) {
         if (!ligne.conditionnementId || ligne.quantite <= 0) {
           alert('Veuillez remplir toutes les lignes avec une quantité > 0');
           return;
         }
-        if (ligne.prixUnitaire <= 0) {
+        if (!ligne.estConsigne && ligne.prixUnitaire <= 0) {
           alert('Veuillez saisir un prix unitaire > 0 pour toutes les lignes (choisissez un tarif ou saisissez manuellement).');
           return;
         }
@@ -976,14 +1068,21 @@ export default {
           } else {
             await db.facture_lignes.where('factureId').equals(factureId).delete();
             for (let ligne of this.nouvelleFacture.lignes) {
-              await apiService.ajouter('facture_lignes', {
+              const ligneData = {
                 factureId,
                 conditionnementId: ligne.conditionnementId,
                 quantite: ligne.quantite,
                 prixUnitaire: ligne.prixUnitaire,
                 prixTotal: ligne.prixTotal,
-                remiseLigne: 0
-              });
+                remiseLigne: 0,
+                retourAttendu: !!ligne.retourAttendu
+              };
+              if (ligne.estConsigne) {
+                const cond = this.conditionnements.find(c => c.id === ligne.conditionnementId);
+                ligneData.estConsigne = true;
+                ligneData.libelle = `Consigne ${cond ? cond.nom : ''}`.trim();
+              }
+              await apiService.ajouter('facture_lignes', ligneData);
             }
           }
           alert('Facture modifiée');
@@ -991,14 +1090,21 @@ export default {
         } else {
           factureId = await apiService.ajouter('factures', factureData, { audit: true });
           for (let ligne of this.nouvelleFacture.lignes) {
-            await apiService.ajouter('facture_lignes', {
+            const ligneData = {
               factureId,
               conditionnementId: ligne.conditionnementId,
               quantite: ligne.quantite,
               prixUnitaire: ligne.prixUnitaire,
               prixTotal: ligne.prixTotal,
-              remiseLigne: 0
-            });
+              remiseLigne: 0,
+              retourAttendu: !!ligne.retourAttendu
+            };
+            if (ligne.estConsigne) {
+              const cond = this.conditionnements.find(c => c.id === ligne.conditionnementId);
+              ligneData.estConsigne = true;
+              ligneData.libelle = `Consigne ${cond ? cond.nom : ''}`.trim();
+            }
+            await apiService.ajouter('facture_lignes', ligneData);
           }
           // BL brouillon
           const blNumero = `BL${count.toString().padStart(2, '0')}/${annee}`;
@@ -1014,6 +1120,7 @@ export default {
           };
           const blId = await apiService.ajouter('bons_livraison', blData);
           for (let ligne of this.nouvelleFacture.lignes) {
+            if (ligne.estConsigne) continue;
             await apiService.ajouter('bl_lignes', {
               blId,
               lotId: null,
@@ -1107,7 +1214,9 @@ export default {
           conditionnementId: l.conditionnementId,
           quantite: l.quantite,
           prixUnitaire: l.prixUnitaire,
-          prixTotal: l.prixTotal
+          prixTotal: l.prixTotal,
+          retourAttendu: !!l.retourAttendu,
+          estConsigne: !!l.estConsigne || (l.libelle && l.libelle.startsWith('Consigne '))
         }))
       };
       this.quantitesVerrouillees = facture.statutLivraison === 'livrée';
@@ -1155,61 +1264,98 @@ export default {
     },
 
     // ===================== BON DE LIVRAISON =====================
-    async creerBL(factureId) {
+    async _chargerLignesBL(factureId) {
       const facture = await db.factures.get(factureId);
-      if (!facture || !facture.bonLivraisonId) {
-        alert('Aucun bon de livraison associé');
-        return;
-      }
+      if (!facture || !facture.bonLivraisonId) return null;
       const bl = await db.bons_livraison.get(facture.bonLivraisonId);
-      if (bl.statut !== 'brouillon') {
+      const blLignes = await db.bl_lignes.where('blId').equals(bl.id).toArray();
+      const factureLignes = await db.facture_lignes.where('factureId').equals(factureId).toArray();
+      const grouped = {};
+      for (const blL of blLignes) {
+        const condId = blL.conditionnementId;
+        if (!grouped[condId]) {
+          const factLigne = factureLignes.find(fl => fl.conditionnementId === condId && !fl.estConsigne && !(fl.libelle && fl.libelle.startsWith('Consigne ')));
+          grouped[condId] = {
+            conditionnementId: condId,
+            quantiteFacturee: factLigne ? factLigne.quantite : 0,
+            lots: []
+          };
+        }
+        grouped[condId].lots.push({
+          lotId: blL.lotId || '',
+          quantite: blL.quantiteLivree || 0
+        });
+      }
+      const lignes = Object.values(grouped);
+      for (const l of lignes) {
+        if (l.lots.length === 0) l.lots.push({ lotId: '', quantite: l.quantiteFacturee });
+      }
+      return { facture, bl, lignes };
+    },
+    async creerBL(factureId) {
+      const res = await this._chargerLignesBL(factureId);
+      if (!res) { alert('Aucun bon de livraison associé'); return; }
+      if (res.bl.statut !== 'brouillon') {
         alert('Ce bon de livraison a déjà été traité');
         return;
       }
-      const blLignes = await db.bl_lignes.where('blId').equals(bl.id).toArray();
-      const factureLignes = await db.facture_lignes.where('factureId').equals(factureId).toArray();
-      this.lignesBL = blLignes.map(blLigne => {
-        const factLigne = factureLignes.find(fl => fl.conditionnementId === blLigne.conditionnementId);
-        return {
-          blLigneId: blLigne.id,
-          conditionnementId: blLigne.conditionnementId,
-          quantiteFacturee: factLigne ? factLigne.quantite : 0,
-          lotId: blLigne.lotId || ''
-        };
-      });
-      this.factureCourante = facture;
+      this.lignesBL = res.lignes;
+      this.factureCourante = res.facture;
       this.blEnCreation = true;
       this.factureBLOpen = true;
     },
     async modifierBL(factureId) {
-      const facture = await db.factures.get(factureId);
-      if (!facture) return;
-      const bl = await db.bons_livraison.get(facture.bonLivraisonId);
-      const blLignes = await db.bl_lignes.where('blId').equals(bl.id).toArray();
-      const factureLignes = await db.facture_lignes.where('factureId').equals(factureId).toArray();
-      this.lignesBL = blLignes.map(blLigne => {
-        const factLigne = factureLignes.find(fl => fl.conditionnementId === blLigne.conditionnementId);
-        return {
-          blLigneId: blLigne.id,
-          conditionnementId: blLigne.conditionnementId,
-          quantiteFacturee: factLigne ? factLigne.quantite : 0,
-          lotId: blLigne.lotId || ''
-        };
-      });
-      this.factureCourante = facture;
+      const res = await this._chargerLignesBL(factureId);
+      if (!res) return;
+      this.lignesBL = res.lignes;
+      this.factureCourante = res.facture;
       this.blEnCreation = false;
       this.factureBLOpen = true;
     },
+    ajouterLotBL(ligne) {
+      ligne.lots.push({ lotId: '', quantite: 0 });
+    },
+    supprimerLotBL(ligne, idx) {
+      if (ligne.lots.length > 1) ligne.lots.splice(idx, 1);
+    },
+    resteAVentiler(ligne) {
+      const sum = (ligne.lots || []).reduce((s, l) => s + (l.quantite || 0), 0);
+      return ligne.quantiteFacturee - sum;
+    },
     async enregistrerBL() {
-      for (let ligne of this.lignesBL) {
-        if (!ligne.lotId) {
-          alert('Veuillez sélectionner un lot pour chaque ligne');
+      for (const ligne of this.lignesBL) {
+        if (!ligne.lots || ligne.lots.length === 0) {
+          alert(`Aucun lot sélectionné pour ${this.getConditionnementNom(ligne.conditionnementId)}`);
+          return;
+        }
+        for (const lot of ligne.lots) {
+          if (!lot.lotId) {
+            alert(`Veuillez sélectionner un lot pour chaque ligne (${this.getConditionnementNom(ligne.conditionnementId)})`);
+            return;
+          }
+          if (!lot.quantite || lot.quantite <= 0) {
+            alert(`Quantité invalide pour ${this.getConditionnementNom(ligne.conditionnementId)}`);
+            return;
+          }
+        }
+        if (this.resteAVentiler(ligne) !== 0) {
+          alert(`La somme des quantités par lot doit être égale à ${ligne.quantiteFacturee} pour ${this.getConditionnementNom(ligne.conditionnementId)}`);
           return;
         }
       }
       try {
-        for (let ligne of this.lignesBL) {
-          await apiService.modifier('bl_lignes', ligne.blLigneId, { lotId: ligne.lotId }, { audit: true });
+        const blId = this.factureCourante.bonLivraisonId;
+        await db.bl_lignes.where('blId').equals(blId).delete();
+        for (const ligne of this.lignesBL) {
+          for (const lot of ligne.lots) {
+            await apiService.ajouter('bl_lignes', {
+              id: crypto.randomUUID(),
+              blId,
+              lotId: lot.lotId,
+              conditionnementId: ligne.conditionnementId,
+              quantiteLivree: lot.quantite
+            });
+          }
         }
         await apiService.modifier('factures', this.factureCourante.id, { blSelectionne: true }, { audit: true });
         await this.chargerDonnees();
@@ -1263,22 +1409,29 @@ export default {
             siteDestination: null
           });
         }
-        // Créer les consignations pour les conditionnements avec retour possible
+        // Créer UNE SEULE consignation par conditionnement (regrouper multi-lots)
+        const factureLignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
+        const qteParCond = {};
         for (let ligne of blLignes) {
           const cond = this.conditionnements.find(c => c.id === ligne.conditionnementId);
-          if (cond && cond.retour_possible) {
-            await apiService.ajouter('consignations', {
-              id: crypto.randomUUID(),
-              factureId: facture.id,
-              clientId: facture.clientId,
-              conditionnementId: ligne.conditionnementId,
-              quantite_attendue: ligne.quantiteLivree,
-              quantite_retournee: 0,
-              dateLivraison: this.dateLivraison,
-              dateDernierRetour: null,
-              statut: 'en_attente'
-            });
+          const factLigne = factureLignes.find(fl => fl.conditionnementId === ligne.conditionnementId);
+          if (cond && cond.retour_possible && factLigne && factLigne.retourAttendu) {
+            const cId = ligne.conditionnementId;
+            qteParCond[cId] = (qteParCond[cId] || 0) + (ligne.quantiteLivree || 0);
           }
+        }
+        for (const [condId, qte] of Object.entries(qteParCond)) {
+          await apiService.ajouter('consignations', {
+            id: crypto.randomUUID(),
+            factureId: facture.id,
+            clientId: facture.clientId,
+            conditionnementId: condId,
+            quantite_attendue: qte,
+            quantite_retournee: 0,
+            dateLivraison: this.dateLivraison,
+            dateDernierRetour: null,
+            statut: 'en_attente'
+          });
         }
         await this.chargerDonnees();
         if (facture.echeance === 'livraison' && facture.statutPaiement !== 'payée') {
@@ -1365,7 +1518,7 @@ export default {
         if (stock.quantite < 0) stock.quantite = 0;
         await db.stocks.update(stock.id, stock);
         try {
-          await apiService.api.put('/api/stocks/update', {
+          await apiService.api.put('/stocks/update', {
             siteId, lotId, conditionnementId,
             quantite: stock.quantite
           });
@@ -1380,7 +1533,7 @@ export default {
         };
         await db.stocks.add(newStock);
         try {
-          await apiService.api.post('/api/stocks', newStock);
+          await apiService.api.post('/stocks', newStock);
         } catch (error) {
           console.error("Erreur création serveur", error);
         }
@@ -1646,7 +1799,10 @@ export default {
       const sousTotal = lignes.reduce((acc, l) => acc + l.prixTotal, 0);
       const remise = facture.remiseType === 'percent' ? `${facture.remise}%` : `${facture.remiseMontant} ${facture.devise}`;
       const totalHT = facture.totalHT;
-      const lignesHtml = lignes.map(l => `<tr><td>${this.getConditionnementNom(l.conditionnementId)}</td><td>${l.quantite}</td><td>${this.formatMontant(l.prixUnitaire, facture.devise)}</td><td>${this.formatMontant(l.prixTotal, facture.devise)}</td></tr>`).join('');
+      const lignesHtml = lignes.map(l => {
+        const nom = l.libelle || this.getConditionnementNom(l.conditionnementId);
+        return `<tr><td>${nom}</td><td>${l.quantite}</td><td>${this.formatMontant(l.prixUnitaire, facture.devise)}</td><td>${this.formatMontant(l.prixTotal, facture.devise)}</td></tr>`;
+      }).join('');
       const conditionsPaiement = facture.echeance === 'livraison' ? 'Paiement à la livraison' : `Paiement à ${facture.echeance}`;
       const client = this.clients.find(c => c.id === facture.clientId);
       const adresseFacturation = facture.adresseFacturationSnapshot ||

@@ -87,22 +87,19 @@ FICHIERS = {
     'stocks_fournitures': os.path.join(DATA_FOLDER, 'stocks_fournitures.json'),
     'mouvements_fournitures': os.path.join(DATA_FOLDER, 'mouvements_fournitures.json'),
 
-    # Nouvelles tables conditionnements & fournitures
-    'conditionnements': os.path.join(DATA_FOLDER, 'conditionnements.json'),
-    'articles_fourniture': os.path.join(DATA_FOLDER, 'articles_fourniture.json'),
-    'conditionnement_composants': os.path.join(DATA_FOLDER, 'conditionnement_composants.json'),
-    'stocks_fournitures': os.path.join(DATA_FOLDER, 'stocks_fournitures.json'),
-    'mouvements_fournitures': os.path.join(DATA_FOLDER, 'mouvements_fournitures.json'),
 
-    # Nouvelles tables conditionnements & fournitures
-    'conditionnements': os.path.join(DATA_FOLDER, 'conditionnements.json'),
-    'articles_fourniture': os.path.join(DATA_FOLDER, 'articles_fourniture.json'),
-    'conditionnement_composants': os.path.join(DATA_FOLDER, 'conditionnement_composants.json'),
-    'stocks_fournitures': os.path.join(DATA_FOLDER, 'stocks_fournitures.json'),
-    'mouvements_fournitures': os.path.join(DATA_FOLDER, 'mouvements_fournitures.json'),
+
+
 
     # Manuel utilisateur
     'manuel': os.path.join(DATA_FOLDER, 'manuel.json'),
+
+    # Consignations (retours bidons)
+    'consignations': os.path.join(DATA_FOLDER, 'consignations.json'),
+
+    # Transferts fournitures
+    'transferts_fournitures': os.path.join(DATA_FOLDER, 'transferts_fournitures.json'),
+    'transfert_fourniture_lignes': os.path.join(DATA_FOLDER, 'transfert_fourniture_lignes.json'),
 
     # Nouvelles tables carburant & emballage
     'carburant_types': os.path.join(DATA_FOLDER, 'carburant_types.json'),
@@ -110,6 +107,8 @@ FICHIERS = {
     'carburant_utilisations': os.path.join(DATA_FOLDER, 'carburant_utilisations.json'),
     'carburant_stocks': os.path.join(DATA_FOLDER, 'carburant_stocks.json'),
     'carburant_mouvements': os.path.join(DATA_FOLDER, 'carburant_mouvements.json'),
+    'transferts_carburant': os.path.join(DATA_FOLDER, 'transferts_carburant.json'),
+    'transfert_carburant_lignes': os.path.join(DATA_FOLDER, 'transfert_carburant_lignes.json'),
     'emballage_types': os.path.join(DATA_FOLDER, 'emballage_types.json'),
     'emballage_stocks': os.path.join(DATA_FOLDER, 'emballage_stocks.json'),
     'emballage_mouvements': os.path.join(DATA_FOLDER, 'emballage_mouvements.json'),
@@ -193,6 +192,11 @@ STRUCTURES_PAR_DEFAUT = {
     'carburant_utilisations': [],
     'carburant_stocks': [],
     'carburant_mouvements': [],
+    'transferts_carburant': [],
+    'transfert_carburant_lignes': [],
+    'transferts_fournitures': [],
+    'transfert_fourniture_lignes': [],
+    'consignations': [],
     'production_consommation_carburant': [],
     'emballage_types': [],
     'emballage_stocks': [],
@@ -351,18 +355,19 @@ def update_stock_by_keys():
     data = request.json
     site_id = data.get('siteId')
     lot_id = data.get('lotId')
-    type_id = data.get('typeContenantId')
+    type_id = data.get('conditionnementId') or data.get('typeContenantId')
     if not (site_id and lot_id and type_id):
-        return jsonify({'erreur': 'siteId, lotId et typeContenantId requis'}), 400
+        return jsonify({'erreur': 'siteId, lotId et conditionnementId requis'}), 400
 
     stocks = lire_fichier('stocks')
     if stocks is None:
         return jsonify({'erreur': 'Fichier stocks non trouvé'}), 404
 
     for stock in stocks:
+        stock_cond = stock.get('conditionnementId') or stock.get('typeContenantId')
         if (stock.get('siteId') == site_id and
             stock.get('lotId') == lot_id and
-            stock.get('typeContenantId') == type_id):
+            stock_cond == type_id):
             stock.update(data)
             stock['date_modification'] = datetime.now().isoformat()
             if ecrire_fichier('stocks', stocks):
@@ -374,7 +379,7 @@ def update_stock_by_keys():
         'id': str(uuid.uuid4()),
         'siteId': site_id,
         'lotId': lot_id,
-        'typeContenantId': type_id,
+        'conditionnementId': type_id,
         'quantite': data.get('quantite', 0),
         'date_creation': datetime.now().isoformat()
     }

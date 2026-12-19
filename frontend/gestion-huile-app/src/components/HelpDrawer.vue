@@ -24,7 +24,7 @@
       </header>
 
       <!-- Contenu -->
-      <div class="help-body">
+      <div class="help-body" ref="helpBody">
         <!-- Mode lecture : rendu Markdown -->
         <div v-if="helpState.mode === 'lecture'" class="help-article">
           <div v-if="chargement" class="text-center text-muted py-5">
@@ -44,7 +44,7 @@
               <span v-if="articleParent"> › {{ articleParent.titre }}</span>
             </nav>
             <h3>{{ articleCourant.titre }}</h3>
-            <div v-html="articleCourantHtml" class="markdown-body"></div>
+            <div v-html="articleCourantHtml" class="markdown-body" @click="onClickArticleHtml"></div>
             <div class="mt-4 d-flex gap-2">
               <button class="btn btn-sm btn-outline-secondary" @click="allerIndex">
                 <i class="bi bi-list"></i> Tous les articles
@@ -73,10 +73,11 @@
 </template>
 
 <script>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { marked } from 'marked';
 import { db } from '../db';
 import { helpState, fermerAide, editerAide } from '../services/helpService';
+import { getUserPermissions } from '../utils/permissions';
 import AideEditeur from './AideEditeur.vue';
 
 export default {
@@ -85,15 +86,23 @@ export default {
   setup() {
     const chargement = ref(false);
     const articleCourant = ref(null);
+    const helpBody = ref(null);
     const articleParent = ref(null);
     const tousArticles = ref([]);
 
-    const currentUser = () => JSON.parse(localStorage.getItem('currentUser') || '{}');
+    const peutEditer = ref(false);
 
-    const peutEditer = computed(() => {
-      const perms = currentUser().permissions || {};
-      return perms.manuel === 'ecriture';
-    });
+    async function majPeutEditer() {
+      const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      if (!user || !user.id) { peutEditer.value = false; return; }
+      try {
+        const perms = await getUserPermissions(user);
+        peutEditer.value = perms.manuel === 'ecriture';
+      } catch (e) {
+        console.error('[HelpDrawer] Erreur permissions:', e);
+        peutEditer.value = false;
+      }
+    }
 
     const articleCourantHtml = computed(() => {
       if (!articleCourant.value) return '';
@@ -128,6 +137,10 @@ export default {
         }
       } finally {
         chargement.value = false;
+        await nextTick();
+        if (helpBody.value) {
+          helpBody.value.scrollTop = 0;
+        }
       }
     }
 
@@ -136,6 +149,7 @@ export default {
     }
 
     function allerIndex() {
+      helpState.topic = null;
       chargerArticle(null);
     }
 
@@ -162,15 +176,29 @@ export default {
       }
     });
 
-    watch(() => helpState.ouvert, (ouvert) => {
-      if (ouvert && helpState.mode === 'lecture') {
-        chargerArticle(helpState.topic);
+    watch(() => helpState.ouvert, async (ouvert) => {
+      if (ouvert) {
+        await majPeutEditer();
+        if (helpState.mode === 'lecture') chargerArticle(helpState.topic);
       }
     });
 
     onMounted(() => {
       chargerTousArticles();
+      majPeutEditer();
     });
+
+    function onClickArticleHtml(event) {
+      const link = event.target.closest('a');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      event.preventDefault();
+      const topic = href.slice(1);
+      if (!topic) return;
+      helpState.topic = topic;
+      // Le watcher sur helpState.topic déclenche chargerArticle(topic)
+    }
 
     return {
       helpState,
@@ -184,6 +212,8 @@ export default {
       editerArticleCourant,
       retourLecture,
       onArticleEnregistre,
+      onClickArticleHtml,
+      helpBody,
     };
   },
 };

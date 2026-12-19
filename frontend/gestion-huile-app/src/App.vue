@@ -132,6 +132,10 @@
             </div>
           </router-link>
 
+          <a href="#" class="footer-icon-btn" @click.prevent="ouvrirManuel" title="Manuel d'utilisation">
+            <i class="bi bi-book"></i>
+          </a>
+
           <router-link to="/messages" class="footer-icon-btn" @click="closeMobileSidebar" title="Messagerie">
             <i class="bi bi-envelope"></i>
             <span v-if="nbMessagesNonLus > 0" class="badge-unread">{{ nbMessagesNonLus }}</span>
@@ -165,15 +169,20 @@
         <router-view @login-success="handleLogin" />
       </div>
     </main>
+
+    <HelpDrawer />
   </div>
 </template>
 
 <script>
 import { getRolePermissions, getUserPermissions } from './utils/permissions';
 import notificationService from './services/notificationService';
+import HelpDrawer from './components/HelpDrawer.vue';
+import { ouvrirAide } from './services/helpService';
 
 export default {
   name: 'App',
+  components: { HelpDrawer },
   data() {
     return {
       currentUser: null,
@@ -270,6 +279,9 @@ export default {
       this.currentUser = null;
       this.permissionsCache = {};
       this.$router.push('/login');
+    },
+    ouvrirManuel() {
+      ouvrirAide(null);
     },
     async rafraichirCompteurMessages() {
       if (!this.currentUser || !this.currentUser.id) {

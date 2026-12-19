@@ -1771,6 +1771,19 @@ export default {
             alert('Veuillez remplir tous les champs obligatoires');
             return;
         }
+        // Validation des détails d'affectation stock
+        if (this.mouvementForm.affectationStock === 'carburant') {
+            if (!this.mouvementForm.carburant_type_id) { alert('Type de carburant obligatoire'); return; }
+            if (!this.mouvementForm.site_id) { alert('Site de stockage obligatoire'); return; }
+            if (!this.mouvementForm.quantite_carburant || this.mouvementForm.quantite_carburant <= 0) { alert('Quantité de carburant obligatoire'); return; }
+        }
+        if (this.mouvementForm.affectationStock === 'emballage') {
+            if (!this.mouvementForm.site_id) { alert('Site de stockage obligatoire'); return; }
+            if (!this.mouvementForm.fournitureLignes || this.mouvementForm.fournitureLignes.length === 0) { alert('Ajoutez au moins une ligne d\'article'); return; }
+            for (const ligne of this.mouvementForm.fournitureLignes) {
+                if (!ligne.article_id || !ligne.quantite || ligne.quantite <= 0) { alert('Chaque ligne doit avoir un article et une quantité > 0'); return; }
+            }
+        }
         if (this.mouvementForm.type === 'sortie' && !this.mouvementForm.estBrouillon) {
             if (!this.verifierSoldeSuffisant(montantOrigine, this.mouvementForm.date)) {
                 alert('Solde insuffisant à la date spécifiée pour effectuer cette sortie.');

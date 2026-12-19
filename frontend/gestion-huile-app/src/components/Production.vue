@@ -1,6 +1,6 @@
 <template>
   <div class="container-fluid">
-    <h2 class="mb-4" style="color: #ED1C24;">Gestion de la production</h2>
+    <h2 class="mb-4" style="color: #ED1C24;">Gestion de la production <HelpLink topic="production" /></h2>
 
     <!-- Onglets -->
     <ul class="nav nav-tabs mb-3">
@@ -33,7 +33,7 @@
     <!-- ══════════ ONGLET SAISIE ══════════ -->
     <div v-show="ongletActif === 'saisie'">
       <div class="card mb-4">
-        <div class="card-header"><i class="bi bi-calendar-week"></i> Choisir une semaine de production</div>
+        <div class="card-header"><i class="bi bi-calendar-week"></i> Choisir une semaine de production <HelpLink topic="production.saisie" /></div>
         <div class="card-body">
           <select class="form-select" v-model="semaineSelectionnee" @change="onSemaineChange">
             <option v-for="s in semainesDisponibles" :key="s.dateDebut" :value="s.dateDebut">{{ s.label }}</option>
@@ -43,7 +43,7 @@
 
       <div v-if="semaineEnCours" class="card mb-4" ref="formulaireProduction">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-list-check"></i> Suivi quotidien — semaine du {{ formatDate(semaineEnCours.dateDebut) }}</span>
+          <span><i class="bi bi-list-check"></i> Suivi quotidien — semaine du {{ formatDate(semaineEnCours.dateDebut) }} <HelpLink topic="production.saisie" /></span>
           <span class="badge" :class="joursRemplis === joursSuivi.length ? 'bg-success' : 'bg-secondary'">
             {{ joursRemplis }}/{{ joursSuivi.length }} jours
           </span>
@@ -161,7 +161,7 @@
 
       <div v-if="semaineEnCours" class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-box-seam"></i> Production de la semaine</span>
+          <span><i class="bi bi-box-seam"></i> Production de la semaine <HelpLink topic="production.saisie" /></span>
           <div class="d-flex gap-2 align-items-center">
             <span class="badge bg-secondary">{{ lots.length }} lot(s)</span>
             <button type="button" class="btn btn-sm btn-primary" @click="ajouterLot">
@@ -248,7 +248,7 @@
     <div v-show="ongletActif === 'historique'">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-list"></i> Historique des semaines de production</span>
+          <span><i class="bi bi-list"></i> Historique des semaines de production <HelpLink topic="production.historique" /></span>
           <div>
             <label class="me-2">Année :</label>
             <select class="form-select w-auto d-inline-block" v-model="anneeHistorique" @change="mettreAJourHistorique">
@@ -304,7 +304,7 @@
     <div v-show="ongletActif === 'taux'">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-graph-up"></i> Taux global par semaine de récolte</span>
+          <span><i class="bi bi-graph-up"></i> Taux global par semaine de récolte <HelpLink topic="production.taux-global" /></span>
           <div>
             <label class="me-2">Année :</label>
             <select class="form-select w-auto d-inline-block" v-model="anneeSuiviTaux" @change="calculerSuiviTauxGlobal">
@@ -356,7 +356,7 @@
     <div v-show="ongletActif === 'mensuel'">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-calendar-month"></i> Récapitulatif mensuel</span>
+          <span><i class="bi bi-calendar-month"></i> Récapitulatif mensuel <HelpLink topic="production.recap-mensuel" /></span>
           <div>
             <label class="me-2">Année :</label>
             <select class="form-select w-auto d-inline-block" v-model="anneeRecap" @change="calculerRecapMensuel">
@@ -440,9 +440,11 @@
 <script>
 import { db } from '../db';
 import apiService from '../services/api';
+import HelpLink from './HelpLink.vue';
 
 export default {
   name: 'Production',
+  components: { HelpLink },
   data() {
     return {
       ongletActif: 'saisie',
@@ -793,6 +795,11 @@ export default {
               await this.modifierStock(this.siteProductionId, a.lotId, cond.id, -q);
             }
           }
+          // 1-bis. Supprimer les anciens mouvements fournitures de production
+          const oldFournMvts = await db.mouvements_fournitures
+            .filter(fm => fm.source === 'production' && fm.reference_id === sd.id)
+            .toArray();
+          for (const fm of oldFournMvts) await db.mouvements_fournitures.delete(fm.id);
           // 2. Reversal carburant : remettre en stock + supprimer les anciens carburant_mouvements
           const oldCarbMvts = await db.carburant_mouvements
             .filter(cm => cm.source === 'production' && cm.reference_id === sd.id)
@@ -858,7 +865,21 @@ export default {
             await this.modifierStock(this.siteProductionId, lR.id, cond.id, ligne.quantite);
             mouvementLignes.push({ lotId: lR.id, conditionnementId: cond.id, quantite: ligne.quantite });
             const comps = this.conditionnementComposants.filter(c => c.conditionnement_id === cond.id);
-            for (const cp of comps) await this.ajusterStockFourniture(cp.article_fourniture_id, this.siteProductionId, -ligne.quantite * cp.quantite);
+            for (const cp of comps) {
+              const qteConso = ligne.quantite * cp.quantite;
+              await this.ajusterStockFourniture(cp.article_fourniture_id, this.siteProductionId, -qteConso);
+              await apiService.ajouter('mouvements_fournitures', {
+                id: crypto.randomUUID(),
+                type_id: cp.article_fourniture_id,
+                site_id: this.siteProductionId,
+                date: this.semaineEnCours.dateDebut,
+                type: 'sortie',
+                quantite: qteConso,
+                source: 'production',
+                reference_id: semaineId,
+                commentaire: `Consommation production (lot ${lot.numeroLot}, ${cond.nom})`
+              }, { audit: true });
+            }
           }
         }
         const mouvementId = await apiService.ajouter('mouvements', {
@@ -960,16 +981,40 @@ export default {
         const lp = await db.production_lot.where('semaineProdId').equals(id).toArray();
         const lignesPourTrace = [];
 
-        // 1. Reversal huile + fournitures (existant) + collecte pour trace
+        // 1. Reversal huile + fournitures + collecte pour trace
+        const fournLignesPourTrace = [];
         for (const l of lp) {
           if (l.conditionnementId) {
             const c = this.conditionnements.find(x => x.id === l.conditionnementId);
             const q = Math.round(l.volumeHuileL / (c?.capaciteL || 1));
             const comps = this.conditionnementComposants.filter(x => x.conditionnement_id === c.id);
-            for (const cp of comps) await this.ajusterStockFourniture(cp.article_fourniture_id, this.siteProductionId, q * cp.quantite);
+            for (const cp of comps) {
+              const qteRetour = q * cp.quantite;
+              await this.ajusterStockFourniture(cp.article_fourniture_id, this.siteProductionId, qteRetour);
+              fournLignesPourTrace.push({ article_id: cp.article_fourniture_id, quantite: qteRetour });
+            }
             await this.modifierStock(this.siteProductionId, l.lotId, c.id, -q);
             lignesPourTrace.push({ lotId: l.lotId, conditionnementId: l.conditionnementId, quantite: q });
           }
+        }
+        // Supprimer les anciens mouvements fournitures de production
+        const oldFournMvts = await db.mouvements_fournitures
+          .filter(fm => fm.source === 'production' && fm.reference_id === id)
+          .toArray();
+        for (const fm of oldFournMvts) await db.mouvements_fournitures.delete(fm.id);
+        // Créer les mouvements d'annulation pour traçabilité
+        for (const fl of fournLignesPourTrace) {
+          await apiService.ajouter('mouvements_fournitures', {
+            id: crypto.randomUUID(),
+            type_id: fl.article_id,
+            site_id: this.siteProductionId,
+            date: new Date().toISOString().slice(0, 10),
+            type: 'entree',
+            quantite: fl.quantite,
+            source: 'production_annulee',
+            reference_id: id,
+            commentaire: `Annulation production semaine du ${semaine.dateDebut}`
+          }, { audit: true });
         }
 
         // 2. Reversal carburant : remettre en stock + tracer

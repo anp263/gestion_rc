@@ -3,7 +3,7 @@
     <!-- ========== HEADER ========== -->
     <div class="d-flex justify-content-between align-items-center mb-4 sticky-header flex-wrap gap-2">
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <h2 class="mb-0" style="color: #ED1C24;">Tableau de bord</h2>
+        <h2 class="mb-0" style="color: #ED1C24;">Tableau de bord <HelpLink topic="dashboard" /></h2>
         <div class="btn-group btn-group-sm ms-3" role="group">
           <button type="button" class="btn"
             :class="vueKPI === 'mois' ? 'btn-primary' : 'btn-outline-primary'"
@@ -558,9 +558,11 @@ import {
   calculerSoldeOuverture
 } from '../utils/financeUtils';
 import { getTauxPourDate } from '../utils/taux';
+import HelpLink from './HelpLink.vue';
 
 export default {
   name: 'Dashboard',
+  components: { HelpLink },
   data() {
     const maintenant = new Date();
     return {

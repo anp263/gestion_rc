@@ -35,20 +35,24 @@ export default {
   align-items: center;
   justify-content: center;
   margin-left: 0.35rem;
-  color: #ED1C24;
+  /* currentColor : prend la couleur du texte environnant.
+     → rouge dans un h2 rouge, blanc dans un card-header rouge, noir sur fond blanc */
+  color: currentColor;
   cursor: pointer;
   font-size: 0.95rem;
   vertical-align: middle;
-  transition: transform 0.15s, color 0.15s;
+  transition: transform 0.15s, opacity 0.15s;
   user-select: none;
+  opacity: 0.7;
 }
 .help-link:hover {
-  color: #b8171e;
+  opacity: 1;
   transform: scale(1.15);
 }
 .help-link:focus {
-  outline: 2px solid rgba(237, 28, 36, 0.3);
+  outline: 2px solid currentColor;
   outline-offset: 2px;
   border-radius: 50%;
+  opacity: 1;
 }
 </style>

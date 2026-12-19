@@ -4518,9 +4518,15 @@ async mounted() {
           }
 
           // Mettre à jour les budgets prévisionnels (optionnel)
-          const budgets = await db.budgets.where('poste').equals(ancienNom).toArray();
-          for (let b of budgets) {
-            await apiService.modifier('budgets', b.id, { poste: nouveauNom });
+          if (db.budgets) {
+            try {
+              const budgets = await db.budgets.where('poste').equals(ancienNom).toArray();
+              for (let b of budgets) {
+                await apiService.modifier('budgets', b.id, { poste: nouveauNom });
+              }
+            } catch (e) {
+              console.warn('Mise à jour budgets ignorée :', e);
+            }
           }
         }
       }

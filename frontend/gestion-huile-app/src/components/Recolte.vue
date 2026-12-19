@@ -1,6 +1,6 @@
 <template>
   <div class="container-fluid">
-    <h2 class="mb-4" style="color: #ED1C24;">Gestion des récoltes</h2>
+    <h2 class="mb-4" style="color: #ED1C24;">Gestion des récoltes <HelpLink topic="recolte" /></h2>
 
     <ul class="nav nav-tabs mb-3">
       <li class="nav-item">
@@ -42,7 +42,7 @@
 
       <div v-if="semaineEnCours" class="card mb-4" ref="formulaireRecolte">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-pencil-square"></i> Saisie — semaine du {{ formatDate(semaineEnCours.dateDebut) }}</span>
+          <span><i class="bi bi-pencil-square"></i> Saisie — semaine du {{ formatDate(semaineEnCours.dateDebut) }} <HelpLink topic="recolte.saisie" /></span>
           <span class="badge" :class="joursRemplis === lignesParJour.length ? 'bg-success' : 'bg-secondary'">
             {{ joursRemplis }}/{{ lignesParJour.length }} jours
           </span>
@@ -140,7 +140,7 @@
     <div v-show="ongletActif === 'historique'">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-list"></i> Historique des semaines de récolte</span>
+          <span><i class="bi bi-list"></i> Historique des semaines de récolte <HelpLink topic="recolte.historique" /></span>
           <div>
             <label class="me-2">Année :</label>
             <select class="form-select w-auto d-inline-block" v-model="anneeHistorique" @change="mettreAJourHistorique">
@@ -196,7 +196,7 @@
     <div v-show="ongletActif === 'parcelles'">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-geo-alt"></i> Suivi des parcelles</span>
+          <span><i class="bi bi-geo-alt"></i> Suivi des parcelles <HelpLink topic="recolte.parcelles" /></span>
           <div>
             <label class="me-2">Année :</label>
             <select class="form-select w-auto d-inline-block" v-model="anneeSuivi" @change="calculerSuiviParcelles">
@@ -240,7 +240,7 @@
     <div v-show="ongletActif === 'mensuel'">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-calendar-month"></i> Récapitulatif mensuel</span>
+          <span><i class="bi bi-calendar-month"></i> Récapitulatif mensuel <HelpLink topic="recolte.recap-mensuel" /></span>
           <div>
             <label class="me-2">Année :</label>
             <select class="form-select w-auto d-inline-block" v-model="anneeRecap" @change="calculerRecapMensuel">
@@ -334,9 +334,11 @@
 <script>
 import { db } from '../db';
 import apiService from '../services/api';
+import HelpLink from './HelpLink.vue';
 
 export default {
   name: 'Recolte',
+  components: { HelpLink },
   data() {
     return {
       ongletActif: 'saisie',

@@ -120,6 +120,23 @@ db.version(6).stores({
     transfert_carburant_lignes: 'id, transfertId, carburant_type_id, quantite, quantiteRecue',
 });
 
+// ==================== v7 : Transferts de fournitures ====================
+db.version(7).stores({
+    transferts_fournitures: 'id, numero, dateCreation, siteSource, siteDestination, statut, createurId, notes, dateConfirmation',
+    transfert_fourniture_lignes: 'id, transfertId, article_id, quantite, quantiteRecue',
+});
+
+// ==================== v8 : Table budgets (renommage postes) ====================
+db.version(8).stores({
+    budgets: 'id, poste, annee, mois',
+});
+
+// ==================== v7 : Transferts de fournitures ====================
+db.version(7).stores({
+    transferts_fournitures: 'id, numero, dateCreation, siteSource, siteDestination, statut, createurId, notes, dateConfirmation',
+    transfert_fourniture_lignes: 'id, transfertId, article_id, quantite, quantiteRecue',
+});
+
 // ==================== POPULATE : Données initiales ====================
 db.on('populate', async () => {
     console.log("Première ouverture de la base v4 – initialisation");
