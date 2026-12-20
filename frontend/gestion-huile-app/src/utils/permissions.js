@@ -39,13 +39,30 @@ export async function getRolePermissions(roleName) {
 
 const HIERARCHY = { aucun: 0, lecture: 1, ecriture: 2, ecriture_apres_cloture: 2 };
 
+// ✅ Alias : les appels historiques `clients` ou `factures` sont redirigés
+//    vers le module fusionné `clientsFactures`. Tous les appelants existants
+//    (Clients.vue, Factures.vue, router, etc.) continuent de fonctionner sans
+//    modification.
+const MODULE_ALIAS = {
+    clients: 'clientsFactures',
+    factures: 'clientsFactures'
+};
+
 /**
  * Vérifie si l'utilisateur possède au moins `level` sur `module`.
  */
 export async function hasPermission(user, module, level = 'lecture') {
     if (!user) return false;
     const perms = await getUserPermissions(user);
-    const userLevel = perms[module] || 'aucun';
+    const key = MODULE_ALIAS[module] || module;
+    let userLevel = perms[key] || 'aucun';
+    // Fallback legacy : si la nouvelle clé est absente, on regarde l'ancienne
+    if (userLevel === 'aucun' && MODULE_ALIAS[module]) {
+        const legacy = perms[module] || 'aucun';
+        if ((HIERARCHY[legacy] || 0) > (HIERARCHY[userLevel] || 0)) {
+            userLevel = legacy;
+        }
+    }
     return (HIERARCHY[userLevel] || 0) >= (HIERARCHY[level] || 1);
 }
 

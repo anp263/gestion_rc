@@ -3,33 +3,35 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <h2 class="mb-0" style="color: #ED1C24;">Ventes</h2>
-        <div class="btn-group btn-group-sm ms-3" role="group">
-          <button type="button" class="btn"
-            :class="vueKPI === 'mois' ? 'btn-primary' : 'btn-outline-primary'"
-            @click="vueKPI = 'mois'; chargerStats()">Mois</button>
-          <button type="button" class="btn"
-            :class="vueKPI === 'cumul' ? 'btn-primary' : 'btn-outline-primary'"
-            @click="vueKPI = 'cumul'; chargerStats()">Cumul</button>
-          <button type="button" class="btn"
-            :class="vueKPI === 'annee' ? 'btn-primary' : 'btn-outline-primary'"
-            @click="vueKPI = 'annee'; chargerStats()">Année</button>
-        </div>
-        <select v-if="vueKPI !== 'annee'" v-model="moisReference" class="form-select form-select-sm w-auto" @change="chargerStats">
-          <option v-for="m in optionsMois" :key="m.value" :value="m.value">{{ m.label }}</option>
-        </select>
-        <span class="text-muted ms-2">
-          <small v-if="vueKPI === 'mois'">Mois : {{ moisLabelComplet }}</small>
-          <small v-else-if="vueKPI === 'cumul'">Cumul jusqu'à : {{ moisLabelComplet }}</small>
-          <small v-else>Année complète</small>
-        </span>
+        <template v-if="onglet === 'stats'">
+          <div class="btn-group btn-group-sm ms-3" role="group">
+            <button type="button" class="btn"
+              :class="vueKPI === 'mois' ? 'btn-primary' : 'btn-outline-primary'"
+              @click="vueKPI = 'mois'; chargerStats()">Mois</button>
+            <button type="button" class="btn"
+              :class="vueKPI === 'cumul' ? 'btn-primary' : 'btn-outline-primary'"
+              @click="vueKPI = 'cumul'; chargerStats()">Cumul</button>
+            <button type="button" class="btn"
+              :class="vueKPI === 'annee' ? 'btn-primary' : 'btn-outline-primary'"
+              @click="vueKPI = 'annee'; chargerStats()">Année</button>
+          </div>
+          <select v-if="vueKPI !== 'annee'" v-model="moisReference" class="form-select form-select-sm w-auto" @change="chargerStats">
+            <option v-for="m in optionsMois" :key="m.value" :value="m.value">{{ m.label }}</option>
+          </select>
+          <span class="text-muted ms-2">
+            <small v-if="vueKPI === 'mois'">Mois : {{ moisLabelComplet }}</small>
+            <small v-else-if="vueKPI === 'cumul'">Cumul jusqu'à : {{ moisLabelComplet }}</small>
+            <small v-else>Année complète</small>
+          </span>
+        </template>
       </div>
       <div class="btn-group btn-group-sm" role="group">
         <button class="btn"
           :class="deviseAffichage === 'CDF' ? 'btn-primary' : 'btn-outline-primary'"
-          @click="deviseAffichage = 'CDF'; chargerStats()">CDF</button>
+          @click="deviseAffichage = 'CDF'">CDF</button>
         <button class="btn"
           :class="deviseAffichage === 'USD' ? 'btn-primary' : 'btn-outline-primary'"
-          @click="deviseAffichage = 'USD'; chargerStats()">USD</button>
+          @click="deviseAffichage = 'USD'">USD</button>
       </div>
     </div>
 
@@ -511,7 +513,7 @@
                   <td class="text-end">{{ formatPrix(m.prixL, suiviDevise) }} {{ suiviDevise }}/L</td>
                   <td class="text-end">{{ m.delai !== null ? m.delai + ' j' : '-' }}</td>
                   <td class="text-end" v-if="peutVoirBonus">
-                    {{ m.bonus !== null ? formatMontant(m.bonus, 'CDF') + ' CDF' : '-' }}
+                    {{ m.bonus !== null ? formatMontant(m.bonus, deviseAffichage) + ' ' + deviseAffichage : '-' }}
                   </td>
                   <td class="text-center">
                     <button class="btn btn-sm btn-outline-primary"
@@ -915,7 +917,6 @@
 
 <script>
 import { db } from '../db';
-import { getRolePermissions } from '../utils/permissions';
 import { getDatePaiementComplet } from '../utils/factureUtils';
 import { getTauxPourDate, totalPayeFacture, totalPayeFactureFromPaiements, convertToFactureCurrency } from '../utils/taux'; 
 import {
@@ -1048,8 +1049,12 @@ export default {
 
   computed: {
     isSuperviseur() {
+      // ✅ Tout accès à ventes (lecture OU écriture) = visibilité complète
+      //    sur les stats, tous les vendeurs, tous les suivis, tous les bonus.
+      //    La page Ventes est en consultation uniquement pour l'instant ;
+      //    le jour où elle aura des actions d'écriture, on discrimera.
       const perm = this.permissionsCache?.ventes;
-      return perm === 'ecriture';
+      return perm === 'lecture' || perm === 'ecriture';
     },
     peutVoirBonus() {
       return this.isSuperviseur || this.vendeurSuiviId === this.currentUser.id;
@@ -1226,8 +1231,10 @@ export default {
   watch: {
     // ✅ Recharge le bonus quand la devise d'affichage change (si onglet Bonus actif)
     deviseAffichage() {
-      if (this.onglet === 'bonus') this.chargerBonus();
+      if (this.onglet === 'stats') this.chargerStats();
+      else if (this.onglet === 'bonus') this.chargerBonus();
       else if (this.onglet === 'suivi') this.chargerSuivi();
+      else if (this.onglet === 'client') this.chargerClientsStats();
     },
     onglet(val) {
       this.detruireTousLesCharts();
@@ -1348,14 +1355,18 @@ export default {
     // CHARGEMENT PERMISSIONS + DONNÉES INITIALES
     // ============================================================
     async loadPermissions() {
-      this.permissionsCache = await getRolePermissions(this.currentUser.role) || {};
+      // ✅ Permissions PAR UTILISATEUR (nouveau système, aligné avec Caisses/Settings/Clients)
+      this.permissionsCache = this.currentUser.permissions || {};
     },
     async loadInitialData() {
       const utilisateurs = await db.utilisateurs.toArray();
       this.vendeurs = [];
       for (const u of utilisateurs) {
-        const perm = await getRolePermissions(u.role);
-        if (perm && (perm.clients === 'ecriture' || perm.clients === 'ecriture_apres_cloture')) {
+        // ✅ Un "vendeur" = utilisateur avec clientsFactures en écriture
+        //    (fallback legacy clients pour compat)
+        const p = u.permissions || {};
+        const level = p.clientsFactures || p.clients || 'aucun';
+        if (level === 'ecriture' || level === 'ecriture_apres_cloture') {
           this.vendeurs.push(u);
         }
       }
@@ -2157,94 +2168,137 @@ export default {
     // SUIVI VENDEUR
     // ============================================================
     async chargerSuivi() {
+      if (!this.vendeurSuiviId) { this.suiviMois = []; return; }
       const liste = [];
+      const today = new Date().toISOString().slice(0, 10);
+      const tauxJour = await getTauxPourDate(today);
+
       for (const mois of this.suiviMoisList) {
         const { debut, fin, label, moisStr } = mois;
         const [annee, moisNum] = moisStr.split('-').map(Number);
         const debutStr = debut.toISOString().slice(0, 10);
         const finStr = fin.toISOString().slice(0, 10);
 
+        // Devise du bonus pour ce vendeur sur cette année
+        const objBonusLRec = await db.objectifs_mensuels.where('annee').equals(annee)
+          .filter(o => o.domaine === 'BonusParLitre' && o.vendeur_id === this.vendeurSuiviId).first();
+        const objPrixMinRec = await db.objectifs_mensuels.where('annee').equals(annee)
+          .filter(o => o.domaine === 'BonusPrixMin' && o.vendeur_id === this.vendeurSuiviId).first();
+        const bonusDevise = objBonusLRec?.devise || objPrixMinRec?.devise || 'CDF';
+
+        // --- Facturation du mois (CA / Vol facturé) ---
         const facturesMois = await db.factures
           .where('date').between(debutStr, finStr, true, true)
           .and(f => f.vendeurId === this.vendeurSuiviId && !f.annulee)
           .toArray();
 
-        const today = new Date().toISOString().slice(0, 10);
         let caFacture = 0;
         let volFacture = 0;
         for (const f of facturesMois) {
-          caFacture += await this.convertirVersAffichage(f.totalHT, f.devise, this.suiviDevise, today);
+          // CA en deviseAffichage (taux du jour, comme partout)
+          caFacture += f.devise === this.deviseAffichage
+            ? f.totalHT
+            : (this.deviseAffichage === 'CDF' ? f.totalHT * tauxJour : f.totalHT / tauxJour);
           if (f.typeFacture !== 'autre') {
             const lignes = await db.facture_lignes.where('factureId').equals(f.id).toArray();
             for (const l of lignes) {
               const cond = this.conditionnements.find(c => c.id === l.conditionnementId);
-              if (cond) volFacture += l.quantite * cond.capaciteL;
+              if (cond) volFacture += (l.quantite || 0) * (cond.capaciteL || 0);
             }
           }
         }
 
+        // --- Encaissements du mois + Option A strict ---
         const paiementsMois = await db.mouvementsCaisse
           .where('date').between(debutStr, finStr, true, true)
           .and(m => m.type === 'entree' && m.status === 'validé')
           .toArray();
 
-        let caEncaisse = 0;
-        let volEncaisse = 0;
+        let caEncaisseAff = 0;         // Encaissement affiché (tous paiements)
+        let caEncaisseBonus = 0;       // Encaissement en bonusDevise (Option A strict)
+        let volEncaisse = 0;           // Volume entièrement payé
         let delaiSomme = 0;
         let nbPaye = 0;
+        const facturesTraitees = new Set();
+
         for (const p of paiementsMois) {
           if (!p.factureId) continue;
           const facture = await db.factures.get(p.factureId);
           if (!facture || facture.vendeurId !== this.vendeurSuiviId) continue;
 
-          const montantPaye = await convertToFactureCurrency(p.montant, p.devise, facture.devise, p.date);
-          caEncaisse += await this.convertirVersAffichage(montantPaye, facture.devise, this.suiviDevise, today);
+          // Encaissement affiché : tous paiements (taux du jour)
+          const montantPayeEnFacture = await convertToFactureCurrency(p.montant, p.devise, facture.devise, p.date);
+          caEncaisseAff += facture.devise === this.deviseAffichage
+            ? montantPayeEnFacture
+            : (this.deviseAffichage === 'CDF' ? montantPayeEnFacture * tauxJour : montantPayeEnFacture / tauxJour);
 
-          const dateComplet = await getDatePaiementComplet(p.factureId);
-          if (dateComplet) {
-            const delai = Math.round((new Date(dateComplet) - new Date(facture.date)) / (1000 * 3600 * 24));
-            delaiSomme += delai;
-            nbPaye++;
-          }
+          // Option A strict : on ne compte le CA bonus et le volume qu'une fois par facture
+          if (facturesTraitees.has(p.factureId)) continue;
+          facturesTraitees.add(p.factureId);
 
-          const facturePayee = await this.factureEstPayee(p.factureId);
-          if (facturePayee && facture.typeFacture !== 'autre') {
+          const tousPaiements = await db.mouvementsCaisse
+            .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
+            .toArray();
+          const totalPaye = await totalPayeFactureFromPaiements(tousPaiements, facture.devise);
+          if (totalPaye < facture.totalHT - 0.01) continue;
+
+          // Facture entièrement payée
+          caEncaisseBonus += facture.devise === bonusDevise
+            ? facture.totalHT
+            : await convertToFactureCurrency(facture.totalHT, facture.devise, bonusDevise, facture.date);
+
+          if (facture.typeFacture !== 'autre') {
             const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
             for (const l of lignes) {
               const cond = this.conditionnements.find(c => c.id === l.conditionnementId);
-              if (cond) volEncaisse += l.quantite * cond.capaciteL;
+              if (cond) volEncaisse += (l.quantite || 0) * (cond.capaciteL || 0);
             }
+          }
+
+          // Délai : dernier paiement - date facture
+          if (tousPaiements.length > 0) {
+            const dernier = tousPaiements.map(x => new Date(x.date)).sort((a, b) => b - a)[0];
+            const delai = Math.round((dernier - new Date(facture.date)) / (1000 * 3600 * 24));
+            if (delai >= 0) { delaiSomme += delai; nbPaye++; }
           }
         }
 
-        const prixL = volFacture > 0 ? caFacture / volFacture : 0;
+        const prixLFacture = volFacture > 0 ? caFacture / volFacture : 0;
         const delaiMoyen = nbPaye > 0 ? Math.round(delaiSomme / nbPaye) : null;
 
+        // Bonus calculé en bonusDevise puis converti pour affichage
         let bonus = null;
+        let bonusDeviseRow = bonusDevise;
         if (this.peutVoirBonus) {
-          const objVolMinArr = await this.getObjectif(annee, 'BonusVolumeMin', this.vendeurSuiviId);
-          const objPrixMinArr = await this.getObjectif(annee, 'BonusPrixMin', this.vendeurSuiviId);
-          const objBonusLArr = await this.getObjectif(annee, 'BonusParLitre', this.vendeurSuiviId);
-          const objVolMin = objVolMinArr[moisNum - 1] || 0;
-          const objPrixMin = objPrixMinArr[moisNum - 1] || 0;
-          const objBonusL = objBonusLArr[moisNum - 1] || 0;
-          if (volEncaisse >= objVolMin && prixL >= objPrixMin) {
-            bonus = (volEncaisse - objVolMin) * objBonusL;
-          } else {
-            bonus = 0;
+          const objVolMin = (await this.getObjectif(annee, 'BonusVolumeMin', this.vendeurSuiviId))[moisNum - 1] || 0;
+          const objPrixMin = objPrixMinRec?.donnees?.[moisNum - 1] || 0;
+          const objBonusL = objBonusLRec?.donnees?.[moisNum - 1] || 0;
+
+          const prixLBonus = volEncaisse > 0 ? caEncaisseBonus / volEncaisse : 0;
+          let bonusNative = 0;
+          if (volEncaisse >= objVolMin && prixLBonus >= objPrixMin) {
+            bonusNative = (volEncaisse - objVolMin) * objBonusL;
           }
+          // Conversion pour affichage dans deviseAffichage (taux du jour)
+          bonus = bonusDevise === this.deviseAffichage
+            ? bonusNative
+            : (bonusDevise === 'CDF' ? bonusNative / tauxJour : bonusNative * tauxJour);
         }
 
         liste.push({
           moisStr, label,
           caFacture, volFacture,
-          caEncaisse, volEncaisse,
-          prixL, delai: delaiMoyen, bonus
+          caEncaisse: caEncaisseAff,
+          volEncaisse,
+          prixL: prixLFacture,
+          delai: delaiMoyen,
+          bonus,
+          bonusDevise: bonusDeviseRow
         });
       }
       this.suiviMois = liste;
     },
-
+    
     async voirFacturesMois(suiviItem) {
       this.moisDetailMoisStr = suiviItem.moisStr;
       this.moisDetailLabel = suiviItem.label;
@@ -2506,6 +2560,9 @@ export default {
       const [annee] = this.moisReference.split('-').map(Number);
       const debutStr = `${annee}-01-01`;
       const finStr = `${annee}-12-31`;
+      const today = new Date().toISOString().slice(0, 10);
+      // ✅ Taux du JOUR (pas de la facture) pour la conversion vers deviseAffichage
+      const tauxJour = await getTauxPourDate(today);
 
       const factures = await db.factures
         .where('date').between(debutStr, finStr, true, true)
@@ -2536,31 +2593,30 @@ export default {
         const s = stats[f.clientId];
         s.nbFactures += 1;
 
-        // Q4 + Strategy A : taux du JOUR pour la conversion d'affichage,
-        // et totalPaye recalculé depuis les paiements bruts.
-        const today = new Date().toISOString().slice(0, 10);
-        const tauxAff = await getTauxPourDate(today);
-
+        // ✅ CA facturé : totalHT × taux du jour
         const caF = f.devise === this.deviseAffichage
           ? f.totalHT
-          : (this.deviseAffichage === 'CDF' ? f.totalHT * tauxAff : f.totalHT / tauxAff);
+          : (this.deviseAffichage === 'CDF' ? f.totalHT * tauxJour : f.totalHT / tauxJour);
         s.caFacture += caF;
 
+        // ✅ Strategy A : totalPaye recalculé depuis les paiements bruts, EN DEVISE FACTURE
         const paiements = await db.mouvementsCaisse
           .where({ factureId: f.id, type: 'entree', status: 'validé' })
           .toArray();
         const totalPaye = await totalPayeFactureFromPaiements(paiements, f.devise);
         const reste = Math.max(0, (f.totalHT || 0) - totalPaye);
+
+        // ✅ Conversion vers deviseAffichage au taux du jour
         const payeAff = f.devise === this.deviseAffichage
           ? totalPaye
-          : (this.deviseAffichage === 'CDF' ? totalPaye * tauxAff : totalPaye / tauxAff);
+          : (this.deviseAffichage === 'CDF' ? totalPaye * tauxJour : totalPaye / tauxJour);
         const resteAff = f.devise === this.deviseAffichage
           ? reste
-          : (this.deviseAffichage === 'CDF' ? reste * tauxAff : reste / tauxAff);
+          : (this.deviseAffichage === 'CDF' ? reste * tauxJour : reste / tauxJour);
         s.caEncaisse += payeAff;
         s.encours += resteAff;
 
-        // Volume
+        // Volume (indépendant de la devise)
         if (f.typeFacture !== 'autre') {
           const lignes = await db.facture_lignes.where('factureId').equals(f.id).toArray();
           for (const l of lignes) {
@@ -2569,7 +2625,7 @@ export default {
           }
         }
 
-        // Délai de paiement
+        // Délai de paiement (basé sur reste = 0 en devise facture)
         if (reste <= 0.01 && paiements.length > 0) {
           const datePaiement = paiements
             .map(p => new Date(p.date))
@@ -2582,7 +2638,7 @@ export default {
           }
         }
 
-        // Dernière activité
+        // Dernière activité (date, pas de devise)
         const dateFacture = new Date(f.date);
         if (!s.derniereActivite || dateFacture > new Date(s.derniereActivite)) {
           s.derniereActivite = f.date;
@@ -2622,6 +2678,7 @@ export default {
 
       // Enrichissement
       const today = new Date().toISOString().slice(0, 10);
+      const tauxJourGlobal = await getTauxPourDate(today);
       const facturesEnrichies = [];
       for (const f of factures) {
         const paiements = await db.mouvementsCaisse
@@ -2645,7 +2702,7 @@ export default {
         else if (totalPaye > 0) { statut = 'Partiel'; statutClass = 'bg-info text-dark'; }
 
         // Q4 : taux du JOUR pour la conversion d'affichage (cohérent avec Clients.vue)
-        const tauxJour = await getTauxPourDate(today);
+        const tauxJour = tauxJourGlobal;
         const totalAff = f.devise === this.deviseAffichage ? f.totalHT : (this.deviseAffichage === 'CDF' ? f.totalHT * tauxJour : f.totalHT / tauxJour);
         const payeAff = f.devise === this.deviseAffichage ? totalPaye : (this.deviseAffichage === 'CDF' ? totalPaye * tauxJour : totalPaye / tauxJour);
         const resteAff = f.devise === this.deviseAffichage ? reste : (this.deviseAffichage === 'CDF' ? reste * tauxJour : reste / tauxJour);
@@ -2657,12 +2714,13 @@ export default {
         });
       }
 
-      // CA par mois
+      // CA par mois — même taux que les cartes KPI (taux du jour) pour cohérence
       const caMensuel = Array(12).fill(0);
       for (const f of factures) {
         const moisIdx = new Date(f.date).getMonth();
-        const tauxJour = await getTauxPourDate(f.date);
-        const caF = f.devise === this.deviseAffichage ? f.totalHT : (this.deviseAffichage === 'CDF' ? f.totalHT * tauxJour : f.totalHT / tauxJour);
+        const caF = f.devise === this.deviseAffichage
+          ? f.totalHT
+          : (this.deviseAffichage === 'CDF' ? f.totalHT * tauxJour : f.totalHT / tauxJour);
         caMensuel[moisIdx] += caF;
       }
 
@@ -2757,62 +2815,76 @@ export default {
       const debutStr = debut.toISOString().slice(0, 10);
       const finStr = fin.toISOString().slice(0, 10);
 
-      // ✅ Charge les paiements du mois UNE SEULE FOIS (évite de refaire la requête par vendeur)
+      const tauxJour = await getTauxPourDate(new Date().toISOString().slice(0, 10));
+
+      // Paiements du mois chargés UNE fois (indépendants du vendeur)
       const paiementsMois = await db.mouvementsCaisse
         .where('date').between(debutStr, finStr, true, true)
         .and(m => m.type === 'entree' && m.status === 'validé')
         .toArray();
 
-      // ✅ Taux du jour (pour la conversion d'affichage)
-      const tauxJour = await getTauxPourDate(new Date().toISOString().slice(0, 10));
-
       for (const vendeur of this.vendeurs) {
-        let caEncaisseCDF = 0;   // ✅ toujours en CDF (canonique bonus)
+        // ✅ Lire la devise des objectifs Bonus* de ce vendeur
+        const objVolMinRec = await db.objectifs_mensuels.where('annee').equals(annee)
+          .filter(o => o.domaine === 'BonusVolumeMin' && o.vendeur_id === vendeur.id).first();
+        const objPrixMinRec = await db.objectifs_mensuels.where('annee').equals(annee)
+          .filter(o => o.domaine === 'BonusPrixMin' && o.vendeur_id === vendeur.id).first();
+        const objBonusLRec = await db.objectifs_mensuels.where('annee').equals(annee)
+          .filter(o => o.domaine === 'BonusParLitre' && o.vendeur_id === vendeur.id).first();
+
+        const objVolMin = objVolMinRec?.donnees?.[mois - 1] || 0;
+        const objPrixMin = objPrixMinRec?.donnees?.[mois - 1] || 0;
+        const objBonusL = objBonusLRec?.donnees?.[mois - 1] || 0;
+        // ✅ Devise du bonus = devise de l'objectif (fallback CDF)
+        const bonusDevise = objBonusLRec?.devise || objPrixMinRec?.devise || 'CDF';
+
+        // ✅ Option A strict : on ne compte que les factures ENTIÈREMENT payées
+        //    attribuées au mois où leur dernier paiement est arrivé.
+        let caEncaisseBonus = 0;   // en bonusDevise
         let volEncaisse = 0;
-        const facturesTraitees = new Set();   // ✅ évite de compter 2x une facture multi-paiements
+        const facturesTraitees = new Set();
 
         for (const p of paiementsMois) {
           if (!p.factureId) continue;
           const facture = await db.factures.get(p.factureId);
           if (!facture || facture.vendeurId !== vendeur.id) continue;
+          if (facturesTraitees.has(p.factureId)) continue;
+          facturesTraitees.add(p.factureId);
 
-          // ✅ Strategy A : convertit le paiement en CDF au taux de SA date
-          caEncaisseCDF += await convertToFactureCurrency(p.montant, p.devise, 'CDF', p.date);
+          const tousPaiements = await db.mouvementsCaisse
+            .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
+            .toArray();
+          const totalPaye = await totalPayeFactureFromPaiements(tousPaiements, facture.devise);
+          if (totalPaye < facture.totalHT - 0.01) continue;   // ← Option A strict
 
-          // ✅ Traite chaque facture UNE seule fois pour le volume
-          if (!facturesTraitees.has(p.factureId)) {
-            facturesTraitees.add(p.factureId);
-            const tousPaiements = await db.mouvementsCaisse
-              .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
-              .toArray();
-            const totalPaye = await totalPayeFactureFromPaiements(tousPaiements, facture.devise);
-            if (totalPaye >= facture.totalHT - 0.01 && facture.typeFacture !== 'autre') {
-              const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
-              for (const l of lignes) {
-                const cond = this.conditionnements.find(c => c.id === l.conditionnementId);
-                if (cond) volEncaisse += (l.quantite || 0) * (cond.capaciteL || 0);
-              }
+          // Facture entièrement payée → on compte son totalHT converti au taux de la FACTURE
+          caEncaisseBonus += facture.devise === bonusDevise
+            ? facture.totalHT
+            : await convertToFactureCurrency(facture.totalHT, facture.devise, bonusDevise, facture.date);
+
+          if (facture.typeFacture !== 'autre') {
+            const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
+            for (const l of lignes) {
+              const cond = this.conditionnements.find(c => c.id === l.conditionnementId);
+              if (cond) volEncaisse += (l.quantite || 0) * (cond.capaciteL || 0);
             }
           }
         }
 
-        const prixLCDF = volEncaisse > 0 ? caEncaisseCDF / volEncaisse : 0;   // CDF/L
+        const prixLBonus = volEncaisse > 0 ? caEncaisseBonus / volEncaisse : 0;   // bonusDevise/L
 
-        // Objectifs (stockés en CDF/L par Settings)
-        const objVolMinArr = await this.getObjectif(annee, 'BonusVolumeMin', vendeur.id);
-        const objPrixMinArr = await this.getObjectif(annee, 'BonusPrixMin', vendeur.id);
-        const objBonusLArr = await this.getObjectif(annee, 'BonusParLitre', vendeur.id);
-        const objVolMin = objVolMinArr[mois - 1] || 0;
-        const objPrixMin = objPrixMinArr[mois - 1] || 0;   // CDF/L
-        const objBonusL = objBonusLArr[mois - 1] || 0;     // CDF/L
-
-        let bonusCDF = 0;
-        if (volEncaisse >= objVolMin && prixLCDF >= objPrixMin) {
-          bonusCDF = (volEncaisse - objVolMin) * objBonusL;   // (L) × (CDF/L) = CDF
+        let bonus = 0;
+        if (volEncaisse >= objVolMin && prixLBonus >= objPrixMin) {
+          bonus = (volEncaisse - objVolMin) * objBonusL;   // bonusDevise
         }
 
-        // ✅ Conversion pour l'affichage dans la devise choisie (taux du jour)
-        const conv = (x) => this.deviseAffichage === 'CDF' ? x : x / tauxJour;
+        // ✅ Conversion pour affichage dans deviseAffichage (taux du jour)
+        const conv = (x) => {
+          if (bonusDevise === this.deviseAffichage) return x;
+          if (bonusDevise === 'CDF' && this.deviseAffichage === 'USD') return x / tauxJour;
+          if (bonusDevise === 'USD' && this.deviseAffichage === 'CDF') return x * tauxJour;
+          return x;
+        };
 
         let primeExistante = null;
         if (vendeur.travailleur_id) {
@@ -2825,14 +2897,11 @@ export default {
           id: vendeur.id,
           nom: vendeur.nom,
           travailleur_id: vendeur.travailleur_id || null,
-          caEncaisse: conv(caEncaisseCDF),
+          caEncaisse: conv(caEncaisseBonus),
           volEncaisse,
-          prixL: conv(prixLCDF),
-          bonus: conv(bonusCDF),
-          // Valeurs canoniques conservées pour info
-          caEncaisseCDF,
-          prixLCDF,
-          bonusCDF,
+          prixL: conv(prixLBonus),
+          bonus: conv(bonus),
+          bonusDevise,
           primeExistante: !!primeExistante,
           primePayee: primeExistante ? primeExistante.payee : false
         });
@@ -2863,7 +2932,7 @@ export default {
           <td style="text-align:right">${this.formatVolume(m.volEncaisse)}</td>
           <td style="text-align:right">${this.formatPrix(m.prixL, this.suiviDevise)}</td>
           <td style="text-align:right">${m.delai !== null ? m.delai + ' j' : '-'}</td>
-          ${this.peutVoirBonus ? `<td style="text-align:right">${m.bonus !== null ? this.formatMontant(m.bonus, 'CDF') : '-'}</td>` : ''}
+          ${this.peutVoirBonus ? `<td style="text-align:right">${m.bonus !== null ? this.formatMontant(m.bonus, this.suiviDevise) : '-'}</td>` : ''}
         </tr>
       `).join('');
       const html = `

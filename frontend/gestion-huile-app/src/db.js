@@ -193,13 +193,35 @@ db.on('populate', async () => {
         { id: crypto.randomUUID(), cle: 'comptes_tresorerie', valeur: { BQ1: '521500', CKI: '571200', CAI: '571100', CKA: '572100', 'CK$': '572200' } }
     ]);
 
-    // Utilisateur admin
+    // Utilisateur admin (permissions explicites — modèle per-user)
     await db.utilisateurs.add({
         id: crypto.randomUUID(),
         nom: 'Admin',
         login: 'admin',
         mot_de_passe: 'admin123',
-        role: 'superviseur'
+        role: 'superviseur',
+        permissions: {
+            recolte: 'ecriture',
+            production: 'ecriture',
+            stocks: 'ecriture',
+            clientsFactures: 'ecriture',
+            ventes: 'ecriture',
+            caisses: 'ecriture_apres_cloture',
+            budgets: 'ecriture',
+            analyse_couts: 'ecriture',
+            reglages: 'ecriture',
+            travailleurs: 'ecriture',
+            banque: 'ecriture',
+            manuel: 'ecriture'
+        },
+        groupes: {
+            admin: 'ecriture', production: 'ecriture', stock: 'ecriture',
+            ventes: 'ecriture', finance: 'ecriture', travailleurs: 'ecriture'
+        },
+        caissesAccessibles: { '*': 'ecriture' },
+        accesSites: {},
+        clientGroups: { '*': 'ecriture' },
+        travailleursDepartements: { '*': 'ecriture' }
     });
 });
 

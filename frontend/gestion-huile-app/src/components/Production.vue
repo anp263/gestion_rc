@@ -838,7 +838,7 @@ export default {
           for (const carb of jour.carburants) {
             if (carb.carburant_type_id && carb.quantite > 0) {
               await apiService.ajouter('production_consommation_carburant', { semaineProdId: semaineId, date: jour.date, carburant_type_id: carb.carburant_type_id, quantite: carb.quantite, utilisation_id: carb.utilisation_id });
-              await apiService.ajouter('carburant_mouvements', { id: crypto.randomUUID(), carburant_type_id: carb.carburant_type_id, site_id: this.siteProductionId, date: jour.date, type: 'sortie', quantite: carb.quantite, utilisation_id: carb.utilisation_id, source: 'production', reference_id: semaineId }, { audit: true });
+              await apiService.ajouter('carburant_mouvements', { id: crypto.randomUUID(), carburant_type_id: carb.carburant_type_id, site_id: this.siteProductionId, date: jour.date, dateCreation: new Date().toISOString(), type: 'sortie', quantite: carb.quantite, utilisation_id: carb.utilisation_id, source: 'production', reference_id: semaineId }, { audit: true });
               await this.ajusterStockCarburant(carb.carburant_type_id, this.siteProductionId, -carb.quantite);
             }
           }
@@ -872,19 +872,21 @@ export default {
                 id: crypto.randomUUID(),
                 type_id: cp.article_fourniture_id,
                 site_id: this.siteProductionId,
-                date: this.semaineEnCours.dateDebut,
+                date: new Date().toISOString().slice(0, 10),
+                dateCreation: new Date().toISOString(),
                 type: 'sortie',
                 quantite: qteConso,
                 source: 'production',
                 reference_id: semaineId,
-                commentaire: `Consommation production (lot ${lot.numeroLot}, ${cond.nom})`
+                commentaire: `Consommation production semaine du ${this.semaineEnCours.dateDebut} (lot ${lot.numeroLot}, ${cond.nom})`
               }, { audit: true });
             }
           }
         }
         const mouvementId = await apiService.ajouter('mouvements', {
           type: 'production',
-          date: new Date(this.semaineEnCours.dateDebut).toISOString(),
+          date: new Date().toISOString().slice(0, 10),
+          dateCreation: new Date().toISOString(),
           description: `Production semaine du ${this.semaineEnCours.dateDebut}`,
           statut: 'validé',
           siteId: this.siteProductionId,
@@ -1009,6 +1011,7 @@ export default {
             type_id: fl.article_id,
             site_id: this.siteProductionId,
             date: new Date().toISOString().slice(0, 10),
+            dateCreation: new Date().toISOString(),
             type: 'entree',
             quantite: fl.quantite,
             source: 'production_annulee',
@@ -1051,7 +1054,8 @@ export default {
         if (lignesPourTrace.length > 0) {
           const mouvementId = await apiService.ajouter('mouvements', {
             type: 'production_annulee',
-            date: new Date().toISOString(),
+            date: new Date().toISOString().slice(0, 10),
+            dateCreation: new Date().toISOString(),
             description: `Annulation production semaine du ${semaine.dateDebut}`,
             statut: 'validé',
             siteId: this.siteProductionId,

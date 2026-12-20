@@ -84,7 +84,9 @@
         <div class="col-md-4">
           <label>Site</label>
           <select class="form-select" v-model="siteActif">
-            <option v-for="site in sitesAutorises" :key="site.id" :value="site.id">{{ site.nom }}</option>
+            <option v-for="site in sitesAutorises" :key="site.id" :value="site.id">
+              {{ site.nom }}{{ sitesEcriture.some(s => s.id === site.id) ? '' : ' (lecture seule)' }}
+            </option>
           </select>
         </div>
       </div>
@@ -93,12 +95,12 @@
       </div>
 
       <ul class="nav nav-tabs">
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'etat' }" href="#" @click.prevent="ongletHuile = 'etat'">État des stocks</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'mouvements' }" href="#" @click.prevent="ongletHuile = 'mouvements'">Mouvements</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'transferts' }" href="#" @click.prevent="ongletHuile = 'transferts'">Transferts</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'inventaires' }" href="#" @click.prevent="ongletHuile = 'inventaires'">Inventaires</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'reconditionnements' }" href="#" @click.prevent="ongletHuile = 'reconditionnements'">Reconditionnements</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'rapports' }" href="#" @click.prevent="ongletHuile = 'rapports'">Rapports</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'etat' }" href="#" @click.prevent="ongletHuile = 'etat'"><i class="bi bi-box-seam me-1"></i>État des stocks</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'mouvements' }" href="#" @click.prevent="ongletHuile = 'mouvements'"><i class="bi bi-arrow-left-right me-1"></i>Mouvements</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'transferts' }" href="#" @click.prevent="ongletHuile = 'transferts'"><i class="bi bi-truck me-1"></i>Transferts</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'inventaires' }" href="#" @click.prevent="ongletHuile = 'inventaires'"><i class="bi bi-clipboard-check me-1"></i>Inventaires</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'reconditionnements' }" href="#" @click.prevent="ongletHuile = 'reconditionnements'"><i class="bi bi-recycle me-1"></i>Reconditionnements</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletHuile === 'rapports' }" href="#" @click.prevent="ongletHuile = 'rapports'"><i class="bi bi-graph-up me-1"></i>Rapports</a></li>
       </ul>
 
       <div class="tab-content p-3 bg-white border rounded-bottom">
@@ -210,7 +212,7 @@
               <tbody>
                 <tr v-for="m in mouvementsFiltres" :key="m.id">
                   <td class="text-start">{{ formatDate(m.date) }}</td>
-                  <td class="text-start">{{ m.type }}</td>
+                  <td class="text-start"><span class="badge" :class="getMouvementTypeBadgeClass(m.type)">{{ m.type }}</span></td>
                   <td class="text-start">{{ m.description }}</td>
                   <td class="text-center" :class="getMouvementDelta(m) > 0 ? 'text-success fw-medium' : getMouvementDelta(m) < 0 ? 'text-danger fw-medium' : 'text-muted'">{{ getMouvementDeltaLabel(m) }}</td>
                   <td class="text-end">{{ formatVolume(mouvementBalances[m.id]) }}</td>
@@ -234,8 +236,8 @@
             <div class="card-body">
               <form @submit.prevent="enregistrerTransfert">
                 <div class="row">
-                  <div class="col-md-4"><label>Site d'origine</label><select class="form-select" v-model="transfert.siteSource" required @change="onSiteSourceChange"><option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
-                  <div class="col-md-4"><label>Site destination</label><select class="form-select" v-model="transfert.siteDestination" required><option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
+                  <div class="col-md-4"><label>Site d'origine</label><select class="form-select" v-model="transfert.siteSource" required @change="onSiteSourceChange"><option v-for="site in sitesEcriture" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
+                  <div class="col-md-4"><label>Site destination</label><select class="form-select" v-model="transfert.siteDestination" required><option v-for="site in sitesAutorises" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
                   <div class="col-md-4"><label>Date</label><input type="date" class="form-control" v-model="transfert.dateCreation" required></div>
                 </div>
                 <h5 class="mt-3">Lignes de transfert</h5>
@@ -270,8 +272,8 @@
                   <td class="text-start">{{ getSiteNom(t.siteDestination) }}</td>
                   <td class="text-start">{{ t.statut }}</td>
                   <td>
-                    <button v-if="t.statut === 'en cours'" class="btn btn-sm btn-danger me-1" @click="annulerTransfertBackend(t.id)" title="Annuler le transfert">Annuler</button>
-                    <button v-if="t.statut === 'en cours' && peutConfirmerTransfert && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfert(t.id)">Confirmer réception</button>
+                    <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteSource === siteActif" class="btn btn-sm btn-danger me-1" @click="annulerTransfertBackend(t.id)" title="Annuler le transfert">Annuler</button>
+                    <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfert(t.id)">Confirmer réception</button>
                     <button class="btn btn-sm btn-info" @click="voirTransfert(t.id)">Détails</button>
                   </td>
                 </tr>
@@ -291,7 +293,7 @@
             <div class="card-body">
               <form @submit.prevent="enregistrerInventaire">
                 <div class="row">
-                  <div class="col-md-4"><label>Site</label><select class="form-select" v-model="inventaire.siteId" required @change="onInventaireSiteChange"><option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
+                  <div class="col-md-4"><label>Site</label><select class="form-select" v-model="inventaire.siteId" required @change="onInventaireSiteChange"><option v-for="site in sitesEcriture" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
                   <div class="col-md-4"><label>Date</label><input type="date" class="form-control" v-model="inventaire.date" required></div>
                 </div>
                 <h5 class="mt-3">Lignes d'inventaire</h5>
@@ -342,7 +344,7 @@
             <div class="card-body">
               <form @submit.prevent="enregistrerReconditionnement">
                 <div class="row">
-                  <div class="col-md-4"><label>Site</label><select class="form-select" v-model="reconditionnement.siteId" required @change="onReconditionnementSiteChange"><option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
+                  <div class="col-md-4"><label>Site</label><select class="form-select" v-model="reconditionnement.siteId" required @change="onReconditionnementSiteChange"><option v-for="site in sitesEcriture" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
                   <div class="col-md-4"><label>Date</label><input type="date" class="form-control" v-model="reconditionnement.date" required></div>
                 </div>
                 <div class="row mt-3">
@@ -371,10 +373,18 @@
 
         <!-- Rapports Huile -->
         <div v-show="ongletHuile === 'rapports'">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label>Année</label>
+              <select class="form-select" v-model.number="anneeRapports">
+                <option v-for="a in anneesDisponiblesRapports" :key="a" :value="a">{{ a }}</option>
+              </select>
+            </div>
+          </div>
           <div class="row mb-4">
-            <div class="col-md-4"><div class="card bg-light"><div class="card-body text-center"><h5 class="card-title">Écarts d'inventaire</h5><p class="display-6">{{ formatVolume(totalEcartInventaire) }} L</p></div></div></div>
-            <div class="col-md-4"><div class="card bg-light"><div class="card-body text-center"><h5 class="card-title">Manquants lors des transferts</h5><p class="display-6">{{ formatVolume(totalManquantTransfert) }} L</p></div></div></div>
-            <div class="col-md-4"><div class="card bg-light"><div class="card-body text-center"><h5 class="card-title">Pertes lors des reconditionnements</h5><p class="display-6">{{ formatVolume(totalPerteReconditionnement) }} L</p></div></div></div>
+            <div class="col-md-4"><div class="card bg-light border-start border-4" :class="totalEcartInventaire > 0 ? 'border-danger' : 'border-success'"><div class="card-body text-center"><h5 class="card-title">Écarts d'inventaire</h5><p class="display-6">{{ formatVolume(totalEcartInventaire) }} L</p></div></div></div>
+            <div class="col-md-4"><div class="card bg-light border-start border-4" :class="totalManquantTransfert > 0 ? 'border-danger' : 'border-success'"><div class="card-body text-center"><h5 class="card-title">Manquants lors des transferts</h5><p class="display-6">{{ formatVolume(totalManquantTransfert) }} L</p></div></div></div>
+            <div class="col-md-4"><div class="card bg-light border-start border-4" :class="totalPerteReconditionnement > 0 ? 'border-danger' : 'border-success'"><div class="card-body text-center"><h5 class="card-title">Pertes lors des reconditionnements</h5><p class="display-6">{{ formatVolume(totalPerteReconditionnement) }} L</p></div></div></div>
           </div>
           <h5>Écarts d'inventaire</h5>
           <div class="table-responsive mb-4">
@@ -416,30 +426,30 @@
       </div>
     </div>
 
-<!-- ===== CARBURANT ===== -->
+    <!-- ===== CARBURANT ===== -->
     <div v-if="ongletPrincipal === 'carburant'">
       <div class="row mb-3" v-if="sitesAutorises.length > 1">
-        <div class="col-md-4"><label>Site</label><select class="form-select" v-model="siteActif"><option v-for="site in sitesAutorises" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
+        <div class="col-md-4"><label>Site</label><select class="form-select" v-model="siteActif"><option v-for="site in sitesAutorises" :key="site.id" :value="site.id">{{ getSiteOptionLabel(site) }}</option></select></div>
       </div>
       <div v-else-if="sitesAutorises.length === 1" class="mb-3"><strong>Site :</strong> {{ sitesAutorises[0].nom }}</div>
 
       <ul class="nav nav-tabs mb-3">
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'etat' }" href="#" @click.prevent="ongletCarburant = 'etat'">État</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'mouvements' }" href="#" @click.prevent="ongletCarburant = 'mouvements'">Mouvements</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'inventaire' }" href="#" @click.prevent="ongletCarburant = 'inventaire'">Inventaire</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'transfert' }" href="#" @click.prevent="ongletCarburant = 'transfert'">Transfert</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'rapports' }" href="#" @click.prevent="ongletCarburant = 'rapports'">Rapports</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'etat' }" href="#" @click.prevent="ongletCarburant = 'etat'"><i class="bi bi-box-seam me-1"></i>État des stocks</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'mouvements' }" href="#" @click.prevent="ongletCarburant = 'mouvements'"><i class="bi bi-arrow-left-right me-1"></i>Mouvements</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'inventaire' }" href="#" @click.prevent="ongletCarburant = 'inventaire'"><i class="bi bi-clipboard-check me-1"></i>Inventaire</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'transfert' }" href="#" @click.prevent="ongletCarburant = 'transfert'"><i class="bi bi-truck me-1"></i>Transfert</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletCarburant === 'rapports' }" href="#" @click.prevent="ongletCarburant = 'rapports'"><i class="bi bi-graph-up me-1"></i>Rapports</a></li>
       </ul>
 
       <!-- État carburant -->
       <div v-show="ongletCarburant === 'etat'">
         <div class="table-responsive">
           <table class="table table-bordered table-sm">
-            <thead><tr><th>Type</th><th>Quantité (L)</th></tr></thead>
+            <thead><tr><th>Type</th><th class="text-end">Quantité (L)</th></tr></thead>
             <tbody>
-              <tr v-for="ct in carburantTypesFiltres" :key="ct.id"><td>{{ ct.nom }}</td><td class="text-end">{{ getStockCarburant(ct.id) }}</td></tr>
-              <tr v-if="carburantTypesFiltres.length === 0"><td colspan="2" class="text-center">Aucun type de carburant pour ce site.</td></tr>
-            </tbody>
+              <tr v-for="ct in carburantTypesFiltres" :key="ct.id"><td>{{ ct.nom }}</td><td class="text-end">{{ formatVolume(getStockCarburant(ct.id)) }}</td></tr>
+              <tr v-if="carburantTypesFiltres.length === 0"><td colspan="2" class="text-center text-muted">Aucun type de carburant pour ce site.</td></tr>
+              <tr v-else class="table-active fw-bold"><td>Total</td><td class="text-end">{{ formatVolume(totalVolumeCarburantSite(siteActif)) }}</td></tr>            </tbody>
           </table>
         </div>
       </div>
@@ -481,7 +491,7 @@
             <tbody>
               <tr v-for="m in carburantMouvementsFiltres" :key="m.id">
                 <td class="text-start">{{ formatDate(m.date) }}</td>
-                <td class="text-start">{{ getCarburantMouvementTypeLabel(m) }}</td>
+                <td class="text-start"><span class="badge" :class="getCarburantBadgeClass(m.source)">{{ getCarburantMouvementTypeLabel(m) }}</span></td>
                 <td class="text-start">{{ getCarburantMouvementDescription(m) }}</td>
                 <td class="text-center" :class="getCarburantMouvementDelta(m) > 0 ? 'text-success fw-medium' : getCarburantMouvementDelta(m) < 0 ? 'text-danger fw-medium' : 'text-muted'">{{ getCarburantMouvementDeltaLabel(m) }}</td>
                 <td class="text-end">{{ formatVolume(carburantMouvementBalances[m.id] || 0) }}</td>
@@ -499,17 +509,51 @@
 
       <!-- Inventaire carburant -->
       <div v-show="ongletCarburant === 'inventaire'">
-        <div class="row mb-3"><div class="col-md-3"><label>Type carburant</label><select class="form-select" v-model="carburantInvType"><option v-for="ct in carburantTypesFiltres" :key="ct.id" :value="ct.id">{{ ct.nom }}</option></select></div></div>
-        <div v-if="carburantInvType">
-          <p><strong>Stock théorique :</strong> {{ carburantStockTheorique }} L</p>
-          <div class="row"><div class="col-md-3"><label>Stock réel (L)</label><input type="number" step="0.01" class="form-control" v-model.number="carburantInvReel"></div><div class="col-md-3"><label>Justification si écart</label><input type="text" class="form-control" v-model="carburantInvJustification"></div></div>
-                    <button class="btn btn-primary mt-2" @click="validerInventaireCarburant">Valider l'inventaire</button>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <button v-if="peutEcrireSite()" class="btn btn-primary" @click="nouvelInventaireCarburant">Nouvel inventaire</button>
+          <HelpLink topic="stocks.inventaires" />
+        </div>
+        <div v-if="showInventaireCarburantForm" class="card mb-3">
+          <div class="card-header">Inventaire carburant — {{ getSiteNom(siteActif) }}</div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-4"><label>Date *</label><input type="date" class="form-control" v-model="inventaireCarburant.date" required></div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th class="text-start">Type</th>
+                    <th class="text-end">Stock théorique (L)</th>
+                    <th class="text-end">Stock réel (L)</th>
+                    <th class="text-start">Justification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(ligne, idx) in inventaireCarburant.lignes" :key="idx">
+                    <td class="text-start">{{ getCarburantNom(ligne.carburant_type_id) }}</td>
+                    <td class="text-end">{{ ligne.quantiteTheorique }}</td>
+                    <td class="text-end"><input type="number" step="0.01" class="form-control text-end" v-model.number="ligne.quantiteReelle" required></td>
+                    <td class="text-start"><input type="text" class="form-control" v-model="ligne.justification" placeholder="Justification"></td>
+                  </tr>
+                  <tr v-if="inventaireCarburant.lignes.length === 0">
+                    <td colspan="4" class="text-center text-muted">Aucun type de carburant disponible sur ce site</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button class="btn btn-success" @click="enregistrerInventaireCarburant">Valider l'inventaire</button>
+            <button class="btn btn-secondary ms-2" @click="annulerInventaireCarburant">Annuler</button>
+          </div>
         </div>
       </div>
-
+      
       <!-- Transfert carburant -->
       <div v-show="ongletCarburant === 'transfert'">
-        <button class="btn btn-primary mb-3" @click="nouveauTransfertCarburant" v-if="peutEcrireSite()">Nouveau transfert</button>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <button class="btn btn-primary" @click="nouveauTransfertCarburant" v-if="peutEcrireSite()">Nouveau transfert</button>
+          <HelpLink topic="stocks.transferts" />
+        </div>
         <div v-if="showTransfertCarburantForm" class="card mb-3">
           <div class="card-header">Créer un transfert de carburant</div>
           <div class="card-body">
@@ -518,13 +562,13 @@
                 <div class="col-md-4">
                   <label>Site source *</label>
                   <select class="form-select" v-model="transfertCarburant.siteSource" required>
-                    <option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option>
+                    <option v-for="site in sitesEcriture" :key="site.id" :value="site.id">{{ site.nom }}</option>
                   </select>
                 </div>
                 <div class="col-md-4">
                   <label>Site destination *</label>
                   <select class="form-select" v-model="transfertCarburant.siteDestination" required>
-                    <option v-for="site in sites" :key="site.id" :value="site.id">{{ site.nom }}</option>
+                    <option v-for="site in sitesAutorises" :key="site.id" :value="site.id">{{ site.nom }}</option>
                   </select>
                 </div>
                 <div class="col-md-4">
@@ -576,8 +620,8 @@
                 <td class="text-start">{{ getSiteNom(t.siteDestination) }}</td>
                 <td class="text-start">{{ t.statut }}</td>
                 <td>
-                  <button v-if="t.statut === 'en cours'" class="btn btn-sm btn-danger me-1" @click="annulerTransfertCarburantBackend(t.id)" title="Annuler le transfert">Annuler</button>
-                  <button v-if="t.statut === 'en cours' && peutConfirmerTransfert && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfertCarburant(t.id)">Confirmer réception</button>
+                  <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteSource === siteActif" class="btn btn-sm btn-danger me-1" @click="annulerTransfertCarburantBackend(t.id)" title="Annuler le transfert">Annuler</button>
+                  <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfertCarburant(t.id)">Confirmer réception</button>
                 </td>
               </tr>
               <tr v-if="transfertsCarburantFiltres.length === 0">
@@ -628,9 +672,17 @@
 
       <!-- Rapports carburant -->
       <div v-show="ongletCarburant === 'rapports'">
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label>Année</label>
+            <select class="form-select" v-model.number="anneeRapports">
+              <option v-for="a in anneesDisponiblesRapports" :key="a" :value="a">{{ a }}</option>
+            </select>
+          </div>
+        </div>
         <div class="row mb-4">
           <div class="col-md-6">
-            <div class="card bg-light">
+            <div class="card bg-light border-start border-4" :class="totalEcartInventaireCarburant > 0 ? 'border-danger' : 'border-success'">
               <div class="card-body text-center">
                 <h5 class="card-title">Écarts d'inventaire carburant</h5>
                 <p class="display-6">{{ formatVolume(totalEcartInventaireCarburant) }} L</p>
@@ -638,7 +690,7 @@
             </div>
           </div>
           <div class="col-md-6">
-            <div class="card bg-light">
+            <div class="card bg-light border-start border-4" :class="totalManquantTransfertCarburant > 0 ? 'border-danger' : 'border-success'">
               <div class="card-body text-center">
                 <h5 class="card-title">Manquants lors des transferts</h5>
                 <p class="display-6">{{ formatVolume(totalManquantTransfertCarburant) }} L</p>
@@ -716,16 +768,17 @@
     <!-- ===== FOURNITURES ===== -->
     <div v-if="ongletPrincipal === 'fournitures'">
       <div class="row mb-3" v-if="sitesAutorises.length > 1">
-        <div class="col-md-4"><label>Site</label><select class="form-select" v-model="siteActif"><option v-for="site in sitesAutorises" :key="site.id" :value="site.id">{{ site.nom }}</option></select></div>
+        <div class="col-md-4"><label>Site</label><select class="form-select" v-model="siteActif"><option v-for="site in sitesAutorises" :key="site.id" :value="site.id">{{ getSiteOptionLabel(site) }}</option></select></div>
       </div>
       <div v-else-if="sitesAutorises.length === 1" class="mb-3"><strong>Site :</strong> {{ sitesAutorises[0].nom }}</div>
 
       <ul class="nav nav-tabs mb-3">
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'etat' }" href="#" @click.prevent="ongletFournitures = 'etat'">État</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'mouvements' }" href="#" @click.prevent="ongletFournitures = 'mouvements'">Mouvements</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'inventaire' }" href="#" @click.prevent="ongletFournitures = 'inventaire'">Inventaire</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'transfert' }" href="#" @click.prevent="ongletFournitures = 'transfert'">Transfert</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'retour' }" href="#" @click.prevent="ongletFournitures = 'retour'">Retour bidons</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'etat' }" href="#" @click.prevent="ongletFournitures = 'etat'"><i class="bi bi-box-seam me-1"></i>État des stocks</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'mouvements' }" href="#" @click.prevent="ongletFournitures = 'mouvements'"><i class="bi bi-arrow-left-right me-1"></i>Mouvements</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'inventaire' }" href="#" @click.prevent="ongletFournitures = 'inventaire'"><i class="bi bi-clipboard-check me-1"></i>Inventaire</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'transfert' }" href="#" @click.prevent="ongletFournitures = 'transfert'"><i class="bi bi-truck me-1"></i>Transfert</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'retour' }" href="#" @click.prevent="ongletFournitures = 'retour'"><i class="bi bi-arrow-counterclockwise me-1"></i>Retour bidons</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: ongletFournitures === 'rapports' }" href="#" @click.prevent="ongletFournitures = 'rapports'"><i class="bi bi-graph-up me-1"></i>Rapports</a></li>
       </ul>
 
       <!-- État fournitures -->
@@ -789,7 +842,7 @@
             <tbody>
               <tr v-for="m in mouvementsFournituresFiltres" :key="m.id">
                 <td class="text-start">{{ formatDate(m.date) }}</td>
-                <td class="text-start">{{ getFournitureMouvementTypeLabel(m) }}</td>
+                <td class="text-start"><span class="badge" :class="getFournitureBadgeClass(m.source)">{{ getFournitureMouvementTypeLabel(m) }}</span></td>
                 <td class="text-start">{{ getFournitureMouvementDescription(m) }}</td>
                 <td class="text-center" :class="getFournitureMouvementDelta(m) > 0 ? 'text-success fw-medium' : getFournitureMouvementDelta(m) < 0 ? 'text-danger fw-medium' : 'text-muted'">{{ getFournitureMouvementDeltaLabel(m) }}</td>
                 <td class="text-end">{{ formatVolume(fournitureMouvementBalances[m.id] || 0) }}</td>
@@ -805,19 +858,55 @@
         </div>
       </div>
 
-      <!-- Inventaire fournitures -->
+      <!-- Inventaire emballage -->
       <div v-show="ongletFournitures === 'inventaire'">
-        <div class="row mb-3"><div class="col-md-3"><label>Article</label><select class="form-select" v-model="fournitureInvArticle"><option v-for="art in articlesFourniture" :key="art.id" :value="art.id">{{ art.nom }}</option></select></div></div>
-        <div v-if="fournitureInvArticle">
-          <p><strong>Stock théorique :</strong> {{ getStockFourniture(fournitureInvArticle) }}</p>
-          <div class="row"><div class="col-md-3"><label>Stock réel</label><input type="number" class="form-control" v-model.number="fournitureInvReel"></div><div class="col-md-3"><label>Justification si écart</label><input type="text" class="form-control" v-model="fournitureInvJustification"></div></div>
-          <button class="btn btn-primary mt-2" @click="validerInventaireFourniture">Valider</button>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <button v-if="peutEcrireSite()" class="btn btn-primary" @click="nouvelInventaireFourniture">Nouvel inventaire</button>
+          <HelpLink topic="stocks.inventaires" />
+        </div>
+        <div v-if="showInventaireFournitureForm" class="card mb-3">
+          <div class="card-header">Inventaire emballage — {{ getSiteNom(siteActif) }}</div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-4"><label>Date *</label><input type="date" class="form-control" v-model="inventaireFourniture.date" required></div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th class="text-start">Article</th>
+                    <th class="text-start">Type</th>
+                    <th class="text-end">Stock théorique</th>
+                    <th class="text-end">Stock réel</th>
+                    <th class="text-start">Justification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(ligne, idx) in inventaireFourniture.lignes" :key="idx">
+                    <td class="text-start">{{ getArticleFournitureNom(ligne.article_id) }}</td>
+                    <td class="text-start">{{ getArticleFournitureTypeLabel(ligne.article_id) }}</td>
+                    <td class="text-end">{{ ligne.quantiteTheorique }}</td>
+                    <td class="text-end"><input type="number" class="form-control text-end" v-model.number="ligne.quantiteReelle" required></td>
+                    <td class="text-start"><input type="text" class="form-control" v-model="ligne.justification" placeholder="Justification"></td>
+                  </tr>
+                  <tr v-if="inventaireFourniture.lignes.length === 0">
+                    <td colspan="5" class="text-center text-muted">Aucun article disponible sur ce site</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button class="btn btn-success" @click="enregistrerInventaireFourniture">Valider l'inventaire</button>
+            <button class="btn btn-secondary ms-2" @click="annulerInventaireFourniture">Annuler</button>
+          </div>
         </div>
       </div>
 
       <!-- Transfert fournitures -->
       <div v-show="ongletFournitures === 'transfert'">
-        <button class="btn btn-primary mb-3" @click="nouveauTransfertFourniture" v-if="peutEcrireSite()">Nouveau transfert</button>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <button class="btn btn-primary" @click="nouveauTransfertFourniture" v-if="peutEcrireSite()">Nouveau transfert</button>
+          <HelpLink topic="stocks.transferts" />
+        </div>
 
         <div v-if="showTransfertFournitureForm" class="card mb-3">
           <div class="card-header">Créer un transfert d’emballage</div>
@@ -827,13 +916,13 @@
                 <div class="col-md-4">
                   <label>Site source *</label>
                   <select class="form-select" v-model="transfertFourniture.siteSource" required>
-                    <option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option>
+                    <option v-for="s in sitesEcriture" :key="s.id" :value="s.id">{{ s.nom }}</option>
                   </select>
                 </div>
                 <div class="col-md-4">
                   <label>Site destination *</label>
                   <select class="form-select" v-model="transfertFourniture.siteDestination" required>
-                    <option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option>
+                    <option v-for="s in sitesAutorises" :key="s.id" :value="s.id">{{ s.nom }}</option>
                   </select>
                 </div>
                 <div class="col-md-4">
@@ -885,8 +974,8 @@
                 <td class="text-start">{{ getSiteNom(t.siteDestination) }}</td>
                 <td class="text-start">{{ t.statut }}</td>
                 <td>
-                  <button v-if="t.statut === 'en cours'" class="btn btn-sm btn-danger me-1" @click="annulerTransfertFourniture(t.id)">Annuler</button>
-                  <button v-if="t.statut === 'en cours' && peutConfirmerTransfert && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfertFourniture(t)">Confirmer réception</button>
+                  <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteSource === siteActif" class="btn btn-sm btn-danger me-1" @click="annulerTransfertFourniture(t.id)">Annuler</button>
+                  <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfertFourniture(t)">Confirmer réception</button>
                 </td>
               </tr>
               <tr v-if="transfertFournituresFiltres.length === 0">
@@ -962,13 +1051,140 @@
                   </select>
                 </div>
                 <div class="col-md-2"><label>Quantité</label><input type="number" class="form-control" v-model.number="retourForm.quantite" min="1"></div>
-                <div class="col-md-3"><label>Site de réception</label><select class="form-select" v-model="retourForm.site_id"><option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option></select></div>
+                <div class="col-md-3"><label>Site de réception</label><select class="form-select" v-model="retourForm.site_id"><option v-for="s in sitesEcriture" :key="s.id" :value="s.id">{{ s.nom }}</option></select></div>
                 <div class="col-md-2"><label>Date</label><input type="date" class="form-control" v-model="retourForm.date"></div>
                 <div class="col-md-2"><button class="btn btn-primary mt-4" @click="enregistrerRetour" v-if="peutEcrireSite()">Enregistrer</button></div>
               </div>
             </div>
           </div>
         </details>
+      </div>
+
+      <!-- Rapports emballage -->
+      <div v-show="ongletFournitures === 'rapports'">
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label>Année</label>
+            <select class="form-select" v-model.number="anneeRapports">
+              <option v-for="a in anneesDisponiblesRapports" :key="a" :value="a">{{ a }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="card bg-light border-start border-4" :class="totalEcartInventaireFourniture > 0 ? 'border-danger' : 'border-success'">
+                <div class="card-body text-center">
+                  <h5 class="card-title">Écarts d'inventaire emballage</h5>
+                  <p class="display-6">{{ formatVolume(totalEcartInventaireFourniture) }} unités</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card bg-light border-start border-4" :class="totalManquantTransfertFourniture > 0 ? 'border-danger' : 'border-success'">
+                <div class="card-body text-center">
+                  <h5 class="card-title">Manquants lors des transferts</h5>
+                  <p class="display-6">{{ formatVolume(totalManquantTransfertFourniture) }} unités</p>
+                </div>
+              </div>
+            </div>
+
+          <h5>Écarts d'inventaire emballage</h5>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th class="text-start">Date</th>
+                  <th class="text-start">Site</th>
+                  <th class="text-start">Article</th>
+                  <th class="text-end">Écart</th>
+                  <th class="text-start">Type</th>
+                  <th class="text-start">Justification</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="e in ecartsInventaireFourniture" :key="e.id">
+                  <td class="text-start">{{ formatDate(e.date) }}</td>
+                  <td class="text-start">{{ getSiteNom(e.site_id) }}</td>
+                  <td class="text-start">{{ getArticleFournitureNom(e.type_id) }}</td>
+                  <td class="text-end" :class="e.type === 'entree' ? 'text-success' : 'text-danger'">{{ e.type === 'entree' ? '+' : '−' }}{{ formatVolume(e.quantite) }}</td>
+                  <td class="text-start">{{ e.type === 'entree' ? 'Gain' : 'Perte' }}</td>
+                  <td class="text-start">{{ e.commentaire || '-' }}</td>
+                </tr>
+                <tr v-if="ecartsInventaireFourniture.length === 0">
+                  <td colspan="6" class="text-center text-muted">Aucun écart d'inventaire</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h5>Transferts avec réception incomplète</h5>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th class="text-start">Date</th>
+                  <th class="text-start">Numéro</th>
+                  <th class="text-start">Origine</th>
+                  <th class="text-start">Destination</th>
+                  <th class="text-start">Article</th>
+                  <th class="text-end">Envoyé</th>
+                  <th class="text-end">Reçu</th>
+                  <th class="text-end">Écart</th>
+                  <th class="text-start">Raison</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="e in ecartsTransfertFourniture" :key="e.id">
+                  <td class="text-start">{{ formatDate(e.date) }}</td>
+                  <td class="text-start">{{ e.numero }}</td>
+                  <td class="text-start">{{ getSiteNom(e.siteSource) }}</td>
+                  <td class="text-start">{{ getSiteNom(e.siteDestination) }}</td>
+                  <td class="text-start">{{ getArticleFournitureNom(e.article_id) }}</td>
+                  <td class="text-end">{{ formatVolume(e.quantite) }}</td>
+                  <td class="text-end">{{ formatVolume(e.quantiteRecue) }}</td>
+                  <td class="text-end text-danger">{{ formatVolume(e.quantite - e.quantiteRecue) }}</td>
+                  <td class="text-start">{{ e.raison || '-' }}</td>
+                </tr>
+                <tr v-if="ecartsTransfertFourniture.length === 0">
+                  <td colspan="9" class="text-center text-muted">Aucun transfert avec écart</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h5>Consignations en attente de retour</h5>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th class="text-start">Date livraison</th>
+                  <th class="text-start">Client</th>
+                  <th class="text-start">Facture</th>
+                  <th class="text-start">Conditionnement</th>
+                  <th class="text-end">Attendu</th>
+                  <th class="text-end">Retourné</th>
+                  <th class="text-end">Reste</th>
+                  <th class="text-start">Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="c in consignationsEnAttente" :key="c.id">
+                  <td class="text-start">{{ formatDate(c.dateLivraison) }}</td>
+                  <td class="text-start">{{ getClientNomConsignation(c.clientId) }}</td>
+                  <td class="text-start">{{ getFactureNumeroConsignation(c.factureId) }}</td>
+                  <td class="text-start">{{ getConditionnementNom(c.conditionnementId) }}</td>
+                  <td class="text-end">{{ c.quantite_attendue }}</td>
+                  <td class="text-end">{{ c.quantite_retournee || 0 }}</td>
+                  <td class="text-end">{{ (c.quantite_attendue || 0) - (c.quantite_retournee || 0) }}</td>
+                  <td class="text-start"><span class="badge" :class="getConsignationBadgeClass(c)">{{ getConsignationStatutLabel(c) }}</span></td>
+                </tr>
+                <tr v-if="consignationsEnAttente.length === 0">
+                  <td colspan="8" class="text-center text-muted">Aucune consignation en attente</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         <!-- Modal retour -->
         <div v-if="showRetourModal" class="modal" style="display:block; background:rgba(0,0,0,0.5); z-index:1055;">
@@ -991,7 +1207,7 @@
                 <div class="mb-3">
                   <label>Site de réception *</label>
                   <select class="form-select" v-model="retourModal.site_id">
-                    <option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nom }}</option>
+                    <option v-for="s in sitesEcriture" :key="s.id" :value="s.id">{{ s.nom }}</option>
                   </select>
                 </div>
                 <div class="mb-3">
@@ -1023,7 +1239,7 @@
             <p><strong>Statut :</strong> {{ detailMouvement.statut }}</p>
             <p v-if="detailMouvement.notes && detailMouvement.notes.includes('Client :')"><strong>Client :</strong> {{ extractClientName(detailMouvement.notes) }}</p>
             <h6>Lignes</h6>
-            <div class="table-responsive">
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
               <table class="table table-sm">
                 <thead><tr><th class="text-start">Lot</th><th class="text-start">Conditionnement</th><th class="text-end">Quantité</th><th class="text-end">Volume (L)</th><th class="text-start">Site de stockage</th><th v-if="detailMouvement.type !== 'livraison'" class="text-start">Site destination</th></tr></thead>
                 <tbody>
@@ -1215,6 +1431,17 @@
     </div>
 
 
+    <!-- Toasts -->
+    <div v-if="toasts.length > 0" style="position: fixed; top: 80px; right: 20px; z-index: 9999; min-width: 280px; max-width: 400px;">
+      <div v-for="t in toasts" :key="t.id" class="alert shadow-sm mb-2" :class="'alert-' + t.type" style="animation: slideIn 0.2s ease-out;">
+        <div class="d-flex align-items-start gap-2">
+          <i class="bi" :class="t.type === 'success' ? 'bi-check-circle-fill' : t.type === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill'"></i>
+          <div class="flex-grow-1 small">{{ t.message }}</div>
+          <button type="button" class="btn-close btn-sm" @click="removeToast(t.id)"></button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -1295,6 +1522,9 @@ export default {
       carburantInvType: null,
       carburantInvReel: 0,
       carburantInvJustification: '',
+      // Inventaire carburant (formulaire par lot, style huile)
+      showInventaireCarburantForm: false,
+      inventaireCarburant: { date: '', lignes: [] },
       // Transferts carburant
       transfertsCarburant: [],
       transfertCarburantLignesData: [],
@@ -1324,6 +1554,9 @@ export default {
       fournitureInvArticle: null,
       fournitureInvReel: 0,
       fournitureInvJustification: '',
+      // Inventaire emballage (formulaire par lot, style huile)
+      showInventaireFournitureForm: false,
+      inventaireFourniture: { date: '', lignes: [] },
 
       // Transfert fourniture
       showTransfertFournitureForm: false,
@@ -1351,8 +1584,12 @@ export default {
 
       // ========== GRAPHIQUES ==========
       chartHuile: null,
-      chartResume: null,
       chartTimeout: null,
+      initialDataLoaded: false,
+      intervalRappelInventaire: null,
+      anneeRapports: new Date().getFullYear(),
+      anneesDisponiblesRapports: [],
+      toasts: [],
     };
   },
 
@@ -1502,8 +1739,10 @@ export default {
       return balances;
     },
     ecartsInventaire() {
+      const annee = this.anneeRapports;
       const ecarts = [];
       for (let inv of this.inventairesFiltres) {
+        if (new Date(inv.date).getFullYear() !== annee) continue;
         const lignes = this.inventaireLignesData.filter(l => l.inventaireId === inv.id && l.ecart !== 0);
         for (let l of lignes) ecarts.push({ ...l, date: inv.date, siteId: inv.siteId });
       }
@@ -1513,8 +1752,10 @@ export default {
       return this.ecartsInventaire.reduce((sum, e) => sum + Math.abs(e.ecart) * this.getCapaciteConditionnement(e.conditionnementId), 0);
     },
     ecartsTransfert() {
+      const annee = this.anneeRapports;
       const ecarts = [];
       for (let t of this.transfertsFiltres) {
+        if (new Date(t.dateCreation).getFullYear() !== annee) continue;
         const lignes = this.transfertLignesData.filter(l => l.transfertId === t.id && l.quantiteRecue < l.quantite);
         for (let l of lignes) ecarts.push({ ...l, numero: t.numero, date: t.dateCreation, siteSource: t.siteSource, siteDestination: t.siteDestination, raison: (t.notes||'').split('\n').find(line=>line.includes('Raison'))||'-' });
       }
@@ -1524,8 +1765,10 @@ export default {
       return this.ecartsTransfert.reduce((sum, e) => sum + (e.quantite - e.quantiteRecue) * this.getCapaciteConditionnement(e.conditionnementId), 0);
     },
     pertesReconditionnement() {
+      const annee = this.anneeRapports;
       const pertes = [];
       for (let r of this.reconditionnementsFiltres) {
+        if (new Date(r.date).getFullYear() !== annee) continue;
         const sourceCond = this.conditionnements.find(c => c.id === r.conditionnementSource);
         const destCond = this.conditionnements.find(c => c.id === r.conditionnementDestination);
         if (!sourceCond || !destCond) continue;
@@ -1540,8 +1783,10 @@ export default {
       return this.pertesReconditionnement.reduce((sum, p) => sum + parseFloat(p.perte), 0);
     },
     lotsHorsProduction() {
+      const annee = this.anneeRapports;
       const lotsHorsProd = [];
       for (let inv of this.inventairesFiltres) {
+        if (new Date(inv.date).getFullYear() !== annee) continue;
         const lignes = this.inventaireLignesData.filter(l => l.inventaireId === inv.id && l.quantiteReelle > 0 && l.quantiteTheorique === 0);
         for (let l of lignes) {
           const lot = this.lots.find(lot => lot.id === l.lotId);
@@ -1640,6 +1885,7 @@ export default {
       return this.transfertCarburantLignes.some(l => l.quantiteRecue < l.quantite);
     },
     ecartsTransfertCarburant() {
+      const annee = this.anneeRapports;
       const ecarts = [];
       const transfertsById = {};
       this.transfertsCarburant.forEach(t => { transfertsById[t.id] = t; });
@@ -1647,6 +1893,7 @@ export default {
         if ((l.quantiteRecue || 0) < l.quantite) {
           const t = transfertsById[l.transfertId];
           if (!t) continue;
+          if (new Date(t.dateCreation).getFullYear() !== annee) continue;
           const raisonMatch = (t.notes || '').split('\n').find(line => line.includes('Raison'));
           ecarts.push({
             id: l.id,
@@ -1667,8 +1914,9 @@ export default {
       return this.ecartsTransfertCarburant.reduce((sum, e) => sum + (e.quantite - e.quantiteRecue), 0);
     },
     ecartsInventaireCarburant() {
+      const annee = this.anneeRapports;
       return this.carburantMouvements
-        .filter(m => m.source === 'ajustement_inventaire')
+        .filter(m => m.source === 'ajustement_inventaire' && new Date(m.date).getFullYear() === annee)
         .sort((a, b) => new Date(b.date) - new Date(a.date));
     },
     totalEcartInventaireCarburant() {
@@ -1749,6 +1997,51 @@ export default {
     conditionnementsRetournables() {
       return this.conditionnements.filter(cond => cond.retour_possible);
     },
+    ecartsInventaireFourniture() {
+      const annee = this.anneeRapports;
+      return this.mouvementsFournitures
+        .filter(m => m.source === 'ajustement_inventaire' && m.site_id === this.siteActif && new Date(m.date).getFullYear() === annee)
+        .sort((a, b) => new Date(b.dateCreation || b.date) - new Date(a.dateCreation || a.date));
+    },
+    totalEcartInventaireFourniture() {
+      return this.ecartsInventaireFourniture.reduce((sum, e) => sum + (e.quantite || 0), 0);
+    },
+    ecartsTransfertFourniture() {
+      const annee = this.anneeRapports;
+      const ecarts = [];
+      const transfertsById = {};
+      this.transfertsFournitures.forEach(t => { transfertsById[t.id] = t; });
+      for (const l of this.transfertFournitureLignes) {
+        if ((l.quantiteRecue || 0) < l.quantite) {
+          const t = transfertsById[l.transfertId];
+          if (!t) continue;
+          if (new Date(t.dateCreation).getFullYear() !== annee) continue;
+          if (t.siteSource !== this.siteActif && t.siteDestination !== this.siteActif) continue;
+          const raisonMatch = (t.notes || '').split('\n').find(line => line.includes('Raison'));
+          ecarts.push({
+            id: l.id,
+            date: t.dateConfirmation || t.dateCreation,
+            numero: t.numero,
+            siteSource: t.siteSource,
+            siteDestination: t.siteDestination,
+            article_id: l.article_id,
+            quantite: l.quantite,
+            quantiteRecue: l.quantiteRecue || 0,
+            raison: raisonMatch ? raisonMatch.replace(/^Raison.*?:\s*/, '') : '-'
+          });
+        }
+      }
+      return ecarts.sort((a, b) => new Date(b.date) - new Date(a.date));
+    },
+    totalManquantTransfertFourniture() {
+      return this.ecartsTransfertFourniture.reduce((sum, e) => sum + (e.quantite - e.quantiteRecue), 0);
+    },
+    consignationsEnAttente() {
+      const annee = this.anneeRapports;
+      return this.consignations
+        .filter(c => (c.statut === 'en_attente' || c.statut === 'partiel') && new Date(c.dateLivraison).getFullYear() === annee)
+        .sort((a, b) => new Date(b.dateLivraison) - new Date(a.dateLivraison));
+    },
     consignationsFiltrees() {
       let result = [...this.consignations];
       const statut = this.filtreConsignationStatut;
@@ -1773,8 +2066,10 @@ export default {
 
   watch: {
     siteActif(newVal) {
+      if (!this.initialDataLoaded) return;
+      this.fermerOperationsEnCours();
       if (newVal === 'resume') {
-        this.$nextTick(() => this.initChartResume());
+        // pas de graphique sur l'onglet Résumé
       } else if (newVal !== 'resume' && this.ongletPrincipal === 'huile') {
         this.initChartHuile();
       }
@@ -1784,13 +2079,23 @@ export default {
     mouvements: { deep: true, handler() { clearTimeout(this.chartTimeout); this.chartTimeout = setTimeout(() => this.initChartHuile(), 300); } },
   },
 
+  beforeUnmount() {
+    if (this.intervalRappelInventaire) {
+      clearInterval(this.intervalRappelInventaire);
+      this.intervalRappelInventaire = null;
+    }
+  },
   async mounted() {
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
     this.sites = (await db.sites.toArray()).sort((a, b) => a.nom.localeCompare(b.nom));
     await this.chargerAccesSites(user.role);
-    // Sélectionner par défaut le premier site autorisé (ordre alphabétique)
-    if (this.sitesAutorises.length > 0 && this.siteActif === 'resume') {
-      this.siteActif = this.sitesAutorises[0].id;
+    // Sélectionner par défaut : préférer un site avec droit d'écriture
+    if (this.siteActif === 'resume') {
+      if (this.sitesEcriture.length > 0) {
+        this.siteActif = this.sitesEcriture[0].id;
+      } else if (this.sitesAutorises.length > 0) {
+        this.siteActif = this.sitesAutorises[0].id;
+      }
     }
     if (this.siteActif !== 'resume') {
       this.retourForm.site_id = this.siteActif;
@@ -1802,28 +2107,94 @@ export default {
     this.carburantTypesActifs = this.carburantTypes.filter(ct => ct.actif !== false);
     this.articlesFournitureActifs = this.articlesFourniture.filter(a => a.actif !== false);
     this.peutConfirmerTransfert = await hasPermission(user, 'stocks', 'ecriture');
+    // Marquer les données chargées + démarrer le rappel inventaire (1×/heure)
+    this.initialDataLoaded = true;
+    // Années disponibles pour le sélecteur Rapports
+    const annees = new Set();
+    this.mouvements.forEach(m => m.date && annees.add(new Date(m.date).getFullYear()));
+    this.inventaires.forEach(i => i.date && annees.add(new Date(i.date).getFullYear()));
+    this.transferts.forEach(t => t.dateCreation && annees.add(new Date(t.dateCreation).getFullYear()));
+    this.carburantMouvements.forEach(m => m.date && annees.add(new Date(m.date).getFullYear()));
+    this.mouvementsFournitures.forEach(m => m.date && annees.add(new Date(m.date).getFullYear()));
+    this.transfertsCarburant.forEach(t => t.dateCreation && annees.add(new Date(t.dateCreation).getFullYear()));
+    this.transfertsFournitures.forEach(t => t.dateCreation && annees.add(new Date(t.dateCreation).getFullYear()));
+    annees.add(new Date().getFullYear());
+    this.anneesDisponiblesRapports = Array.from(annees).sort((a, b) => b - a);
+    this.verifierRappelInventaire();
+    this.intervalRappelInventaire = setInterval(() => this.verifierRappelInventaire(), 60 * 60 * 1000);
     // Le watcher sur siteActif déclenche déjà initChartHuile au premier changement
-    // (de 'resume' vers le premier site autorisé en début de mounted)
-    this.initChartResume();
   },
 
   methods: {
     // ===================== ACCÈS SITES =====================
     async chargerAccesSites(role) {
-      const acces = await db.acces_sites.where('role').equals(role).toArray();
-      if (acces.length === 0) {
+      const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const accesSites = user.accesSites || {};
+
+      // Aucune restriction configurée → tous les sites accessibles
+      const hasEntries = Object.keys(accesSites).length > 0;
+      if (!hasEntries) {
         this.sitesAutorises = [...this.sites];
         this.sitesEcriture = [...this.sites];
         return;
       }
-      const lectureIds = acces.filter(a => a.niveau === 'lecture' || a.niveau === 'ecriture').map(a => a.siteId);
-      const ecritureIds = acces.filter(a => a.niveau === 'ecriture').map(a => a.siteId);
+
+      // Cas wildcard '*' : { '*': 'ecriture' } ou { '*': 'lecture' } ou { '*': 'aucun' }
+      if (accesSites['*']) {
+        const wc = accesSites['*'];
+        if (wc === 'ecriture') {
+          this.sitesAutorises = [...this.sites];
+          this.sitesEcriture = [...this.sites];
+        } else if (wc === 'lecture') {
+          this.sitesAutorises = [...this.sites];
+          this.sitesEcriture = [];
+        } else {
+          this.sitesAutorises = [];
+          this.sitesEcriture = [];
+        }
+        return;
+      }
+
+      // Permissions par site : { siteId: { lecture: bool, ecriture: bool } }
+      const lectureIds = [];
+      const ecritureIds = [];
+      for (const [siteId, perms] of Object.entries(accesSites)) {
+        if (!perms) continue;
+        if (typeof perms === 'string') {
+          if (perms === 'ecriture') { ecritureIds.push(siteId); lectureIds.push(siteId); }
+          else if (perms === 'lecture') { lectureIds.push(siteId); }
+        } else {
+          if (perms.ecriture) { ecritureIds.push(siteId); lectureIds.push(siteId); }
+          else if (perms.lecture) { lectureIds.push(siteId); }
+        }
+      }
       this.sitesAutorises = this.sites.filter(s => lectureIds.includes(s.id));
       this.sitesEcriture = this.sites.filter(s => ecritureIds.includes(s.id));
     },
     peutEcrireSite() {
       if (this.siteActif === 'resume') return false;
       return this.sitesEcriture.some(s => s.id === this.siteActif);
+    },
+    fermerOperationsEnCours() {
+      this.showTransfertForm = false;
+      this.showInventaireForm = false;
+      this.showReconditionnementForm = false;
+      this.showConfirmationModal = false;
+      this.showTransfertCarburantForm = false;
+      this.showConfirmationModalCarburant = false;
+      this.showInventaireCarburantForm = false;
+      this.showTransfertFournitureForm = false;
+      this.showConfirmationModalFourniture = false;
+      this.showInventaireFournitureForm = false;
+      this.showRetourModal = false;
+      this.detailMouvement = null;
+      this.detailTransfert = null;
+      this.detailInventaire = null;
+      this.detailReconditionnement = null;
+      this.detailCarburantMouvement = null;
+      this.detailFournitureMouvement = null;
+      this.detailTransfertLignes = [];
+      this.detailInventaireLignes = [];
     },
 
     // ===================== CHARGEMENTS =====================
@@ -1866,6 +2237,82 @@ export default {
 
     // ===================== UTILITAIRES =====================
     formatVolume(volume) { return volume ? Math.round(volume).toLocaleString('fr-FR') : '0'; },
+    async verifierRappelInventaire() {
+      try {
+        const notificationService = (await import('../services/notificationService')).default;
+        const config = await notificationService.getConfig();
+        const rappelConf = config?.rappel_inventaire;
+        if (!rappelConf?.actif) return;
+
+        const intervalle = rappelConf?.seuils?.intervalle_jours || 30;
+        const aujourdHui = new Date();
+
+        // Destinataires : tous les utilisateurs avec stocks en écriture
+        const tousUsers = await db.utilisateurs.toArray();
+        const usersStocksEcriture = tousUsers.filter(u => u.permissions?.stocks === 'ecriture');
+        if (usersStocksEcriture.length === 0) return;
+
+        for (const site of this.sitesEcriture) {
+          // Dernier inventaire huile
+          const invHuile = await db.inventaires.where('siteId').equals(site.id).toArray();
+          const lastHuile = invHuile.length ? invHuile.reduce((max, i) => i.date > max ? i.date : max, invHuile[0].date) : null;
+
+          // Dernier inventaire carburant
+          const invCarb = await db.carburant_mouvements
+            .filter(m => m.source === 'ajustement_inventaire' && m.site_id === site.id)
+            .toArray();
+          const lastCarb = invCarb.length ? invCarb.reduce((max, m) => (m.date > max ? m.date : max), invCarb[0].date) : null;
+
+          // Dernier inventaire emballage
+          const invEmb = await db.mouvements_fournitures
+            .filter(m => m.source === 'ajustement_inventaire' && m.site_id === site.id)
+            .toArray();
+          const lastEmb = invEmb.length ? invEmb.reduce((max, m) => (m.date > max ? m.date : max), invEmb[0].date) : null;
+
+          const types = [
+            { type: 'huile', last: lastHuile },
+            { type: 'carburant', last: lastCarb },
+            { type: 'emballage', last: lastEmb }
+          ];
+
+          for (const t of types) {
+            const lastDate = t.last ? new Date(t.last) : null;
+            const jours = lastDate ? Math.floor((aujourdHui - lastDate) / (1000 * 60 * 60 * 24)) : 9999;
+            if (jours < intervalle) continue;
+
+            // Anti-spam : ne pas renvoyer si déjà envoyé < 24h
+            const key = `rappel_inventaire_${site.id}_${t.type}`;
+            const lastSent = parseInt(localStorage.getItem(key) || '0');
+            if (Date.now() - lastSent < 24 * 60 * 60 * 1000) continue;
+
+            // Envoyer à chaque user stocks:ecriture
+            for (const user of usersStocksEcriture) {
+              try {
+                await notificationService.envoyerMessageSysteme('rappel_inventaire', {
+                  site: site.nom,
+                  type: t.type,
+                  jours: jours === 9999 ? 'jamais' : jours,
+                  intervalle: intervalle
+                }, user.id);
+              } catch (e) {
+                console.warn('Erreur envoi rappel', user.nom, e);
+              }
+            }
+            localStorage.setItem(key, Date.now().toString());
+          }
+        }
+      } catch (e) {
+        console.warn('Erreur vérification rappel inventaire:', e);
+      }
+    },
+    toast(message, type = 'success', dureeMs = 3000) {
+      const id = Date.now() + Math.random();
+      this.toasts.push({ id, message, type });
+      setTimeout(() => this.removeToast(id), dureeMs);
+    },
+    removeToast(id) {
+      this.toasts = this.toasts.filter(t => t.id !== id);
+    },
     getMouvementDelta(m) {
       const lignes = this.mouvementLignes.filter(l => l.mouvementId === m.id);
       let delta = 0;
@@ -1884,14 +2331,66 @@ export default {
     },
     formatDate(dateString) { return dateString ? new Date(dateString).toLocaleDateString('fr-FR') : ''; },
     getSiteNom(id) { const s = this.sites.find(s => s.id === id); return s ? s.nom : '-'; },
+    getSiteOptionLabel(site) {
+      const hasWrite = this.sitesEcriture.some(s => s.id === site.id);
+      const hasRead = this.sitesAutorises.some(s => s.id === site.id);
+      if (hasWrite) return site.nom;
+      if (hasRead) return `${site.nom} (lecture seule)`;
+      return site.nom;
+    },
     getLotNumero(id) { const lot = this.lots.find(l => l.id === id); return lot ? lot.numero : '-'; },
     getConditionnementNom(id) { const cond = this.conditionnements.find(c => c.id === id); return cond ? cond.nom : '-'; },
     getCapaciteConditionnement(id) { const cond = this.conditionnements.find(c => c.id === id); return cond ? cond.capaciteL : 0; },
     getArticleFournitureNom(id) { const art = this.articlesFourniture.find(a => a.id === id); return art ? art.nom : '?'; },
+    getArticleFournitureTypeLabel(id) {
+      const art = this.articlesFourniture.find(a => a.id === id);
+      if (!art) return '-';
+      if (art.type === 'contenant_vide') return 'Bidon vide';
+      if (art.type === 'etiquette') return 'Étiquette';
+      if (art.type === 'bouchon') return 'Bouchon';
+      return art.type || '-';
+    },
     extractClientName(notes) {
       if (!notes) return '';
       const match = notes.match(/Client : (.*?)(\n|$)/);
       return match ? match[1] : '';
+    },
+    getMouvementTypeBadgeClass(type) {
+      const map = {
+        transfert: 'bg-primary',
+        inventaire: 'bg-warning text-dark',
+        reconditionnement: 'bg-info text-dark',
+        livraison: 'bg-success',
+        production: 'bg-success',
+        production_annulee: 'bg-secondary',
+        annulation_livraison: 'bg-secondary'
+      };
+      return map[type] || 'bg-light text-dark';
+    },
+    getCarburantBadgeClass(source) {
+      const map = {
+        production: 'bg-success',
+        caisse: 'bg-primary',
+        transfert: 'bg-primary',
+        ajustement_inventaire: 'bg-warning text-dark',
+        manuel: 'bg-secondary'
+      };
+      return map[source] || 'bg-light text-dark';
+    },
+    getFournitureBadgeClass(source) {
+      const map = {
+        production: 'bg-success',
+        production_annulee: 'bg-secondary',
+        caisse: 'bg-primary',
+        transfert: 'bg-primary',
+        ajustement_inventaire: 'bg-warning text-dark',
+        reconditionnement_source: 'bg-info text-dark',
+        reconditionnement_destination: 'bg-info text-dark',
+        retour_client: 'bg-success',
+        retour_manuel: 'bg-success',
+        manuel: 'bg-secondary'
+      };
+      return map[source] || 'bg-light text-dark';
     },
     getDocumentSource(mouvement) {
       if (!mouvement || !mouvement.description) return '-';
@@ -2036,7 +2535,7 @@ export default {
           const newNotes = (this.transfertEnCours.notes || '') + '\nRaison de l\'écart : ' + this.raisonEcart;
           await apiService.modifier('transferts', this.transfertEnCours.id, { notes: newNotes });
         }
-        const mouvementId = await apiService.ajouter('mouvements', { type: 'transfert', date: new Date().toISOString(), description: `Transfert ${this.transfertEnCours.numero} confirmé`, statut: 'validé', notes: this.quantiteManquante ? this.raisonEcart : '' });
+        const mouvementId = await apiService.ajouter('mouvements', { type: 'transfert', date: new Date().toISOString().slice(0, 10), dateCreation: new Date().toISOString(), description: `Transfert ${this.transfertEnCours.numero} confirmé`, statut: 'validé', notes: this.quantiteManquante ? this.raisonEcart : '' });
         for (const ligne of this.transfertLignes) {
           await apiService.ajouter('mouvement_lignes', { mouvementId, lotId: ligne.lotId, conditionnementId: ligne.conditionnementId, quantite: ligne.quantiteRecue, siteSource: this.transfertEnCours.siteSource, siteDestination: this.transfertEnCours.siteDestination });
         }
@@ -2080,7 +2579,7 @@ export default {
       }
       try {
         const invId = await apiService.ajouter('inventaires', { siteId: this.inventaire.siteId, date: this.inventaire.date, statut: 'validé' });
-        const mouvementId = await apiService.ajouter('mouvements', { type: 'inventaire', date: this.inventaire.date, description: `Inventaire ${this.getSiteNom(this.inventaire.siteId)}`, statut: 'validé', siteId: this.inventaire.siteId });
+        const mouvementId = await apiService.ajouter('mouvements', { type: 'inventaire', date: this.inventaire.date, dateCreation: new Date().toISOString(), description: `Inventaire ${this.getSiteNom(this.inventaire.siteId)}`, statut: 'validé', siteId: this.inventaire.siteId });
         for (const ligne of this.inventaire.lignes) {
           let lotId = ligne.lotId;
           if (lotId === '__new__') {
@@ -2143,6 +2642,7 @@ export default {
         });
         const mouvementId = await apiService.ajouter('mouvements', {
           type: 'reconditionnement', date: this.reconditionnement.date,
+          dateCreation: new Date().toISOString(),
           description: `Reconditionnement sur site ${this.getSiteNom(this.reconditionnement.siteId)}`,
           statut: 'validé'
         });
@@ -2171,6 +2671,7 @@ export default {
               type_id: article.id,
               site_id: this.reconditionnement.siteId,
               date: this.reconditionnement.date,
+              dateCreation: new Date().toISOString(),
               type: 'entree',
               quantite: qteRetour,
               source: 'reconditionnement_source',
@@ -2190,6 +2691,7 @@ export default {
             type_id: comp.article_fourniture_id,
             site_id: this.reconditionnement.siteId,
             date: this.reconditionnement.date,
+            dateCreation: new Date().toISOString(),
             type: 'sortie',
             quantite: qteConso,
             source: 'reconditionnement_destination',
@@ -2472,7 +2974,7 @@ export default {
     },
     nouveauTransfert() {
       this.showTransfertForm = true;
-      const otherSite = this.sites.find(s => s.id !== this.siteActif)?.id || '';
+      const otherSite = this.sitesAutorises.find(s => s.id !== this.siteActif)?.id || '';
       this.transfert = {
         siteSource: this.siteActif,
         siteDestination: otherSite,
@@ -2482,8 +2984,11 @@ export default {
     },
     nouvelInventaire() {
       this.showInventaireForm = true;
+      const defaultSite = this.sitesEcriture.some(s => s.id === this.siteActif)
+        ? this.siteActif
+        : (this.sitesEcriture[0]?.id || this.siteActif);
       this.inventaire = {
-        siteId: this.siteActif,
+        siteId: defaultSite,
         date: new Date().toISOString().slice(0,10),
         lignes: []
       };
@@ -2491,8 +2996,11 @@ export default {
     },
     nouveauReconditionnement() {
       this.showReconditionnementForm = true;
+      const defaultSite = this.sitesEcriture.some(s => s.id === this.siteActif)
+        ? this.siteActif
+        : (this.sitesEcriture[0]?.id || this.siteActif);
       this.reconditionnement = {
-        siteId: this.siteActif,
+        siteId: defaultSite,
         date: new Date().toISOString().slice(0,10),
         lotId: null,
         conditionnementSource: null,
@@ -2554,7 +3062,8 @@ export default {
       if (!this.carburantInvJustification.trim()) { alert('Justification obligatoire.'); return; }
       await apiService.ajouter('carburant_mouvements', {
         id: crypto.randomUUID(), carburant_type_id: this.carburantInvType, site_id: this.siteActif,
-        date: new Date().toISOString().slice(0,10), type: ecart > 0 ? 'entree' : 'sortie', quantite: Math.abs(ecart),
+        date: new Date().toISOString().slice(0,10), dateCreation: new Date().toISOString(),
+        type: ecart > 0 ? 'entree' : 'sortie', quantite: Math.abs(ecart),
         utilisation_id: null, source: 'ajustement_inventaire', commentaire: this.carburantInvJustification
       }, { audit: true });
       await this.ajusterStockCarburant(this.carburantInvType, ecart);
@@ -2562,8 +3071,62 @@ export default {
       await this.chargerDonneesCarburant();
       alert('Inventaire ajusté.');
     },
+    nouvelInventaireCarburant() {
+      this.showInventaireCarburantForm = true;
+      this.inventaireCarburant = {
+        date: new Date().toISOString().slice(0, 10),
+        lignes: this.carburantTypesFiltres.map(ct => ({
+          carburant_type_id: ct.id,
+          quantiteTheorique: this.getStockCarburant(ct.id),
+          quantiteReelle: 0,
+          justification: ''
+        }))
+      };
+    },
+    annulerInventaireCarburant() {
+      this.showInventaireCarburantForm = false;
+      this.inventaireCarburant = { date: '', lignes: [] };
+    },
+    async enregistrerInventaireCarburant() {
+      if (!this.inventaireCarburant.date) { alert('Date obligatoire.'); return; }
+      for (const ligne of this.inventaireCarburant.lignes) {
+        if (ligne.quantiteReelle === undefined || ligne.quantiteReelle === null) {
+          alert('Veuillez saisir une quantité réelle pour chaque type.');
+          return;
+        }
+        const ecart = ligne.quantiteReelle - ligne.quantiteTheorique;
+        if (ecart !== 0 && (!ligne.justification || ligne.justification.trim() === '')) {
+          alert(`Un écart de ${ecart} L sur ${this.getCarburantNom(ligne.carburant_type_id)} nécessite une justification.`);
+          return;
+        }
+      }
+      try {
+        for (const ligne of this.inventaireCarburant.lignes) {
+          const ecart = ligne.quantiteReelle - ligne.quantiteTheorique;
+          if (ecart === 0) continue;
+          await apiService.ajouter('carburant_mouvements', {
+            id: crypto.randomUUID(),
+            carburant_type_id: ligne.carburant_type_id,
+            site_id: this.siteActif,
+            date: this.inventaireCarburant.date,
+            dateCreation: new Date().toISOString(),
+            type: ecart > 0 ? 'entree' : 'sortie',
+            quantite: Math.abs(ecart),
+            utilisation_id: null,
+            source: 'ajustement_inventaire',
+            commentaire: ligne.justification
+          }, { audit: true });
+          await this.ajusterStockCarburant(ligne.carburant_type_id, ecart);
+          await this.verifierSeuilCarburant(ligne.carburant_type_id);
+        }
+        await this.chargerDonneesCarburant();
+        this.showInventaireCarburantForm = false;
+        this.inventaireCarburant = { date: '', lignes: [] };
+        alert('Inventaire carburant enregistré.');
+      } catch (e) { console.error(e); alert("Erreur lors de l'enregistrement."); }
+    },
     nouveauTransfertCarburant() {
-      const otherSite = this.sites.find(s => s.id !== this.siteActif)?.id || '';
+      const otherSite = this.sitesAutorises.find(s => s.id !== this.siteActif)?.id || '';
       this.transfertCarburant = {
         siteSource: this.siteActif,
         siteDestination: otherSite,
@@ -2781,7 +3344,8 @@ export default {
       if (!this.fournitureInvJustification.trim()) { alert('Justification obligatoire.'); return; }
       await apiService.ajouter('mouvements_fournitures', {
         id: crypto.randomUUID(), type_id: this.fournitureInvArticle, site_id: this.siteActif,
-        date: new Date().toISOString().slice(0,10), type: ecart > 0 ? 'entree' : 'sortie', quantite: Math.abs(ecart),
+        date: new Date().toISOString().slice(0,10), dateCreation: new Date().toISOString(),
+        type: ecart > 0 ? 'entree' : 'sortie', quantite: Math.abs(ecart),
         source: 'ajustement_inventaire', reference_id: null, commentaire: this.fournitureInvJustification
       }, { audit: true });
       await this.ajusterStockFourniture(this.fournitureInvArticle, this.siteActif, ecart);
@@ -2789,11 +3353,67 @@ export default {
       await this.chargerDonneesFournitures();
       alert('Inventaire ajusté.');
     },
+    nouvelInventaireFourniture() {
+      this.showInventaireFournitureForm = true;
+      const articlesActifs = this.articlesFourniture.filter(a => a.actif !== false);
+      this.inventaireFourniture = {
+        date: new Date().toISOString().slice(0, 10),
+        lignes: articlesActifs.map(art => ({
+          article_id: art.id,
+          quantiteTheorique: this.getStockFourniture(art.id),
+          quantiteReelle: 0,
+          justification: ''
+        }))
+      };
+    },
+    annulerInventaireFourniture() {
+      this.showInventaireFournitureForm = false;
+      this.inventaireFourniture = { date: '', lignes: [] };
+    },
+    async enregistrerInventaireFourniture() {
+      if (!this.inventaireFourniture.date) { alert('Date obligatoire.'); return; }
+      for (const ligne of this.inventaireFourniture.lignes) {
+        if (ligne.quantiteReelle === undefined || ligne.quantiteReelle === null) {
+          alert('Veuillez saisir une quantité réelle pour chaque article.');
+          return;
+        }
+        const ecart = ligne.quantiteReelle - ligne.quantiteTheorique;
+        if (ecart !== 0 && (!ligne.justification || ligne.justification.trim() === '')) {
+          alert(`Un écart de ${ecart} sur ${this.getArticleFournitureNom(ligne.article_id)} nécessite une justification.`);
+          return;
+        }
+      }
+      try {
+        for (const ligne of this.inventaireFourniture.lignes) {
+          const ecart = ligne.quantiteReelle - ligne.quantiteTheorique;
+          if (ecart === 0) continue;
+          await apiService.ajouter('mouvements_fournitures', {
+            id: crypto.randomUUID(),
+            type_id: ligne.article_id,
+            site_id: this.siteActif,
+            date: this.inventaireFourniture.date,
+            dateCreation: new Date().toISOString(),
+            type: ecart > 0 ? 'entree' : 'sortie',
+            quantite: Math.abs(ecart),
+            source: 'ajustement_inventaire',
+            reference_id: null,
+            commentaire: ligne.justification
+          }, { audit: true });
+          await this.ajusterStockFourniture(ligne.article_id, this.siteActif, ecart);
+          await this.verifySeuilFourniture(ligne.article_id);
+        }
+        await this.chargerDonneesFournitures();
+        this.showInventaireFournitureForm = false;
+        this.inventaireFourniture = { date: '', lignes: [] };
+        alert('Inventaire emballage enregistré.');
+      } catch (e) { console.error(e); alert("Erreur lors de l'enregistrement."); }
+    },
 
     // Transfert fourniture
     ajouterLigneTransfertFourniture() { this.transfertFourniture.lignes.push({ article_id: null, quantite: 1 }); },
     nouveauTransfertFourniture() {
-      this.transfertFourniture = { siteSource: this.siteActif, siteDestination: this.sites.length > 1 ? this.sites.find(s => s.id !== this.siteActif)?.id || this.siteActif : this.siteActif, dateCreation: new Date().toISOString().slice(0,10), lignes: [] };
+      const otherFourn = this.sitesAutorises.find(s => s.id !== this.siteActif)?.id || this.siteActif;
+      this.transfertFourniture = { siteSource: this.siteActif, siteDestination: otherFourn, dateCreation: new Date().toISOString().slice(0,10), lignes: [] };
       this.showTransfertFournitureForm = true;
     },
     async enregistrerTransfertFourniture() {
@@ -2949,6 +3569,7 @@ export default {
         type_id: articleId,
         site_id: site_id,
         date: date,
+        dateCreation: new Date().toISOString(),
         type: 'entree',
         quantite: quantite,
         source: 'retour_manuel',
@@ -2962,9 +3583,12 @@ export default {
     ouvrirModalRetour(consignation) {
       this.consignationEnCours = consignation;
       const reste = (consignation.quantite_attendue || 0) - (consignation.quantite_retournee || 0);
+      const defaultSite = this.sitesEcriture.some(s => s.id === this.siteActif)
+        ? this.siteActif
+        : (this.sitesEcriture[0]?.id || null);
       this.retourModal = {
         quantite: reste > 0 ? reste : 1,
-        site_id: this.siteActif !== 'resume' ? this.siteActif : (this.sites[0]?.id || null),
+        site_id: defaultSite,
         date: new Date().toISOString().slice(0, 10)
       };
       this.showRetourModal = true;
@@ -3048,8 +3672,8 @@ export default {
       return 'bg-info text-dark';
     },
 
-    // ===================== GRAPHIQUE RÉSUMÉ =====================
-    async initChartResume() {
+    // ===================== (chart Resume supprimé - pas de canvas) =====================
+    async _unusedInitChartResume() {
       const ctx = document.getElementById('chartResume');
       if (!ctx) return;
       // Détruire toute instance existante sur ce canvas (plus fiable que this.chartResume)

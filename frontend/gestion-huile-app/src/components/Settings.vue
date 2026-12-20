@@ -240,7 +240,7 @@
                                     </template>
 
                                     <!-- Sous-lignes Groupes de clients (sous Clients et Factures) -->
-                                    <template v-if="(module === 'clients' || module === 'factures') && utilisateurForm.permissions[module] !== 'aucun'">
+                                    <template v-if="module === 'clientsFactures' && utilisateurForm.permissions[module] !== 'aucun'">
                                       <tr class="table-light fw-bold">
                                         <td class="ps-4 text-muted">↳ Tous les clients</td>
                                         <td class="text-center"><input type="radio" :checked="utilisateurForm.clientGroups['*'] === 'aucun'" @change="setGroupeTous('clientGroups', 'aucun')"></td>
@@ -1096,40 +1096,50 @@
                     <option v-for="(nom, idx) in moisNoms" :key="idx" :value="idx+1">{{ nom }}</option>
                   </select>
                 </div>
-                <div class="col-md-2">
-                  <label>Devise</label>
-                  <select class="form-select" v-model="deviseBonus" @change="chargerBonusMensuel">
-                    <option value="CDF">CDF</option>
-                    <option value="USD">USD</option>
-                  </select>
-                </div>
               </div>
               <div class="alert alert-light border small mb-2">
                 <i class="bi bi-info-circle"></i>
-                Les valeurs en <strong>{{ deviseBonus }}/L</strong> sont saisies/affichées dans la devise choisie
-                mais <strong>enregistrées en CDF</strong> (taux du mois sélectionné).
-                Changer de devise recharge les valeurs enregistrées.
+                Chaque vendeur a sa propre <strong>devise</strong> d'objectif.
+                Les valeurs saisies sont stockées dans cette devise (pas de conversion automatique).
+                Si vous changez la devise d'un vendeur, vous devrez ajuster les valeurs existantes manuellement.
               </div>
               <div class="table-responsive">
                 <table class="table table-bordered">
                   <thead>
                     <tr>
                       <th>Vendeur</th>
+                      <th>Devise</th>
                       <th>Volume obj. (L)</th>
-                      <th>Prix moyen obj. ({{ deviseBonus }}/L)</th>
+                      <th>Prix moyen obj. (devise/L)</th>
                       <th>Vol. min bonus (L)</th>
-                      <th>Prix min bonus ({{ deviseBonus }}/L)</th>
-                      <th>Bonus/L ({{ deviseBonus }}/L)</th>
+                      <th>Prix min bonus (devise/L)</th>
+                      <th>Bonus/L (devise/L)</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="v in vendeurs" :key="v.id">
                       <td>{{ v.nom }}</td>
+                      <td>
+                        <select class="form-select form-select-sm"
+                          :value="bonusDeviseParVendeur[v.id] || 'CDF'"
+                          @change="changerDeviseVendeur(v, $event.target.value)">
+                          <option value="CDF">CDF</option>
+                          <option value="USD">USD</option>
+                        </select>
+                      </td>
                       <td><input type="number" class="form-control" v-model.number="bonusData[v.id].volumeObjectif"></td>
                       <td><input type="number" step="0.01" class="form-control" v-model.number="bonusData[v.id].prixObjectif"></td>
                       <td><input type="number" class="form-control" v-model.number="bonusData[v.id].volumeMin"></td>
                       <td><input type="number" step="0.01" class="form-control" v-model.number="bonusData[v.id].prixMin"></td>
                       <td><input type="number" step="0.01" class="form-control" v-model.number="bonusData[v.id].bonusParLitre"></td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-primary"
+                          @click="appliquerTousMois(v)"
+                          title="Appliquer les valeurs du mois courant à tous les 12 mois">
+                          <i class="bi bi-lightning-fill"></i> Tous mois
+                        </button>
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -2007,7 +2017,7 @@ export default {
       departementsDispo: [],
       editCategories: false,
       sousOngletTaux: 'mois',
-      modules: ['recolte', 'production', 'stocks', 'clients', 'factures', 'ventes', 'caisses', 'budgets', 'analyse_couts', 'reglages', 'travailleurs', 'banque', 'manuel'],
+      modules: ['recolte', 'production', 'stocks', 'clientsFactures', 'ventes', 'caisses', 'budgets', 'analyse_couts', 'reglages', 'travailleurs', 'banque', 'manuel'],
       sites: [],
       parcelles: [],
       secteurs: [],
@@ -2107,9 +2117,8 @@ export default {
       deviseSaisie: 'CDF',
       tauxMensuelsDisponibles: true,
       tauxChangeAnneeData: [],
-      // Bonus : devise d'affichage + taux mensuels (comme les objectifs)
-      deviseBonus: 'CDF',
-      tauxChangeBonusData: [],
+      // Bonus : devise PAR vendeur (plus de sélecteur global)
+      bonusDeviseParVendeur: {},
       auditFiltre: {
         dateDebut: '',
         dateFin: '',
@@ -2398,11 +2407,11 @@ async mounted() {
       this.utilisateurs = await db.utilisateurs.toArray() || [];
       const allClients = await db.clients.toArray() || [];
       const responsablesIds = new Set(allClients.map(c => c.responsableId).filter(Boolean));
-      this.responsablesClients = this.utilisateurs.filter(u =>
-        u.permissions?.clients === 'ecriture' ||
-        u.permissions?.clients === 'ecriture_apres_cloture' ||
-        responsablesIds.has(u.id)
-      );
+      this.responsablesClients = this.utilisateurs.filter(u => {
+        const p = u.permissions || {};
+        const level = p.clientsFactures || p.clients || 'aucun';
+        return level === 'ecriture' || level === 'ecriture_apres_cloture' || responsablesIds.has(u.id);
+      });
       this.caisses = await db.caisses.toArray() || [];
       this.sousCaisses = await db.sous_caisses.toArray() || [];
       this.modesPaiement = await db.modes_paiement.toArray() || [];
@@ -2439,7 +2448,8 @@ async mounted() {
       this.vendeurs = [];
       for (const u of tousUtilisateurs) {
           const perms = u.permissions || {};
-          if (perms.clients === 'ecriture' || perms.clients === 'ecriture_apres_cloture') {
+          const level = perms.clientsFactures || perms.clients || 'aucun';
+          if (level === 'ecriture' || level === 'ecriture_apres_cloture') {
               this.vendeurs.push(u);
               if (!this.bonusRegles[u.id]) {
                   this.bonusRegles[u.id] = { actif: true, volume_min: 500, prix_min: 2500, bonus_par_litre: 80 };
@@ -3045,7 +3055,8 @@ async mounted() {
         stock_faible_carburant: 'Stock carburant faible',
         stock_faible_emballage: 'Stock emballage faible',
         transfert_emballage_recu: 'Transfert emballage reçu',
-        transfert_emballage_confirme: 'Transfert emballage confirmé'
+        transfert_emballage_confirme: 'Transfert emballage confirmé',
+        rappel_inventaire: 'Rappel inventaire (mensuel)'
       };
       return labels[type] || type;
     },
@@ -3072,7 +3083,8 @@ async mounted() {
             stock_faible_carburant: '{type}, {site}, {quantite}, {seuil}',
             stock_faible_emballage: '{nom}, {site}, {quantite}, {seuil}',
             transfert_emballage_recu: '{numero}, {source}, {destination}',
-            transfert_emballage_confirme: '{numero}'
+            transfert_emballage_confirme: '{numero}',
+            rappel_inventaire: '{site}, {type}, {jours}, {intervalle}'
         };
         return vars[type] || '';
     },
@@ -3083,7 +3095,8 @@ async mounted() {
         seuil_ecart: 'Seuil d\'écart',
         taux_fruit_regime: 'Seuil taux fruit/régime',
         taux_huilerie: 'Seuil taux huilerie',
-        taux_global: 'Seuil taux global'
+        taux_global: 'Seuil taux global',
+        intervalle_jours: 'Intervalle de rappel (jours)'
       };
       return labels[key] || key;
     },
@@ -3092,9 +3105,17 @@ async mounted() {
       if (reg && reg.valeur) {
         this.configNotif = reg.valeur;
       } else {
-        // Charger la config par défaut depuis le service
         const { default: notificationService } = await import('../services/notificationService');
         this.configNotif = await notificationService.getConfig();
+      }
+      // Garantir la présence du bloc rappel_inventaire
+      if (!this.configNotif.rappel_inventaire) {
+        this.configNotif.rappel_inventaire = {
+          actif: false,
+          destinataires: [],
+          modele: "🔔 Rappel : inventaire {type} à effectuer sur le site {site} (dernier il y a {jours} jours, intervalle configuré : {intervalle} jours).",
+          seuils: { intervalle_jours: 30 }
+        };
       }
     },
     async sauvegarderConfigNotif() {
@@ -3699,66 +3720,123 @@ async mounted() {
         alert('Règles de bonus sauvegardées');
     },
     async chargerBonusMensuel() {
+      // ✅ Plus de conversion : chaque vendeur a sa propre devise, on lit les valeurs telles quelles
+      const nouvelleMap = { ...this.bonusDeviseParVendeur };
       for (const v of this.vendeurs) {
-        const objVolume = (await db.objectifs_mensuels.where({ annee: this.bonusAnnee, domaine: 'VolumeVentes', vendeur_id: v.id }).first())?.donnees?.[this.bonusMois - 1] || 0;
-        const objPrix = (await db.objectifs_mensuels.where({ annee: this.bonusAnnee, domaine: 'PrixMoyenVente', vendeur_id: v.id }).first())?.donnees?.[this.bonusMois - 1] || 0;
-        const volMin = (await db.objectifs_mensuels.where({ annee: this.bonusAnnee, domaine: 'BonusVolumeMin', vendeur_id: v.id }).first())?.donnees?.[this.bonusMois - 1] || 0;
-        const prixMin = (await db.objectifs_mensuels.where({ annee: this.bonusAnnee, domaine: 'BonusPrixMin', vendeur_id: v.id }).first())?.donnees?.[this.bonusMois - 1] || 0;
-        const bonusL = (await db.objectifs_mensuels.where({ annee: this.bonusAnnee, domaine: 'BonusParLitre', vendeur_id: v.id }).first())?.donnees?.[this.bonusMois - 1] || 0;
+        const objVolumeRec = await db.objectifs_mensuels.where('annee').equals(this.bonusAnnee)
+          .filter(o => o.domaine === 'VolumeVentes' && o.vendeur_id === v.id).first();
+        const objPrixRec = await db.objectifs_mensuels.where('annee').equals(this.bonusAnnee)
+          .filter(o => o.domaine === 'PrixMoyenVente' && o.vendeur_id === v.id).first();
+        const volMinRec = await db.objectifs_mensuels.where('annee').equals(this.bonusAnnee)
+          .filter(o => o.domaine === 'BonusVolumeMin' && o.vendeur_id === v.id).first();
+        const prixMinRec = await db.objectifs_mensuels.where('annee').equals(this.bonusAnnee)
+          .filter(o => o.domaine === 'BonusPrixMin' && o.vendeur_id === v.id).first();
+        const bonusLRec = await db.objectifs_mensuels.where('annee').equals(this.bonusAnnee)
+          .filter(o => o.domaine === 'BonusParLitre' && o.vendeur_id === v.id).first();
+
+        // Devise : lue depuis BonusParLitre (fallback CDF pour les anciens enregistrements)
+        const devise = bonusLRec?.devise || prixMinRec?.devise || 'CDF';
+        nouvelleMap[v.id] = devise;
+
         this.bonusData[v.id] = {
-          volumeObjectif: objVolume,
-          prixObjectif: objPrix,
-          volumeMin: volMin,
-          prixMin: prixMin,
-          bonusParLitre: bonusL
+          volumeObjectif: objVolumeRec?.donnees?.[this.bonusMois - 1] || 0,
+          prixObjectif: objPrixRec?.donnees?.[this.bonusMois - 1] || 0,
+          volumeMin: volMinRec?.donnees?.[this.bonusMois - 1] || 0,
+          prixMin: prixMinRec?.donnees?.[this.bonusMois - 1] || 0,
+          bonusParLitre: bonusLRec?.donnees?.[this.bonusMois - 1] || 0
         };
       }
+      this.bonusDeviseParVendeur = nouvelleMap;
     },
     async sauvegarderBonusMensuel() {
-        // ✅ Recharger le taux du mois (au cas où tauxChangeBonusData pas encore chargé)
-        const tauxArr = await db.taux_change_mensuel.where('annee').equals(this.bonusAnnee).toArray();
-        const tauxMois = tauxArr[this.bonusMois - 1]?.taux || 2500;
-        // ✅ Convertit deviseBonus/L → CDF/L (stockage canonique)
-        const toCDF = (v) => this.deviseBonus === 'USD' ? v * tauxMois : v;
+      // ✅ Plus de conversion : on stocke les valeurs telles quelles dans la devise du vendeur
+      for (const v of this.vendeurs) {
+        const data = this.bonusData[v.id];
+        const devise = this.bonusDeviseParVendeur[v.id] || 'CDF';
+        const domaines = [
+          { nom: 'VolumeVentes', valeur: data.volumeObjectif },
+          { nom: 'PrixMoyenVente', valeur: data.prixObjectif },
+          { nom: 'BonusVolumeMin', valeur: data.volumeMin },
+          { nom: 'BonusPrixMin', valeur: data.prixMin },
+          { nom: 'BonusParLitre', valeur: data.bonusParLitre }
+        ];
+        for (const d of domaines) {
+          const existant = await db.objectifs_mensuels
+            .where({ annee: this.bonusAnnee, domaine: d.nom, vendeur_id: v.id })
+            .first();
+          let donnees = existant ? [...existant.donnees] : Array(12).fill(0);
+          donnees[this.bonusMois - 1] = d.valeur;
 
-        for (const v of this.vendeurs) {
-            const data = this.bonusData[v.id];
-            const domaines = [
-                { nom: 'VolumeVentes', valeur: data.volumeObjectif },           // L : pas de conversion
-                { nom: 'PrixMoyenVente', valeur: toCDF(data.prixObjectif) },    // deviseBonus → CDF
-                { nom: 'BonusVolumeMin', valeur: data.volumeMin },              // L : pas de conversion
-                { nom: 'BonusPrixMin', valeur: toCDF(data.prixMin) },
-                { nom: 'BonusParLitre', valeur: toCDF(data.bonusParLitre) }
-            ];
-            for (const d of domaines) {
-                const existant = await db.objectifs_mensuels
-                    .where({ annee: this.bonusAnnee, domaine: d.nom, vendeur_id: v.id })
-                    .first();
-
-                let donnees = existant ? existant.donnees : Array(12).fill(0);
-                // S'assurer que donnees est un tableau brut (si existant, il l'est déjà)
-                if (existant) {
-                    // Créer une copie modifiable
-                    donnees = [...donnees];
-                }
-                donnees[this.bonusMois - 1] = d.valeur;
-
-                if (existant) {
-                    await db.objectifs_mensuels.update(existant.id, { donnees });
-                } else {
-                    await db.objectifs_mensuels.add({
-                        id: crypto.randomUUID(),
-                        annee: this.bonusAnnee,
-                        domaine: d.nom,
-                        vendeur_id: v.id,
-                        donnees: donnees
-                    });
-                }
-            }
+          if (existant) {
+            await db.objectifs_mensuels.update(existant.id, { donnees, devise });
+          } else {
+            await db.objectifs_mensuels.add({
+              id: crypto.randomUUID(),
+              annee: this.bonusAnnee,
+              domaine: d.nom,
+              vendeur_id: v.id,
+              donnees: donnees,
+              devise: devise
+            });
+          }
         }
-        alert('Bonus et objectifs mensuels sauvegardés');
+      }
+      alert('Bonus et objectifs mensuels sauvegardés');
     },
 
+    async changerDeviseVendeur(v, nouvelleDevise) {
+      const ancienne = this.bonusDeviseParVendeur[v.id] || 'CDF';
+      if (ancienne === nouvelleDevise) return;
+      // Vérifier s'il y a des objectifs existants (monétaires) pour ce vendeur
+      const existants = await db.objectifs_mensuels.where('annee').equals(this.bonusAnnee)
+        .filter(o => o.vendeur_id === v.id &&
+          ['PrixMoyenVente', 'BonusPrixMin', 'BonusParLitre'].includes(o.domaine))
+        .toArray();
+      const aDesValeurs = existants.some(o => (o.donnees || []).some(x => x > 0));
+
+      if (aDesValeurs) {
+        if (!confirm(`Changer la devise de "${v.nom}" de ${ancienne} à ${nouvelleDevise} ?\n\n⚠️ Les objectifs existants ne seront PAS reconvertis automatiquement.\nVous devrez ajuster les valeurs manuellement dans la nouvelle devise.`)) {
+          return;
+        }
+      }
+      this.bonusDeviseParVendeur = { ...this.bonusDeviseParVendeur, [v.id]: nouvelleDevise };
+    },
+
+    async appliquerTousMois(v) {
+      const data = this.bonusData[v.id];
+      if (!data) return;
+      const moisCourantLabel = this.moisNoms[this.bonusMois - 1];
+      if (!confirm(`Appliquer les valeurs de "${v.nom}" pour ${moisCourantLabel} à tous les 12 mois de ${this.bonusAnnee} ?`)) return;
+
+      const devise = this.bonusDeviseParVendeur[v.id] || 'CDF';
+      const domaines = [
+        { nom: 'VolumeVentes', valeur: data.volumeObjectif },
+        { nom: 'PrixMoyenVente', valeur: data.prixObjectif },
+        { nom: 'BonusVolumeMin', valeur: data.volumeMin },
+        { nom: 'BonusPrixMin', valeur: data.prixMin },
+        { nom: 'BonusParLitre', valeur: data.bonusParLitre }
+      ];
+      for (const d of domaines) {
+        const existant = await db.objectifs_mensuels
+          .where({ annee: this.bonusAnnee, domaine: d.nom, vendeur_id: v.id })
+          .first();
+        const donnees = Array(12).fill(d.valeur);
+        if (existant) {
+          await db.objectifs_mensuels.update(existant.id, { donnees, devise });
+        } else {
+          await db.objectifs_mensuels.add({
+            id: crypto.randomUUID(),
+            annee: this.bonusAnnee,
+            domaine: d.nom,
+            vendeur_id: v.id,
+            donnees: donnees,
+            devise: devise
+          });
+        }
+      }
+      alert(`Valeurs de ${moisCourantLabel} appliquées à tous les mois pour ${v.nom}.`);
+    },
+    
     // ========== UTILISATEURS ==========
     ouvrirModalUtilisateur(user) {
       // Helpers de normalisation (ancien tableau -> nouvel objet niveaux)

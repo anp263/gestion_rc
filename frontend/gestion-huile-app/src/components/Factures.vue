@@ -1395,6 +1395,7 @@ export default {
         const mouvementId = await apiService.ajouter('mouvements', {
           type: 'livraison',
           date: this.dateLivraison,
+          dateCreation: new Date().toISOString(),
           description: `Livraison facture ${facture.numero}`,
           statut: 'validé',
           notes: `Client : ${clientNom}`
@@ -1477,7 +1478,8 @@ export default {
         }
         const mouvementAnnulation = await apiService.ajouter('mouvements', {
           type: 'annulation_livraison',
-          date: new Date().toISOString(),
+          date: new Date().toISOString().slice(0, 10),
+          dateCreation: new Date().toISOString(),
           description: `Annulation livraison facture ${facture.numero}`,
           statut: 'validé',
           notes: `Réintégration des stocks`

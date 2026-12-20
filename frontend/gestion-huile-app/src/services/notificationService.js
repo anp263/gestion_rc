@@ -368,7 +368,9 @@ export async function genererPrimesBonusAutomatiques() {
     for (const u of utilisateurs) {
         if (!u.travailleur_id) continue;
         const perms = u.permissions || {};
-        if (perms.clients === 'ecriture' || perms.clients === 'ecriture_apres_cloture') {
+        // ✅ clientsFactures (nouveau) avec fallback clients (legacy)
+        const level = perms.clientsFactures || perms.clients || 'aucun';
+        if (level === 'ecriture' || level === 'ecriture_apres_cloture') {
             vendeurs.push(u);
         }
     }
@@ -395,37 +397,49 @@ export async function genererPrimesBonusAutomatiques() {
         let volEncaisse = 0;
         const facturesTraitees = new Set();
 
+        // ✅ Lire la devise des objectifs Bonus* du vendeur
+        const objVolMinRec = await db.objectifs_mensuels.where('annee').equals(annee)
+            .filter(o => o.domaine === 'BonusVolumeMin' && o.vendeur_id === vendeur.id).first();
+        const objPrixMinRec = await db.objectifs_mensuels.where('annee').equals(annee)
+            .filter(o => o.domaine === 'BonusPrixMin' && o.vendeur_id === vendeur.id).first();
+        const objBonusLRec = await db.objectifs_mensuels.where('annee').equals(annee)
+            .filter(o => o.domaine === 'BonusParLitre' && o.vendeur_id === vendeur.id).first();
+        const bonusDevise = objBonusLRec?.devise || objPrixMinRec?.devise || 'CDF';
+
+        // ✅ Option A strict : uniquement factures ENTIÈREMENT payées
         for (const p of paiementsMois) {
             if (!p.factureId) continue;
             const facture = await db.factures.get(p.factureId);
             if (!facture || facture.vendeurId !== vendeur.id) continue;
+            if (facturesTraitees.has(p.factureId)) continue;
+            facturesTraitees.add(p.factureId);
 
-            // ✅ Strategy A : convertir le paiement en CDF (canonique bonus) au taux de SA date
-            const tauxP = await getTauxPourDate(p.date);
-            caEncaisse += p.devise === 'CDF' ? p.montant : p.montant * tauxP;
+            const tousPaiements = await db.mouvementsCaisse
+                .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
+                .toArray();
+            let totalPaye = 0;
+            for (const x of tousPaiements) {
+                if (x.annule || x.remplaceParCorrection) continue;
+                const tx = await getTauxPourDate(x.date);
+                totalPaye += x.devise === facture.devise
+                    ? x.montant
+                    : (facture.devise === 'CDF' ? x.montant * tx : x.montant / tx);
+            }
+            if (totalPaye < facture.totalHT - 0.01) continue;
 
-            if (!facturesTraitees.has(p.factureId)) {
-                const tousPaiements = await db.mouvementsCaisse
-                    .where({ factureId: p.factureId, type: 'entree', status: 'validé' })
-                    .toArray();
-                // ✅ Recalcul Strategy A (ignore annulés / remplacés)
-                let totalPaye = 0;
-                for (const x of tousPaiements) {
-                    if (x.annule || x.remplaceParCorrection) continue;
-                    const tx = await getTauxPourDate(x.date);
-                    totalPaye += x.devise === facture.devise
-                        ? x.montant
-                        : (facture.devise === 'CDF' ? x.montant * tx : x.montant / tx);
-                }
-                if (totalPaye >= facture.totalHT - 0.01 && facture.typeFacture !== 'autre') {
-                    const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
-                    for (const l of lignes) {
-                        if (l.conditionnementId && capMap[l.conditionnementId]) {
-                            volEncaisse += (l.quantite || 0) * capMap[l.conditionnementId];
-                        }
+            // Facture entièrement payée → compte totalHT converti au taux de la FACTURE
+            const txFacture = await getTauxPourDate(facture.date);
+            caEncaisse += facture.devise === bonusDevise
+                ? facture.totalHT
+                : (bonusDevise === 'CDF' ? facture.totalHT * txFacture : facture.totalHT / txFacture);
+
+            if (facture.typeFacture !== 'autre') {
+                const lignes = await db.facture_lignes.where('factureId').equals(facture.id).toArray();
+                for (const l of lignes) {
+                    if (l.conditionnementId && capMap[l.conditionnementId]) {
+                        volEncaisse += (l.quantite || 0) * capMap[l.conditionnementId];
                     }
                 }
-                facturesTraitees.add(p.factureId);
             }
         }
 
@@ -449,20 +463,22 @@ export async function genererPrimesBonusAutomatiques() {
         }
 
         if (bonus > 0) {
-            // ✅ Taux du jour de génération (pour toute conversion future USD)
-            const tauxJour = await getTauxPourDate(new Date().toISOString().slice(0, 10));
+            // ✅ Prime stockée dans la devise de l'objectif (bonusDevise)
+            //    Le taux de conversion vers USD/CDF sera appliqué au JOUR DU PAIEMENT (Caisses.vue)
+            const montantArrondi = bonusDevise === 'USD'
+                ? Math.round(bonus * 100) / 100
+                : Math.round(bonus);
             await db.primes.add({
                 id: crypto.randomUUID(),
                 travailleur_id: vendeur.travailleur_id,
                 annee, mois,
-                montant: Math.round(bonus),   // CDF (canonique)
-                devise: 'CDF',
-                taux_change_utilise: tauxJour,
+                montant: montantArrondi,
+                devise: bonusDevise,
                 libelle: `Bonus ventes ${new Date(annee, mois - 1).toLocaleDateString('fr-FR', { month: 'long', year: '2-digit' })}`,
                 payee: false,
                 source: 'auto'
             });
-            console.log(`💰 Prime bonus automatique générée pour ${vendeur.nom} : ${Math.round(bonus)} CDF (taux ${tauxJour})`);
+            console.log(`💰 Prime bonus générée pour ${vendeur.nom} : ${montantArrondi} ${bonusDevise}`);
         }
     }
 }

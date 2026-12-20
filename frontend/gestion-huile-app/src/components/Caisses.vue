@@ -1884,6 +1884,7 @@ export default {
                     carburant_type_id: this.mouvementForm.carburant_type_id,
                     site_id: this.mouvementForm.site_id,
                     date: this.mouvementForm.date,
+                    dateCreation: new Date().toISOString(),
                     type: 'entree',
                     quantite: this.mouvementForm.quantite_carburant,
                     utilisation_id: null,
@@ -1903,6 +1904,7 @@ export default {
                   type_id: ligne.article_id,
                   site_id: this.mouvementForm.site_id,
                   date: this.mouvementForm.date,
+                  dateCreation: new Date().toISOString(),
                   type: 'entree',
                   quantite: ligne.quantite,
                   source: 'caisse',
@@ -3295,9 +3297,9 @@ export default {
             alert("Prime introuvable.");
             return;
           }
-          // ✅ Taux figé à la génération de la prime (fallback taux du jour si absent)
-          const tauxPrime = prime.taux_change_utilise || await this.getTauxPourDate(new Date().toISOString().slice(0,10));
-          montant = this.convertirMontant(prime.montant, prime.devise || 'CDF', this.deviseActive, tauxPrime);
+          // ✅ Taux du jour du paiement (Q3)
+          const tauxJour = await this.getTauxPourDate(new Date().toISOString().slice(0,10));
+          montant = this.convertirMontant(prime.montant, prime.devise || 'CDF', this.deviseActive, tauxJour);
           designation += `Prime: ${prime.libelle}`;
           primeId = prime.id;
           break;

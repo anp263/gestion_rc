@@ -115,7 +115,7 @@ export async function initTestData() {
     await db.utilisateurs.clear();
     const adminUser = {
         id: crypto.randomUUID(), nom: 'Admin', login: 'admin', mot_de_passe: 'admin123', role: 'superviseur',
-        permissions: { recolte: 'ecriture', production: 'ecriture', stocks: 'ecriture', clients: 'ecriture', caisses: 'ecriture_apres_cloture', budgets: 'ecriture', analyse_couts: 'ecriture', reglages: 'ecriture', factures: 'ecriture', travailleurs: 'ecriture', banque: 'ecriture', ventes: 'ecriture', comptabilite: 'ecriture' },
+        permissions: { recolte: 'ecriture', production: 'ecriture', stocks: 'ecriture', clientsFactures: 'ecriture', caisses: 'ecriture_apres_cloture', budgets: 'ecriture', analyse_couts: 'ecriture', reglages: 'ecriture', travailleurs: 'ecriture', banque: 'ecriture', ventes: 'ecriture', comptabilite: 'ecriture' },
         groupes: { admin: 'ecriture', production: 'ecriture', stock: 'ecriture', ventes: 'ecriture', finance: 'ecriture', travailleurs: 'ecriture' },
         caissesAccessibles: {}, accesSites: {}, clientGroups: { '*': 'ecriture' },
         travailleursDepartements: { '*': 'ecriture' }  // Accès à tous les départements
@@ -125,7 +125,7 @@ export async function initTestData() {
 
     const vendeur1 = {
         id: vendeur1Id, nom: 'Marie Vente', login: 'vente', mot_de_passe: 'vente', role: 'superviseur_vente',
-        permissions: { recolte: 'lecture', production: 'lecture', stocks: 'ecriture', clients: 'ecriture', caisses: 'ecriture', budgets: 'lecture', reglages: 'lecture', factures: 'ecriture', travailleurs: 'ecriture', banque: 'aucun', ventes: 'ecriture', comptabilite: 'lecture' },
+        permissions: { recolte: 'lecture', production: 'lecture', stocks: 'ecriture', clientsFactures: 'ecriture', caisses: 'ecriture', budgets: 'lecture', reglages: 'lecture', travailleurs: 'ecriture', banque: 'aucun', ventes: 'ecriture', comptabilite: 'lecture' },
         groupes: { ventes: 'ecriture', finance: 'lecture' },
         caissesAccessibles: {}, accesSites: {},
         clientGroups: { [vendeur1Id]: 'ecriture', [vendeur2Id]: 'lecture' },
@@ -133,20 +133,20 @@ export async function initTestData() {
     };
     const vendeur2 = {
         id: vendeur2Id, nom: 'Pierre Commercial', login: 'pierre', mot_de_passe: 'pierre', role: 'vendeur',
-        permissions: { recolte: 'aucun', production: 'aucun', stocks: 'lecture', clients: 'ecriture', caisses: 'aucun', budgets: 'aucun', reglages: 'aucun', factures: 'lecture', travailleurs: 'lecture', banque: 'aucun', ventes: 'lecture', comptabilite: 'aucun' },
+        permissions: { recolte: 'aucun', production: 'aucun', stocks: 'lecture', clientsFactures: 'ecriture', caisses: 'aucun', budgets: 'aucun', reglages: 'aucun', travailleurs: 'lecture', banque: 'aucun', ventes: 'lecture', comptabilite: 'aucun' },
         groupes: {}, caissesAccessibles: {}, accesSites: {},
         clientGroups: { [vendeur2Id]: 'ecriture' },
         travailleursDepartements: { Vente: 'lecture' }
     };
     const caissier = {
         id: crypto.randomUUID(), nom: 'Jean Caissier', login: 'caissier', mot_de_passe: 'caisse', role: 'caissier',
-        permissions: { recolte: 'aucun', production: 'aucun', stocks: 'lecture', clients: 'lecture', caisses: 'ecriture', budgets: 'lecture', reglages: 'aucun', factures: 'lecture', travailleurs: 'aucun', banque: 'aucun', ventes: 'lecture', comptabilite: 'aucun' },
+        permissions: { recolte: 'aucun', production: 'aucun', stocks: 'lecture', clientsFactures: 'lecture', caisses: 'ecriture', budgets: 'lecture', reglages: 'aucun', travailleurs: 'aucun', banque: 'aucun', ventes: 'lecture', comptabilite: 'aucun' },
         groupes: { finance: 'lecture' }, caissesAccessibles: {}, accesSites: {}, clientGroups: {},
         travailleursDepartements: {}
     };
     const prod = {
         id: crypto.randomUUID(), nom: 'Paul Production', login: 'prod', mot_de_passe: 'prod', role: 'superviseur_huilerie',
-        permissions: { recolte: 'lecture', production: 'ecriture', stocks: 'ecriture', clients: 'lecture', caisses: 'lecture', budgets: 'lecture', reglages: 'lecture', factures: 'lecture', travailleurs: 'ecriture', banque: 'aucun', ventes: 'lecture', comptabilite: 'lecture' },
+        permissions: { recolte: 'lecture', production: 'ecriture', stocks: 'ecriture', clientsFactures: 'lecture', caisses: 'lecture', budgets: 'lecture', reglages: 'lecture', travailleurs: 'ecriture', banque: 'aucun', ventes: 'lecture', comptabilite: 'lecture' },
         groupes: { production: 'ecriture', stock: 'ecriture' }, caissesAccessibles: {}, accesSites: {}, clientGroups: {},
         travailleursDepartements: { Production: 'ecriture', Logistique: 'ecriture', Administration: 'lecture' }
     };

@@ -440,9 +440,11 @@ export default {
     async chargerClients() { this.clients = await db.clients.toArray() || []; },
     async chargerResponsables() {
       const users = await db.utilisateurs.toArray();
-      this.usersResponsables = users.filter(u =>
-        u.permissions?.clients === 'ecriture' || u.permissions?.clients === 'ecriture_apres_cloture'
-      );
+      this.usersResponsables = users.filter(u => {
+        const p = u.permissions || {};
+        const level = p.clientsFactures || p.clients || 'aucun';
+        return level === 'ecriture' || level === 'ecriture_apres_cloture';
+      });
     },
     ouvrirNouveauClient() {
       const contact1 = { id: crypto.randomUUID(), nom: '', fonction: '', telephone: '', email: '' };

@@ -12,7 +12,7 @@ import Caisses from '../components/Caisses.vue';
 import Budget from '../components/Budget.vue';
 import Banque from '../components/Banque.vue';
 import Travailleurs from '../components/Travailleurs.vue';
-import { getRolePermissions, getUserPermissions } from '../utils/permissions';
+import { getUserPermissions } from '../utils/permissions';
 
 const routes = [
   {
@@ -137,8 +137,13 @@ router.beforeEach(async (to, from, next) => {
   // Vérification de la permission spécifique si définie dans la route
   if (to.meta.permission) {
     const user = JSON.parse(currentUser || '{}');
-    const permissions = await getRolePermissions(user.role);
-    if (!permissions || permissions[to.meta.permission] === 'aucun') {
+    // ✅ getUserPermissions gère per-user + fallback role
+    const permissions = await getUserPermissions(user);
+    // ✅ Alias : les routes qui déclarent 'clients' ou 'factures' restent valides
+    const MODULE_ALIAS = { clients: 'clientsFactures', factures: 'clientsFactures' };
+    const key = MODULE_ALIAS[to.meta.permission] || to.meta.permission;
+    const level = permissions?.[key] ?? permissions?.[to.meta.permission] ?? 'aucun';
+    if (level === 'aucun') {
       next('/');
       return;
     }
