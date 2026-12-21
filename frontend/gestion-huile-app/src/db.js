@@ -131,10 +131,12 @@ db.version(8).stores({
     budgets: 'id, poste, annee, mois',
 });
 
-// ==================== v7 : Transferts de fournitures ====================
-db.version(7).stores({
-    transferts_fournitures: 'id, numero, dateCreation, siteSource, siteDestination, statut, createurId, notes, dateConfirmation',
-    transfert_fourniture_lignes: 'id, transfertId, article_id, quantite, quantiteRecue',
+// ==================== v9 : Paiements factures + caisses enrichies + tarifs + champs factures ====================
+db.version(9).stores({
+    paiements_factures: 'id, factureId, date, clientNom, devise, vendeurId, annee',
+    caisses: 'id, nom, active, actif, devise, type, responsable_id',
+    tarifs: 'id, annee, code, devise, note',
+    factures: 'id, numero, annee, date, echeance, dateEcheance, clientId, clientNom, vendeurId, siteId, devise, tarif, tarifCode, remise, remiseMontant, remiseType, totalHT, total, sousTotal, fraisLivraison, montant_cdf, montant_usd, statut, statutLivraison, statutPaiement, modePaiement, lieuVente, bonLivraisonId, typeFacture, notes, dateCreation, datePaiement, blSelectionne',
 });
 
 // ==================== POPULATE : Données initiales ====================

@@ -935,7 +935,7 @@ export default {
   data() {
     const maintenant = new Date();
     return {
-      onglet: 'stats',
+      onglet: ['stats', 'client', 'suivi', 'bonus'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'stats',
       currentUser: JSON.parse(localStorage.getItem('currentUser') || '{}'),
       permissionsCache: {},
 
@@ -1237,6 +1237,9 @@ export default {
       else if (this.onglet === 'client') this.chargerClientsStats();
     },
     onglet(val) {
+      if (this.$route.query.tab !== val) {
+        this.$router.replace({ query: { ...this.$route.query, tab: val } });
+      }
       this.detruireTousLesCharts();
       if (val === 'stats') {
         this.$nextTick(() => this.chargerStats());
@@ -2715,7 +2718,8 @@ export default {
       }
 
       // CA par mois — même taux que les cartes KPI (taux du jour) pour cohérence
-      const caMensuel = Array(12).fill(0);
+      const tauxJour = await getTauxPourDate(new Date().toISOString().slice(0, 10));
+const caMensuel = Array(12).fill(0);
       for (const f of factures) {
         const moisIdx = new Date(f.date).getMonth();
         const caF = f.devise === this.deviseAffichage

@@ -563,7 +563,7 @@ export default {
       factureEnEdition: null,
       quantitesVerrouillees: false,
       syncingConsignes: false,
-      typeFacture: 'huile',
+      typeFacture: ['huile', 'autre'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'huile',
       nouvelleFactureAutre: {
         clientId: '',
         posteBudgetaireId: '',
@@ -729,8 +729,14 @@ export default {
         if (this.syncingConsignes) return;
         this.syncConsigneLines();
       }
-    }
+    },
+    typeFacture(val) {
+      if (this.$route.query.tab !== val) {
+        this.$router.replace({ query: { ...this.$route.query, tab: val } });
+      }
+    },
   },
+
   async mounted() {
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
     const peutAcceder = await hasPermission(user, 'factures', 'lecture');
@@ -758,8 +764,8 @@ export default {
         this.typeFacture = facture.typeFacture === 'autre' ? 'autre' : 'huile';
         await this.voirFacture(voirId);
       }
-      // Nettoyer l'URL pour ne pas rouvrir le modal au prochain rechargement
-      this.$router.replace({ path: '/factures' });
+      // Nettoyer l'URL : retire `voir` mais préserve `tab` (onglet actif)
+      this.$router.replace({ query: { tab: this.typeFacture } });
     }
   },
   methods: {

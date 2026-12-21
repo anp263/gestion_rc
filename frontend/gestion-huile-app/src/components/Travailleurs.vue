@@ -626,7 +626,7 @@ export default {
   name: 'Travailleurs',
   data() {
     return {
-      onglet: 'liste',
+      onglet: ['liste', 'presence', 'avances', 'primes', 'decompte', 'fiche', 'impots', 'historique'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'liste',
       anneeSelectionnee: new Date().getFullYear(),
       anneesDisponibles: getAnneesDisponibles(),
       travailleurs: [],
@@ -779,10 +779,14 @@ export default {
 
   watch: {
     onglet(newVal) {
+      // ✅ Reflète l'onglet dans l'URL (replace → pas d'entrée d'historique)
+      if (this.$route.query.tab !== newVal) {
+        this.$router.replace({ query: { ...this.$route.query, tab: newVal } });
+      }
       if (newVal === 'decompte') this.chargerDecompte();
       if (newVal === 'presence') this.chargerPresenceTableau();
-      if (newVal === 'avances') this.chargerAvances();        // à créer
-      if (newVal === 'primes') this.chargerPrimes();           // à créer
+      if (newVal === 'avances') this.chargerAvances();
+      if (newVal === 'primes') this.chargerPrimes();
       if (newVal === 'impots') this.chargerImpotsCharges();
       if (newVal === 'historique') {
         this.chargerHistoriqueTravailleur();
@@ -830,7 +834,18 @@ export default {
     this.chargerPresenceTableau();
     this.chargerHistoriqueTravailleur();
     this.chargerHistoriqueAnnee();
+    // ✅ Si l'onglet actif a été fixé par l'URL (retour navigateur, bookmark),
+    //    on déclenche le chargement correspondant (le watcher ne s'exécute pas au montage)
     if (this.onglet === 'impots') this.chargerImpotsCharges();
+    else if (this.onglet === 'decompte') this.chargerDecompte();
+    else if (this.onglet === 'presence') this.chargerPresenceTableau();
+    else if (this.onglet === 'avances') this.chargerAvances();
+    else if (this.onglet === 'primes') this.chargerPrimes();
+    else if (this.onglet === 'fiche') this.genererFichePaie();
+    else if (this.onglet === 'historique') {
+      this.chargerHistoriqueTravailleur();
+      this.chargerHistoriqueAnnee();
+    }
   },
   methods: {
     peutEcrireDepartement(departement) {

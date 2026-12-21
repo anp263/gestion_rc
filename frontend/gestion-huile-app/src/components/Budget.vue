@@ -841,7 +841,7 @@ export default {
     data() {
         const maintenant = new Date();
         return {
-            onglet: 'suivi',
+            onglet: ['suivi', 'budget', 'tresorerie'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'suivi',
             deviseAffichage: 'CDF',
             anneesDisponibles: [2024, 2025, 2026, 2027, 2028, 2029, 2030],
             anneeBudget: maintenant.getFullYear(),
@@ -1121,6 +1121,10 @@ export default {
             this.reinitialiserTresorerie();
         },
         onglet(val) {
+            // ✅ Reflète l'onglet dans l'URL (replace → pas d'entrée d'historique)
+            if (this.$route.query.tab !== val) {
+                this.$router.replace({ query: { ...this.$route.query, tab: val } });
+            }
             this.detruireCharts();
             setTimeout(() => {
                 if (val === 'suivi') this.renderSuiviCharts();

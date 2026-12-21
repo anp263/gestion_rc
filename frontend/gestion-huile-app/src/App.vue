@@ -175,7 +175,7 @@
 </template>
 
 <script>
-import { getRolePermissions, getUserPermissions } from './utils/permissions';
+import { getUserPermissions } from './utils/permissions';
 import notificationService from './services/notificationService';
 import HelpDrawer from './components/HelpDrawer.vue';
 import { ouvrirAide } from './services/helpService';
@@ -263,8 +263,14 @@ export default {
       }
     },
     hasModulePermission(module) {
-      const perm = this.permissionsCache[module];
-      return perm === 'lecture' || perm === 'ecriture';
+      // ✅ Alias : les menus historiques 'clients' et 'factures' sont
+      //    fusionnés dans le module unique 'clientsFactures'.
+      const MODULE_ALIAS = { clients: 'clientsFactures', factures: 'clientsFactures' };
+      const key = MODULE_ALIAS[module] || module;
+      // Fallback legacy si la clé fusionnée est absente
+      const perm = this.permissionsCache[key] || this.permissionsCache[module];
+      // ✅ Inclut 'ecriture_apres_cloture' (utilisé par ex. pour caisses)
+      return perm === 'lecture' || perm === 'ecriture' || perm === 'ecriture_apres_cloture';
     },
     hasAnyPermission(modules) {
       return modules.some(m => this.hasModulePermission(m));

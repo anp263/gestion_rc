@@ -2017,7 +2017,7 @@ export default {
       departementsDispo: [],
       editCategories: false,
       sousOngletTaux: 'mois',
-      modules: ['recolte', 'production', 'stocks', 'clientsFactures', 'ventes', 'caisses', 'budgets', 'analyse_couts', 'reglages', 'travailleurs', 'banque', 'manuel'],
+      modules: ['recolte', 'production', 'stocks', 'clients et Factures', 'ventes', 'caisses', 'budgets', 'analyse_couts', 'reglages', 'travailleurs', 'banque', 'manuel'],
       sites: [],
       parcelles: [],
       secteurs: [],
@@ -2139,6 +2139,16 @@ export default {
   },
 
   watch: {
+      activeGroup(val) {
+        if (this.$route.query.group !== val) {
+          this.$router.replace({ query: { ...this.$route.query, group: val } });
+        }
+      },
+      sousOnglet(val) {
+        if (this.$route.query.tab !== val) {
+          this.$router.replace({ query: { ...this.$route.query, tab: val } });
+        }
+      },
       anneeAnalyse() {
           this.chargerDonneesAnalyse().then(() => {
               if (this.projetAnalyseId) this.chargerParametresAnalytiques();
@@ -2322,7 +2332,7 @@ async mounted() {
   if (group) this.activeGroup = group;
   if (tab) this.sousOnglet = tab;
   await this.chargerDonnees();
-  this.chargerBonusMensuel();
+  await this.chargerBonusMensuel();
   await this.chargerTaux();
   this.chargerConfigNotif();
   await this.definirGroupesVisibles();
@@ -2454,6 +2464,21 @@ async mounted() {
               if (!this.bonusRegles[u.id]) {
                   this.bonusRegles[u.id] = { actif: true, volume_min: 500, prix_min: 2500, bonus_par_litre: 80 };
               }
+          }
+      }
+      // ✅ Init synchrone de bonusData + devise pour tous les vendeurs
+      //    → évite le crash render pendant que chargerBonusMensuel() await db
+      if (!this.bonusData) this.bonusData = {};
+      if (!this.bonusDeviseParVendeur) this.bonusDeviseParVendeur = {};
+      for (const v of this.vendeurs) {
+          if (!this.bonusData[v.id]) {
+              this.bonusData[v.id] = {
+                  volumeObjectif: 0, prixObjectif: 0,
+                  volumeMin: 0, prixMin: 0, bonusParLitre: 0
+              };
+          }
+          if (!this.bonusDeviseParVendeur[v.id]) {
+              this.bonusDeviseParVendeur[v.id] = 'CDF';
           }
       }
       await this.chargerJournaux();
@@ -3722,6 +3747,16 @@ async mounted() {
     async chargerBonusMensuel() {
       // ✅ Plus de conversion : chaque vendeur a sa propre devise, on lit les valeurs telles quelles
       const nouvelleMap = { ...this.bonusDeviseParVendeur };
+      // ✅ Init synchrone pour éviter undefined pendant les awaits
+      if (!this.bonusData) this.bonusData = {};
+      for (const v of this.vendeurs) {
+        if (!this.bonusData[v.id]) {
+          this.bonusData[v.id] = {
+            volumeObjectif: 0, prixObjectif: 0,
+            volumeMin: 0, prixMin: 0, bonusParLitre: 0
+          };
+        }
+      }
       for (const v of this.vendeurs) {
         const objVolumeRec = await db.objectifs_mensuels.where('annee').equals(this.bonusAnnee)
           .filter(o => o.domaine === 'VolumeVentes' && o.vendeur_id === v.id).first();

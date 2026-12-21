@@ -184,7 +184,7 @@
           <div class="row mb-3">
             <div class="col-md-4">
               <label>Type de mouvement</label>
-              <select class="form-select" v-model="filtreTypeMouvement">
+              <select class="form-select" v-model="filtreTypeMouvement" @change="pageMouvements = 1">
                 <option value="">Tous</option>
                 <option value="transfert">Transfert</option>
                 <option value="inventaire">Inventaire</option>
@@ -193,6 +193,10 @@
                 <option value="production">Production</option>
                 <option value="production_annulee">Annulation production</option>
               </select>
+            </div>
+            <div class="col-md-4">
+              <label>Recherche</label>
+              <input type="text" class="form-control" v-model="rechercheMouvements" @input="pageMouvements = 1" placeholder="Description, type…">
             </div>
           </div>
           <div class="table-responsive">
@@ -210,7 +214,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="m in mouvementsFiltres" :key="m.id">
+                <tr v-for="m in mouvementsFiltresPaginees" :key="m.id">
                   <td class="text-start">{{ formatDate(m.date) }}</td>
                   <td class="text-start"><span class="badge" :class="getMouvementTypeBadgeClass(m.type)">{{ m.type }}</span></td>
                   <td class="text-start">{{ m.description }}</td>
@@ -222,6 +226,13 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div v-if="nbPagesMouvements > 1" class="d-flex align-items-center justify-content-between mt-2">
+            <small class="text-muted">{{ mouvementsFiltres.length }} mouvement(s) · page {{ pageMouvements }} / {{ nbPagesMouvements }}</small>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-secondary" :disabled="pageMouvements <= 1" @click="pageMouvements--"><i class="bi bi-chevron-left"></i></button>
+              <button class="btn btn-outline-secondary" :disabled="pageMouvements >= nbPagesMouvements" @click="pageMouvements++"><i class="bi bi-chevron-right"></i></button>
+            </div>
           </div>
         </div>
 
@@ -459,7 +470,7 @@
         <div class="row mb-3">
           <div class="col-md-4">
             <label>Carburant</label>
-            <select class="form-select" v-model="carburantFiltreEffectif">
+            <select class="form-select" v-model="carburantFiltreEffectif" @change="pageMouvementsCarburant = 1">
               <option v-for="ct in carburantTypesFiltres" :key="ct.id" :value="ct.id">{{ ct.nom }}</option>
             </select>
           </div>
@@ -470,8 +481,13 @@
               <option value="production">Production</option>
               <option value="caisse">Caisse</option>
               <option value="transfert">Transfert</option>
+              <option value="transfert_annule">Annulation transfert</option>
               <option value="ajustement_inventaire">Inventaire</option>
             </select>
+          </div>
+          <div class="col-md-4">
+            <label>Recherche</label>
+            <input type="text" class="form-control" v-model="rechercheMouvementsCarburant" @input="pageMouvementsCarburant = 1" placeholder="Description…">
           </div>
         </div>
         <div class="table-responsive">
@@ -489,7 +505,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="m in carburantMouvementsFiltres" :key="m.id">
+              <tr v-for="m in carburantMouvementsPaginees" :key="m.id">
                 <td class="text-start">{{ formatDate(m.date) }}</td>
                 <td class="text-start"><span class="badge" :class="getCarburantBadgeClass(m.source)">{{ getCarburantMouvementTypeLabel(m) }}</span></td>
                 <td class="text-start">{{ getCarburantMouvementDescription(m) }}</td>
@@ -504,6 +520,13 @@
               </tr>
             </tbody>
           </table>
+        </div>
+        <div v-if="nbPagesMouvementsCarburant > 1" class="d-flex align-items-center justify-content-between mt-2">
+          <small class="text-muted">{{ carburantMouvementsFiltres.length }} mouvement(s) · page {{ pageMouvementsCarburant }} / {{ nbPagesMouvementsCarburant }}</small>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" :disabled="pageMouvementsCarburant <= 1" @click="pageMouvementsCarburant--"><i class="bi bi-chevron-left"></i></button>
+            <button class="btn btn-outline-secondary" :disabled="pageMouvementsCarburant >= nbPagesMouvementsCarburant" @click="pageMouvementsCarburant++"><i class="bi bi-chevron-right"></i></button>
+          </div>
         </div>
       </div>
 
@@ -621,6 +644,7 @@
                 <td class="text-start">{{ t.statut }}</td>
                 <td>
                   <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteSource === siteActif" class="btn btn-sm btn-danger me-1" @click="annulerTransfertCarburantBackend(t.id)" title="Annuler le transfert">Annuler</button>
+                  <button v-if="t.statut === 'confirmé' && peutEcrireSite() && (t.siteSource === siteActif || t.siteDestination === siteActif)" class="btn btn-sm btn-outline-danger me-1" @click="annulerTransfertCarburantConfirme(t.id)" title="Annuler le transfert (compensation)">↩ Annuler</button>
                   <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfertCarburant(t.id)">Confirmer réception</button>
                 </td>
               </tr>
@@ -805,7 +829,7 @@
         <div class="row mb-3">
           <div class="col-md-4">
             <label>Article</label>
-            <select class="form-select" v-model="fournitureFiltreEffectif">
+            <select class="form-select" v-model="fournitureFiltreEffectif" @change="pageMouvementsFourniture = 1">
               <option v-for="art in articlesFournitureFiltres" :key="art.id" :value="art.id">{{ art.nom }} ({{ art.unite }})</option>
             </select>
           </div>
@@ -817,12 +841,17 @@
               <option value="production_annulee">Annulation production</option>
               <option value="caisse">Caisse</option>
               <option value="transfert">Transfert</option>
+              <option value="transfert_annule">Annulation transfert</option>
               <option value="ajustement_inventaire">Inventaire</option>
               <option value="reconditionnement_source">Reconditionnement (source)</option>
               <option value="reconditionnement_destination">Reconditionnement (destination)</option>
               <option value="retour_client">Retour client</option>
               <option value="retour_manuel">Retour manuel</option>
             </select>
+          </div>
+          <div class="col-md-4">
+            <label>Recherche</label>
+            <input type="text" class="form-control" v-model="rechercheMouvementsFourniture" @input="pageMouvementsFourniture = 1" placeholder="Description…">
           </div>
         </div>
         <div class="table-responsive">
@@ -840,7 +869,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="m in mouvementsFournituresFiltres" :key="m.id">
+              <tr v-for="m in mouvementsFournituresPaginees" :key="m.id">
                 <td class="text-start">{{ formatDate(m.date) }}</td>
                 <td class="text-start"><span class="badge" :class="getFournitureBadgeClass(m.source)">{{ getFournitureMouvementTypeLabel(m) }}</span></td>
                 <td class="text-start">{{ getFournitureMouvementDescription(m) }}</td>
@@ -855,6 +884,13 @@
               </tr>
             </tbody>
           </table>
+        </div>
+        <div v-if="nbPagesMouvementsFourniture > 1" class="d-flex align-items-center justify-content-between mt-2">
+          <small class="text-muted">{{ mouvementsFournituresFiltres.length }} mouvement(s) · page {{ pageMouvementsFourniture }} / {{ nbPagesMouvementsFourniture }}</small>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" :disabled="pageMouvementsFourniture <= 1" @click="pageMouvementsFourniture--"><i class="bi bi-chevron-left"></i></button>
+            <button class="btn btn-outline-secondary" :disabled="pageMouvementsFourniture >= nbPagesMouvementsFourniture" @click="pageMouvementsFourniture++"><i class="bi bi-chevron-right"></i></button>
+          </div>
         </div>
       </div>
 
@@ -975,6 +1011,7 @@
                 <td class="text-start">{{ t.statut }}</td>
                 <td>
                   <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteSource === siteActif" class="btn btn-sm btn-danger me-1" @click="annulerTransfertFourniture(t.id)">Annuler</button>
+                  <button v-if="t.statut === 'confirmé' && peutEcrireSite() && (t.siteSource === siteActif || t.siteDestination === siteActif)" class="btn btn-sm btn-outline-danger me-1" @click="annulerTransfertFournitureConfirme(t.id)" title="Annuler le transfert (compensation)">↩ Annuler</button>
                   <button v-if="t.statut === 'en cours' && peutEcrireSite() && t.siteDestination === siteActif" class="btn btn-sm btn-success me-1" @click="ouvrirConfirmationTransfertFourniture(t)">Confirmer réception</button>
                 </td>
               </tr>
@@ -1457,13 +1494,14 @@ export default {
   name: 'Stocks',
   components: { HelpLink },
   data() {
+    let tris = {};
+    try { tris = JSON.parse(localStorage.getItem('stocks.tris') || '{}'); } catch (e) { tris = {}; }
     return {
       // ========== NAVIGATION ==========
-      siteActif: 'resume',       // 'resume' ou l'id d'un site
-      ongletPrincipal: 'huile',
-      ongletHuile: 'etat',
-      ongletCarburant: 'etat',
-      ongletFournitures: 'etat',   // remplace ongletEmballage
+      siteActif: this.$route?.query?.site || 'resume',
+      ongletPrincipal: ['resume', 'huile', 'carburant', 'fournitures'].includes(this.$route?.query?.principal) ? this.$route.query.principal : 'resume',      ongletHuile: ['etat', 'mouvements', 'transferts', 'inventaires', 'reconditionnements', 'rapports'].includes(this.$route?.query?.huile) ? this.$route.query.huile : 'etat',
+      ongletCarburant: ['etat', 'mouvements', 'inventaire', 'transfert', 'rapports'].includes(this.$route?.query?.carburant) ? this.$route.query.carburant : 'etat',
+      ongletFournitures: ['etat', 'mouvements', 'inventaire', 'transfert', 'retour', 'rapports'].includes(this.$route?.query?.fournitures) ? this.$route.query.fournitures : 'etat',   // remplace ongletEmballage
       carburantTypesActifs: [],
       articlesFournitureActifs: [],
 
@@ -1502,14 +1540,14 @@ export default {
       detailInventaire: null,
       detailInventaireLignes: [],
       detailReconditionnement: null,
-      triStocksCol: 'conditionnement',
-      triStocksOrdre: 'asc',
-      triMouvementsCol: 'date',
-      triMouvementsOrdre: 'desc',
-      triTransfertsCol: 'dateCreation',
-      triTransfertsOrdre: 'desc',
-      triInventairesCol: 'date',
-      triInventairesOrdre: 'desc',
+      triStocksCol: tris.triStocksCol || 'conditionnement',
+      triStocksOrdre: tris.triStocksOrdre || 'asc',
+      triMouvementsCol: tris.triMouvementsCol || 'date',
+      triMouvementsOrdre: tris.triMouvementsOrdre || 'desc',
+      triTransfertsCol: tris.triTransfertsCol || 'dateCreation',
+      triTransfertsOrdre: tris.triTransfertsOrdre || 'desc',
+      triInventairesCol: tris.triInventairesCol || 'date',
+      triInventairesOrdre: tris.triInventairesOrdre || 'desc',
       clients: [],
       peutConfirmerTransfert: false,
 
@@ -1535,8 +1573,8 @@ export default {
       transfertCarburantLignes: [],
       raisonEcartCarburant: '',
       // Tri + filtre Mouvements carburant + modal détails
-      triCarburantCol: 'date',
-      triCarburantOrdre: 'desc',
+      triCarburantCol: tris.triCarburantCol || 'date',
+      triCarburantOrdre: tris.triCarburantOrdre || 'desc',
       filtreCarburantTypeId: '',
       filtreSourceCarburant: '',
       detailCarburantMouvement: null,
@@ -1562,8 +1600,8 @@ export default {
       showTransfertFournitureForm: false,
       transfertFourniture: { siteSource: '', siteDestination: '', dateCreation: new Date().toISOString().slice(0,10), lignes: [] },
       // Mouvements fournitures
-      triFournitureCol: 'date',
-      triFournitureOrdre: 'desc',
+      triFournitureCol: tris.triFournitureCol || 'date',
+      triFournitureOrdre: tris.triFournitureOrdre || 'desc',
       filtreArticleFournitureId: '',
       filtreSourceFourniture: '',
       detailFournitureMouvement: null,
@@ -1590,6 +1628,14 @@ export default {
       anneeRapports: new Date().getFullYear(),
       anneesDisponiblesRapports: [],
       toasts: [],
+      // Recherche + pagination Mouvements (par catégorie)
+      rechercheMouvements: '',
+      rechercheMouvementsCarburant: '',
+      rechercheMouvementsFourniture: '',
+      pageMouvements: 1,
+      pageMouvementsCarburant: 1,
+      pageMouvementsFourniture: 1,
+      taillePage: 50,
     };
   },
 
@@ -1656,6 +1702,10 @@ export default {
         return lignes.some(l => l.siteSource === this.siteActif || l.siteDestination === this.siteActif)
           || m.siteId === this.siteActif;
       });
+      if (this.rechercheMouvements) {
+        const q = this.rechercheMouvements.toLowerCase();
+        result = result.filter(m => (m.description || '').toLowerCase().includes(q) || (m.type || '').toLowerCase().includes(q));
+      }
       const col = this.triMouvementsCol;
       const ordre = this.triMouvementsOrdre;
       result.sort((a, b) => {
@@ -1676,6 +1726,14 @@ export default {
         return ordre === 'asc' ? va - vb : vb - va;
       });
       return result;
+    },
+    mouvementsFiltresPaginees() {
+      const page = Math.min(this.pageMouvements, this.nbPagesMouvements);
+      const start = (page - 1) * this.taillePage;
+      return this.mouvementsFiltres.slice(start, start + this.taillePage);
+    },
+    nbPagesMouvements() {
+      return Math.max(1, Math.ceil(this.mouvementsFiltres.length / this.taillePage));
     },
     transfertsFiltres() {
       return this.transferts.filter(t => t.siteSource === this.siteActif || t.siteDestination === this.siteActif);
@@ -1827,6 +1885,10 @@ export default {
       if (this.filtreSourceCarburant) {
         result = result.filter(m => m.source === this.filtreSourceCarburant);
       }
+      if (this.rechercheMouvementsCarburant) {
+        const q = this.rechercheMouvementsCarburant.toLowerCase();
+        result = result.filter(m => this.getCarburantMouvementDescription(m).toLowerCase().includes(q));
+      }
       const col = this.triCarburantCol;
       const ordre = this.triCarburantOrdre;
       result.sort((a, b) => {
@@ -1846,6 +1908,14 @@ export default {
         return ordre === 'asc' ? va - vb : vb - va;
       });
       return result;
+    },
+    carburantMouvementsPaginees() {
+      const page = Math.min(this.pageMouvementsCarburant, this.nbPagesMouvementsCarburant);
+      const start = (page - 1) * this.taillePage;
+      return this.carburantMouvementsFiltres.slice(start, start + this.taillePage);
+    },
+    nbPagesMouvementsCarburant() {
+      return Math.max(1, Math.ceil(this.carburantMouvementsFiltres.length / this.taillePage));
     },
     carburantStockTheorique() {
       if (!this.carburantInvType) return 0;
@@ -1948,6 +2018,10 @@ export default {
       let result = this.mouvementsFournitures.filter(m => m.site_id === this.siteActif);
       if (articleId) result = result.filter(m => m.type_id === articleId);
       if (this.filtreSourceFourniture) result = result.filter(m => m.source === this.filtreSourceFourniture);
+      if (this.rechercheMouvementsFourniture) {
+        const q = this.rechercheMouvementsFourniture.toLowerCase();
+        result = result.filter(m => this.getFournitureMouvementDescription(m).toLowerCase().includes(q));
+      }
       const col = this.triFournitureCol;
       const ordre = this.triFournitureOrdre;
       result.sort((a, b) => {
@@ -1987,6 +2061,14 @@ export default {
         }
       }
       return balances;
+    },
+    mouvementsFournituresPaginees() {
+      const page = Math.min(this.pageMouvementsFourniture, this.nbPagesMouvementsFourniture);
+      const start = (page - 1) * this.taillePage;
+      return this.mouvementsFournituresFiltres.slice(start, start + this.taillePage);
+    },
+    nbPagesMouvementsFourniture() {
+      return Math.max(1, Math.ceil(this.mouvementsFournituresFiltres.length / this.taillePage));
     },
     quantiteManquanteFourniture() {
       return this.transfertFournitureLignesModal.some(l => l.quantiteRecue < l.quantite);
@@ -2065,7 +2147,30 @@ export default {
   },
 
   watch: {
+    ongletPrincipal(val) {
+      if (this.$route.query.principal !== val) {
+        this.$router.replace({ query: { ...this.$route.query, principal: val } });
+      }
+    },
+    ongletHuile(val) {
+      if (this.$route.query.huile !== val) {
+        this.$router.replace({ query: { ...this.$route.query, huile: val } });
+      }
+    },
+    ongletCarburant(val) {
+      if (this.$route.query.carburant !== val) {
+        this.$router.replace({ query: { ...this.$route.query, carburant: val } });
+      }
+    },
+    ongletFournitures(val) {
+      if (this.$route.query.fournitures !== val) {
+        this.$router.replace({ query: { ...this.$route.query, fournitures: val } });
+      }
+    },
     siteActif(newVal) {
+      if (newVal && newVal !== 'resume' && this.$route.query.site !== newVal) {
+        this.$router.replace({ query: { ...this.$route.query, site: newVal } });
+      }
       if (!this.initialDataLoaded) return;
       this.fermerOperationsEnCours();
       if (newVal === 'resume') {
@@ -2089,8 +2194,11 @@ export default {
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
     this.sites = (await db.sites.toArray()).sort((a, b) => a.nom.localeCompare(b.nom));
     await this.chargerAccesSites(user.role);
-    // Sélectionner par défaut : préférer un site avec droit d'écriture
-    if (this.siteActif === 'resume') {
+    // Sélection par défaut : si l'URL a fourni un site valide, on le garde ;
+    // sinon on prend le premier site accessible (édition prioritaire).
+    const siteFromUrl = this.$route?.query?.site;
+    const siteValide = siteFromUrl && this.sitesAutorises.some(s => s.id === siteFromUrl);
+    if (!siteValide && this.siteActif === 'resume') {
       if (this.sitesEcriture.length > 0) {
         this.siteActif = this.sitesEcriture[0].id;
       } else if (this.sitesAutorises.length > 0) {
@@ -2177,6 +2285,10 @@ export default {
     },
     fermerOperationsEnCours() {
       this.showTransfertForm = false;
+      // Resynchroniser le formulaire de retour manuel si son site n'est plus accessible en écriture
+      if (this.retourForm.site_id && !this.sitesEcriture.some(s => s.id === this.retourForm.site_id)) {
+        this.retourForm.site_id = this.sitesEcriture[0]?.id || null;
+      }
       this.showInventaireForm = false;
       this.showReconditionnementForm = false;
       this.showConfirmationModal = false;
@@ -2415,21 +2527,37 @@ export default {
       return this.stocks.filter(s => s.siteId === this.siteActif && s.conditionnementId === conditionnementId)
         .reduce((sum, s) => sum + s.quantite, 0);
     },
+    persisterTris() {
+      try {
+        localStorage.setItem('stocks.tris', JSON.stringify({
+          triStocksCol: this.triStocksCol, triStocksOrdre: this.triStocksOrdre,
+          triMouvementsCol: this.triMouvementsCol, triMouvementsOrdre: this.triMouvementsOrdre,
+          triTransfertsCol: this.triTransfertsCol, triTransfertsOrdre: this.triTransfertsOrdre,
+          triInventairesCol: this.triInventairesCol, triInventairesOrdre: this.triInventairesOrdre,
+          triCarburantCol: this.triCarburantCol, triCarburantOrdre: this.triCarburantOrdre,
+          triFournitureCol: this.triFournitureCol, triFournitureOrdre: this.triFournitureOrdre
+        }));
+      } catch (e) { /* quota dépassé ou mode privé */ }
+    },
     triStocks(colonne) {
       if (this.triStocksCol === colonne) this.triStocksOrdre = this.triStocksOrdre === 'asc' ? 'desc' : 'asc';
       else { this.triStocksCol = colonne; this.triStocksOrdre = 'asc'; }
+      this.persisterTris();
     },
     triMouvements(colonne) {
       if (this.triMouvementsCol === colonne) this.triMouvementsOrdre = this.triMouvementsOrdre === 'asc' ? 'desc' : 'asc';
       else { this.triMouvementsCol = colonne; this.triMouvementsOrdre = 'asc'; }
+      this.persisterTris();
     },
     triTransferts(colonne) {
       if (this.triTransfertsCol === colonne) this.triTransfertsOrdre = this.triTransfertsOrdre === 'asc' ? 'desc' : 'asc';
       else { this.triTransfertsCol = colonne; this.triTransfertsOrdre = 'asc'; }
+      this.persisterTris();
     },
     triInventaires(colonne) {
       if (this.triInventairesCol === colonne) this.triInventairesOrdre = this.triInventairesOrdre === 'asc' ? 'desc' : 'asc';
       else { this.triInventairesCol = colonne; this.triInventairesOrdre = 'asc'; }
+      this.persisterTris();
     },
 
     // ----- Transferts -----
@@ -2749,11 +2877,13 @@ export default {
         triMouvementsCarburant(colonne) {
       if (this.triCarburantCol === colonne) this.triCarburantOrdre = this.triCarburantOrdre === 'asc' ? 'desc' : 'asc';
       else { this.triCarburantCol = colonne; this.triCarburantOrdre = 'asc'; }
+      this.persisterTris();
     },
     getCarburantMouvementTypeLabel(m) {
       if (m.source === 'production') return 'Production';
       if (m.source === 'caisse') return 'Caisse';
       if (m.source === 'transfert') return 'Transfert';
+      if (m.source === 'transfert_annule') return 'Annul. transfert';
       if (m.source === 'ajustement_inventaire') return 'Inventaire';
       if (m.source === 'manuel') return 'Manuel';
       return m.source || '—';
@@ -2800,6 +2930,7 @@ export default {
     triMouvementsFourniture(colonne) {
       if (this.triFournitureCol === colonne) this.triFournitureOrdre = this.triFournitureOrdre === 'asc' ? 'desc' : 'asc';
       else { this.triFournitureCol = colonne; this.triFournitureOrdre = 'asc'; }
+      this.persisterTris();
     },
     getFournitureMouvementTypeLabel(m) {
       const map = {
@@ -2807,6 +2938,7 @@ export default {
         production_annulee: 'Annulation prod.',
         caisse: 'Caisse',
         transfert: 'Transfert',
+        transfert_annule: 'Annul. transfert',
         ajustement_inventaire: 'Inventaire',
         reconditionnement_source: 'Recond. source',
         reconditionnement_destination: 'Recond. dest.',
@@ -3207,6 +3339,53 @@ export default {
         alert('Transfert annulé.');
       } catch (e) { console.error(e); alert('Erreur.'); }
     },
+    async annulerTransfertCarburantConfirme(id) {
+      const t = this.transfertsCarburant.find(x => x.id === id);
+      if (!t) { alert('Transfert introuvable.'); return; }
+      const lignes = await db.transfert_carburant_lignes.where('transfertId').equals(id).toArray();
+      if (lignes.length === 0) { alert('Aucune ligne à compenser.'); return; }
+      if (!confirm(`⚠️ Ce transfert est déjà confirmé. L'annulation va :\n• retirer les quantités reçues du site destination\n• remettre les quantités envoyées sur le site source\n• créer 2 mouvements de compensation\n\nContinuer ?`)) return;
+      try {
+        for (const l of lignes) {
+          // Reverse stocks
+          await this.ajusterStockCarburant(l.carburant_type_id, -(l.quantiteRecue || 0), t.siteDestination);
+          await this.ajusterStockCarburant(l.carburant_type_id, l.quantite, t.siteSource);
+          // Compensation mouvements
+          await apiService.ajouter('carburant_mouvements', {
+            id: crypto.randomUUID(),
+            carburant_type_id: l.carburant_type_id,
+            site_id: t.siteDestination,
+            date: new Date().toISOString().slice(0, 10),
+            dateCreation: new Date().toISOString(),
+            type: 'sortie',
+            quantite: l.quantiteRecue || 0,
+            utilisation_id: null,
+            source: 'transfert_annule',
+            reference_id: t.id,
+            commentaire: `Annulation transfert ${t.numero}`
+          }, { audit: true });
+          await apiService.ajouter('carburant_mouvements', {
+            id: crypto.randomUUID(),
+            carburant_type_id: l.carburant_type_id,
+            site_id: t.siteSource,
+            date: new Date().toISOString().slice(0, 10),
+            dateCreation: new Date().toISOString(),
+            type: 'entree',
+            quantite: l.quantite,
+            utilisation_id: null,
+            source: 'transfert_annule',
+            reference_id: t.id,
+            commentaire: `Annulation transfert ${t.numero}`
+          }, { audit: true });
+        }
+        await apiService.modifier('transferts_carburant', id, {
+          statut: 'annulé',
+          notes: (t.notes || '') + `\nAnnulé le ${new Date().toLocaleString('fr-FR')}`
+        }, { audit: true });
+        await this.chargerDonneesCarburant();
+        alert('Transfert annulé et stocks compensés.');
+      } catch (e) { console.error(e); alert("Erreur lors de l'annulation."); }
+    },
     async ouvrirConfirmationTransfertCarburant(id) {
       await this.chargerDonneesCarburant();
       this.transfertCarburantEnCours = this.transfertsCarburant.find(t => t.id === id);
@@ -3543,6 +3722,49 @@ export default {
       if (!confirm('Annuler ce transfert ?')) return;
       await apiService.modifier('transferts_fournitures', id, { statut: 'annulé' }, { audit: true });
       await this.chargerDonneesFournitures();
+    },
+    async annulerTransfertFournitureConfirme(id) {
+      const t = this.transfertsFournitures.find(x => x.id === id);
+      if (!t) { alert('Transfert introuvable.'); return; }
+      const lignes = await db.transfert_fourniture_lignes.where('transfertId').equals(id).toArray();
+      if (lignes.length === 0) { alert('Aucune ligne à compenser.'); return; }
+      if (!confirm(`⚠️ Ce transfert est déjà confirmé. L'annulation va :\n• retirer les quantités reçues du site destination\n• remettre les quantités envoyées sur le site source\n• créer 2 mouvements de compensation\n\nContinuer ?`)) return;
+      try {
+        for (const l of lignes) {
+          await this.ajusterStockFourniture(l.article_id, t.siteDestination, -(l.quantiteRecue || 0));
+          await this.ajusterStockFourniture(l.article_id, t.siteSource, l.quantite);
+          await apiService.ajouter('mouvements_fournitures', {
+            id: crypto.randomUUID(),
+            type_id: l.article_id,
+            site_id: t.siteDestination,
+            date: new Date().toISOString().slice(0, 10),
+            dateCreation: new Date().toISOString(),
+            type: 'sortie',
+            quantite: l.quantiteRecue || 0,
+            source: 'transfert_annule',
+            reference_id: t.id,
+            commentaire: `Annulation transfert ${t.numero}`
+          }, { audit: true });
+          await apiService.ajouter('mouvements_fournitures', {
+            id: crypto.randomUUID(),
+            type_id: l.article_id,
+            site_id: t.siteSource,
+            date: new Date().toISOString().slice(0, 10),
+            dateCreation: new Date().toISOString(),
+            type: 'entree',
+            quantite: l.quantite,
+            source: 'transfert_annule',
+            reference_id: t.id,
+            commentaire: `Annulation transfert ${t.numero}`
+          }, { audit: true });
+        }
+        await apiService.modifier('transferts_fournitures', id, {
+          statut: 'annulé',
+          notes: (t.notes || '') + `\nAnnulé le ${new Date().toLocaleString('fr-FR')}`
+        }, { audit: true });
+        await this.chargerDonneesFournitures();
+        alert('Transfert annulé et stocks compensés.');
+      } catch (e) { console.error(e); alert("Erreur lors de l'annulation."); }
     },
 
     // Retour bidons

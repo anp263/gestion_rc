@@ -341,7 +341,7 @@ export default {
   components: { HelpLink },
   data() {
     return {
-      ongletActif: 'saisie',
+      ongletActif: ['saisie', 'historique', 'parcelles', 'mensuel'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'saisie',
       semaines: [],
       semainesDisponibles: [],
       semaineSelectionnee: '',
@@ -439,8 +439,16 @@ export default {
       this.anneeHistorique = this.anneeSuivi;
       this.anneeRecap = this.anneeSuivi;
     }
+    // ✅ Si l'URL demandait l'onglet mensuel, on calcule le récap
+    if (this.ongletActif === 'mensuel') this.calculerRecapMensuel();
   },
   watch: {
+    ongletActif(val) {
+      // ✅ Reflète l'onglet dans l'URL (replace → pas d'entrée d'historique)
+      if (this.$route.query.tab !== val) {
+        this.$router.replace({ query: { ...this.$route.query, tab: val } });
+      }
+    },
     async semaineSelectionnee(nv) { if (nv) await this.chargerOuCreerSemaine(nv); },
   },
   methods: {

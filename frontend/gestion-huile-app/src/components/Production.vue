@@ -447,7 +447,7 @@ export default {
   components: { HelpLink },
   data() {
     return {
-      ongletActif: 'saisie',
+      ongletActif: ['saisie', 'historique', 'taux', 'mensuel'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'saisie',
       semaines: [],
       semainesRecolte: [],
       semainesDisponibles: [],
@@ -551,8 +551,16 @@ export default {
     this.anneeSuiviTaux = this.anneeHistorique;
     this.anneeRecap = this.anneeHistorique;
     this.calculerSuiviTauxGlobal();
+    // ✅ Si l'URL demandait l'onglet mensuel, on calcule le récap
+    if (this.ongletActif === 'mensuel') this.calculerRecapMensuel();
   },
   watch: {
+    ongletActif(val) {
+      // ✅ Reflète l'onglet dans l'URL (replace → pas d'entrée d'historique)
+      if (this.$route.query.tab !== val) {
+        this.$router.replace({ query: { ...this.$route.query, tab: val } });
+      }
+    },
     async semaineSelectionnee(newVal) {
       if (newVal) await this.chargerOuCreerSemaine(newVal);
     },
@@ -976,9 +984,52 @@ export default {
       }, 0);
     },
     async supprimerSemaine(id) {
-      if (!confirm('Supprimer cette semaine de production ?')) return;
       try {
         const semaine = await db.semaines_production.get(id);
+        if (!semaine) { alert('Semaine introuvable.'); return; }
+
+        // === Vérification usages aval ===
+        const lpCheck = await db.production_lot.where('semaineProdId').equals(id).toArray();
+        const lotIds = [...new Set(lpCheck.map(l => l.lotId).filter(Boolean))];
+        const usages = [];
+        for (const lotId of lotIds) {
+          // Mouvements postérieurs (livraison, transfert validé)
+          const ml = await db.mouvement_lignes.where('lotId').equals(lotId).toArray();
+          for (const line of ml) {
+            const mvt = await db.mouvements.get(line.mouvementId);
+            if (mvt && ['livraison', 'transfert'].includes(mvt.type) && mvt.statut === 'validé') {
+              usages.push(`${mvt.type} — ${mvt.description || lotId}`);
+            }
+          }
+          // Transferts confirmés
+          const trLignes = await db.transfert_lignes.where('lotId').equals(lotId).toArray();
+          for (const tl of trLignes) {
+            const tr = await db.transferts.get(tl.transfertId);
+            if (tr && tr.statut === 'confirmé') {
+              usages.push(`Transfert ${tr.numero}`);
+            }
+          }
+          // Reconditionnements postérieurs
+          const reconds = await db.reconditionnements.where('lotId').equals(lotId).toArray();
+          for (const r of reconds) {
+            if (r.date && new Date(r.date) >= new Date(semaine.dateDebut)) {
+              usages.push(`Reconditionnement du ${r.date}`);
+            }
+          }
+        }
+        if (usages.length > 0) {
+          const uniqUsages = [...new Set(usages)];
+          alert(
+            "🚫 Suppression impossible.\n\n" +
+            "Cette semaine de production a des lots utilisés en aval :\n\n• " +
+            uniqUsages.slice(0, 8).join('\n• ') +
+            (uniqUsages.length > 8 ? `\n• … et ${uniqUsages.length - 8} autre(s)` : '') +
+            "\n\n→ Détachez d'abord ces documents (annuler livraisons, transférer/annuler transferts, etc.)."
+          );
+          return;
+        }
+
+        if (!confirm('Supprimer cette semaine de production ?')) return;
         if (!semaine) { alert('Semaine introuvable.'); return; }
         const lp = await db.production_lot.where('semaineProdId').equals(id).toArray();
         const lignesPourTrace = [];

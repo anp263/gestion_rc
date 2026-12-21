@@ -1,20 +1,18 @@
 <template>
   <div class="container-fluid">
-    <h2 class="mb-4" style="color: #ED1C24;">Gestion des clients</h2>
-
-    <div class="card mb-3">
-      <div class="card-body py-2">
-        <div class="row align-items-center">
-          <div class="col-auto"><strong>Devise d'affichage :</strong></div>
-          <div class="col-auto">
-            <div class="btn-group" role="group">
-              <button type="button" class="btn" :class="deviseAffichage === 'USD' ? 'btn-primary' : 'btn-outline-secondary'" @click="deviseAffichage = 'USD'">USD ($)</button>
-              <button type="button" class="btn" :class="deviseAffichage === 'CDF' ? 'btn-primary' : 'btn-outline-secondary'" @click="deviseAffichage = 'CDF'">CDF (FC)</button>
-            </div>
-          </div>
-        </div>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <h2 class="mb-0" style="color: #ED1C24;">Gestion des clients</h2>
+      <div class="btn-group btn-group-sm" role="group" v-if="onglet === 'detail'">
+        <button class="btn"
+          :class="deviseAffichage === 'CDF' ? 'btn-primary' : 'btn-outline-primary'"
+          @click="deviseAffichage = 'CDF'">CDF</button>
+        <button class="btn"
+          :class="deviseAffichage === 'USD' ? 'btn-primary' : 'btn-outline-primary'"
+          @click="deviseAffichage = 'USD'">USD</button>
       </div>
     </div>
+
+
 
     <!-- Bandeau clients sans responsable -->
     <div v-if="clientsSansResponsable.length > 0" class="alert alert-warning d-flex justify-content-between align-items-center">
@@ -284,7 +282,7 @@ export default {
   components: { ClientForm },
   data() {
     return {
-      onglet: 'liste',
+      onglet: ['liste', 'detail'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'liste',
       clients: [],
       usersResponsables: [],
       conditionnements: [],
@@ -429,6 +427,14 @@ export default {
       });
     },
   },
+  watch: {
+    onglet(val) {
+      if (this.$route.query.tab !== val) {
+        this.$router.replace({ query: { ...this.$route.query, tab: val } });
+      }
+    },
+  },
+
   async mounted() {
     await this.chargerClients();
     await this.chargerResponsables();

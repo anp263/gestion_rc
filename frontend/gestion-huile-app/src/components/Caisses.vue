@@ -889,7 +889,7 @@ export default {
       lastSousCaisseKey: 'lastSousCaisseId',
       lastSemaineKey: 'lastSemaineId',
       
-      onglet: 'mouvements',
+      onglet: ['mouvements', 'a_justifier', 'historique'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'mouvements',
       triMouvementsCol: 'date',
       triMouvementsOrdre: 'desc',
       
@@ -1209,6 +1209,11 @@ export default {
     }
   },
   watch: {
+      onglet(val) {
+        if (this.$route.query.tab !== val) {
+          this.$router.replace({ query: { ...this.$route.query, tab: val } });
+        }
+      },
       caisseActiveId: {
         immediate: false,
         async handler(newVal) {
