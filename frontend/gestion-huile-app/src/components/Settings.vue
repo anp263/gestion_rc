@@ -652,7 +652,7 @@
               <h4>Postes de travail (fonctions)</h4>
               <p class="text-muted">Ces postes seront disponibles lors de la création des travailleurs.</p>
               <div v-for="(poste, index) in postesTravail" :key="index" class="input-group mb-2">
-                <input type="text" class="form-control" v-model="postesTravail[index]">
+                <input type="text" class="form-control" v-model="poste.nom">
                 <button class="btn btn-outline-danger" @click="supprimerPosteTravail(index)">×</button>
               </div>
               <button class="btn btn-success" @click="ajouterPosteTravail">Ajouter</button>
@@ -2533,6 +2533,8 @@ async mounted() {
 
       const deps = await db.reglages.where('cle').equals('departements').first();
       this.departements = deps ? deps.valeur : [];
+      const postesReg = await db.reglages.where('cle').equals('postes_travail').first();
+      this.postesTravail = postesReg ? postesReg.valeur : [];
       for (const dep of this.departements) {
         await this.creerPosteSalaire(dep);
       }
@@ -3036,7 +3038,7 @@ async mounted() {
     // ===============Poste de travail==============
 
     ajouterPosteTravail() {
-      this.postesTravail.push('Nouveau poste');
+      this.postesTravail.push({ id: 'poste-' + Date.now(), nom: 'Nouveau poste' });
     },
     supprimerPosteTravail(index) {
       this.postesTravail.splice(index, 1);

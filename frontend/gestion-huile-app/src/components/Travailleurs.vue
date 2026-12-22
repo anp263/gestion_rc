@@ -105,7 +105,7 @@
                   <div class="col-md-4 mb-2">
                     <label>Poste (fonction) <span v-if="champsModifies.poste_travail_id && !estNouveauTravailleur" class="badge bg-warning text-dark">⏱️ différé</span></label>
                     <select class="form-select" v-model="editionTravailleur.poste_travail_id" @change="onChampChange('poste_travail_id')">
-                      <option v-for="pt in postesTravail" :key="pt" :value="pt">{{ pt }}</option>
+                      <option v-for="pt in postesTravail" :key="pt.id" :value="pt.id">{{ pt.nom }}</option>
                     </select>
                   </div>
                   <div class="col-md-4 mb-2">
@@ -964,7 +964,10 @@ export default {
         const [a, mo] = m.split('-'); 
         return new Date(a, mo-1).toLocaleDateString('fr-FR', { month: 'long', year: '2-digit' }); 
     },
-    getNomPosteTravail(id) { return this.postesTravail.find(pt => pt === id) || ''; },
+    getNomPosteTravail(id) {
+      const pt = this.postesTravail.find(p => p && p.id === id);
+      return pt ? pt.nom : (id || '');
+    },
     getNomTravailleur(id) { const t = this.travailleurs.find(t => t.id === id); return t ? `${t.nom} ${t.prenom}` : ''; },
     getJoursVacancesRestants(t) {
       const priseAnnee = this.anneeSelectionnee;
@@ -1411,19 +1414,27 @@ export default {
         const annee = parts[0];
         const mois = parts[1];
         if (!annee || !mois || isNaN(annee) || isNaN(mois)) { this.decompte = []; return; }
+
+        // ✅ Charge TOUTES les avances (pas seulement en_cours) pour retrouver les rembs
+        const allAvances = await db.avances.toArray();
+        const avancesById = new Map(allAvances.map(a => [a.id, a]));
+        const allRembs = await db.remboursements_avances
+            .where('mois_remboursement').equals(this.moisDecompte).toArray();
+
         const res = [];
         for (let t of this.travailleursActifs) {
             const salaireNet = await this.getSalaireMois(t.id, annee, mois);
-            // Avances
-            const avances = (await db.avances.where({ travailleur_id: t.id, mois_concerne: this.moisDecompte }).toArray())
-            .reduce((s, a) => s + a.montant, 0);
-            // Remboursements (uniquement ceux liés à ce travailleur via son avance)
-            const remb = (await db.remboursements_avances.where('mois_remboursement').equals(this.moisDecompte).toArray())
-            .filter(r => {
-                const av = this.avancesEnCours.find(a => a.id === r.avance_id);
-                return av && av.travailleur_id === t.id;
-            })
-            .reduce((s, r) => s + r.montant_rembourse, 0);
+            // Avances (uniquement les avances mensuelles avec mois_concerne = ce mois)
+            const avances = allAvances
+                .filter(a => a.travailleur_id === t.id && a.mois_concerne === this.moisDecompte)
+                .reduce((s, a) => s + a.montant, 0);
+            // Remboursements (via jointure avance)
+            const remb = allRembs
+                .filter(r => {
+                    const av = avancesById.get(r.avance_id);
+                    return av && av.travailleur_id === t.id;
+                })
+                .reduce((s, r) => s + r.montant_rembourse, 0);
             // Suspensions
             const pres = await db.presence_suspension.where({ travailleur_id: t.id, annee, mois }).first();
             const js = pres ? pres.jours_suspension : 0;

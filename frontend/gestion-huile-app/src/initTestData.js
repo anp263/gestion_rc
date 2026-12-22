@@ -24,6 +24,7 @@ import {
 } from './data/referentiel';
 import { loadTaux } from './data/tauxReels';
 import { loadVentes, loadPaiementsMouvements } from './data/ventesReelles';
+import { loadTravailleurs, loadAvances, loadPrimes, loadPresence, loadPaiementsSalairesPasses } from './data/rhReelles';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // UTILITAIRES DE DATE
@@ -354,7 +355,12 @@ export async function initTestData() {
     await loadProduction();
     await loadTaux(db);        // ✅ avant loadVentes : nécessaire pour FX mixte
     await loadVentes(db);
-    await loadPaiementsMouvements(db);   // ✅ crée mouvementsCaisse depuis paiements_factures
+    await loadPaiementsMouvements(db);
+    await loadTravailleurs(db);
+    await loadAvances(db);
+    await loadPrimes(db);
+    await loadPresence(db);
+    await loadPaiementsSalairesPasses(db);
 
     // 3. Modules à venir (décommenter au fur et à mesure)
     // await loadVentes();
