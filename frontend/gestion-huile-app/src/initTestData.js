@@ -24,7 +24,7 @@ import {
 } from './data/referentiel';
 import { loadTaux } from './data/tauxReels';
 import { loadVentes, loadPaiementsMouvements } from './data/ventesReelles';
-import { loadTravailleurs, loadAvances, loadPrimes, loadPresence, loadPaiementsSalairesPasses } from './data/rhReelles';
+import { loadTravailleurs, loadAvances, loadPrimes, loadPresence, loadPaiementsSalairesPasses, loadValidationsPresence } from './data/rhReelles';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // UTILITAIRES DE DATE
@@ -360,6 +360,7 @@ export async function initTestData() {
     await loadAvances(db);
     await loadPrimes(db);
     await loadPresence(db);
+    await loadValidationsPresence(db);
     await loadPaiementsSalairesPasses(db);
 
     // 3. Modules à venir (décommenter au fur et à mesure)

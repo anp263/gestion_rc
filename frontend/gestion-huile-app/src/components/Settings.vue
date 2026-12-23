@@ -1216,6 +1216,7 @@
         <div v-else-if="activeGroup === 'finance'">
           <ul class="nav nav-tabs">
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-postes' }" href="#" @click.prevent="sousOnglet = 'finance-postes'">Postes budgétaires</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-sous-budgets' }" href="#" @click.prevent="ouvrirOngletSousBudgets">Sous-budgets</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-analyse' }" href="#" @click.prevent="sousOnglet = 'finance-analyse'">Analyse analytique</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-taux' }" href="#" @click.prevent="sousOnglet = 'finance-taux'">Taux de change</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-projets' }" href="#" @click.prevent="sousOnglet = 'finance-projets'">Projets</a></li>
@@ -1439,6 +1440,304 @@
               </div>
             </div>
           </div>
+
+            <!-- ★ NOUVEAU : Sous-budgets (répartition budgétaire) -->
+            <div v-show="sousOnglet === 'finance-sous-budgets'">
+              <h4>Gestion des sous-budgets</h4>
+
+              <button class="btn btn-success mb-3" @click="ouvrirModalSousBudget(null)">
+                <i class="bi bi-plus-circle"></i> Nouveau sous-budget
+              </button>
+
+              <div v-if="sousBudgets.length === 0" class="alert alert-info">
+                Aucun sous-budget créé. Cliquez sur « Nouveau sous-budget » pour commencer.
+              </div>
+
+              <div v-else class="table-responsive mb-4">
+                <table class="table table-bordered align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 70px;" class="text-center">Ordre</th>
+                      <th style="width: 70px;" class="text-center">Couleur</th>
+                      <th>Nom</th>
+                      <th>Responsable</th>
+                      <th style="width: 90px;" class="text-center">Caisses</th>
+                      <th style="width: 90px;" class="text-center">Actif</th>
+                      <th style="width: 130px;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="sb in sousBudgetsTries" :key="sb.id" :class="sb.actif === false ? 'table-secondary' : ''">
+                      <td class="text-center">{{ sb.ordre }}</td>
+                      <td class="text-center">
+                        <span :style="{ display: 'inline-block', width: '32px', height: '20px', backgroundColor: sb.couleur || '#0d6efd', borderRadius: '4px' }"></span>
+                      </td>
+                      <td><strong>{{ sb.nom }}</strong></td>
+                      <td>{{ getResponsableNom(sb) }}</td>
+                      <td class="text-center">
+                        <button class="btn btn-sm btn-outline-primary"
+                          @click="ouvrirModalCaissesSousBudget(sb)"
+                          :title="getCaissesForSousBudget(sb.id).map(c => c.nom).join(', ') || 'Aucune caisse'">
+                          <i class="bi bi-wallet2"></i> {{ getCaissesForSousBudget(sb.id).length }}
+                        </button>
+                      </td>
+                      <td class="text-center">
+                        <span class="badge" :class="sb.actif !== false ? 'bg-success' : 'bg-secondary'">
+                          {{ sb.actif !== false ? 'Oui' : 'Non' }}
+                        </span>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-warning me-1" @click="ouvrirModalSousBudget(sb)" title="Modifier">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" @click="supprimerSousBudget(sb.id)" title="Supprimer">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4 class="mt-4">Répartition des postes par sous-budget</h4>
+
+              <div class="row mb-3 align-items-end">
+                <div class="col-md-3">
+                  <label class="form-label">Année</label>
+                  <select class="form-select" v-model.number="repartitionAnnee" @change="chargerRepartitions">
+                    <option v-for="a in anneesAvecPostes" :key="a" :value="a">{{ a }}</option>
+                  </select>
+                </div>
+                <div class="col-md-9" v-if="repartitionBudgetVersion">
+                  <div class="alert alert-info mb-0 py-2">
+                    <i class="bi bi-info-circle"></i>
+                    Budget de référence :
+                    <strong>V{{ repartitionBudgetVersion.version }}</strong>
+                    {{ repartitionBudgetVersion.estBase ? '⭐ (base)' : '(dernière version)' }}
+                    — {{ repartitionBudgetVersion.nom || 'sans nom' }}
+                    <small class="text-muted">({{ formatDateJJMMAA(repartitionBudgetVersion.date_creation?.slice(0,10)) }})</small>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="sousBudgetsActifs.length === 0" class="alert alert-warning">
+                Créez au moins un sous-budget actif pour configurer la répartition.
+              </div>
+              <div v-else-if="repartitionPostes.length === 0" class="alert alert-warning">
+                Aucun poste budgétaire actif trouvé.
+              </div>
+              <div v-else>
+                <div v-if="!repartitionBudgetVersion" class="alert alert-warning mb-3">
+                  Aucun budget enregistré pour {{ repartitionAnnee }}. Créez-en un dans <strong>Budgets → Saisie budget</strong> avant de définir une répartition.
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-sm">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="position: sticky; left: 0; background: #f8f9fa; z-index: 5; min-width: 220px;">Poste</th>
+                        <th style="min-width: 90px;">Type</th>
+                        <th class="text-end" style="min-width: 130px;">Budget total</th>
+                        <th v-for="sb in sousBudgetsActifs" :key="sb.id" class="text-center" style="min-width: 130px;">
+                          <div :style="{ backgroundColor: sb.couleur || '#0d6efd', color: '#fff', padding: '3px 8px', borderRadius: '4px', fontSize: '0.85em' }">
+                            {{ sb.nom }}
+                          </div>
+                          <small class="text-muted d-block mt-1" style="font-size: 0.75em;">{{ getResponsableNom(sb) }}</small>
+                        </th>
+                        <th class="text-end" style="min-width: 130px;">Réparti</th>
+                        <th class="text-center" style="min-width: 120px;">Écart</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="poste in repartitionPostes" :key="poste.id">
+                        <td style="position: sticky; left: 0; background: #fff; z-index: 2;">
+                          <strong>{{ poste.nom }}</strong>
+                        </td>
+                        <td>
+                          <span class="badge" :class="poste.type === 'entree' ? 'bg-success' : 'bg-warning text-dark'">
+                            {{ poste.type === 'entree' ? 'Revenu' : 'Dépense' }}
+                          </span>
+                        </td>
+                        <td class="text-end">
+                          <span v-if="getTotalBudgetPoste(poste.id) > 0" class="fw-bold">{{ formatMontant(getTotalBudgetPoste(poste.id), 'CDF') }}</span>
+                          <span v-else class="text-muted small">—</span>
+                        </td>
+                        <td v-for="sb in sousBudgetsActifs" :key="sb.id">
+                          <div class="d-flex gap-1 align-items-center">
+                            <input type="number" min="0" step="1000"
+                              class="form-control form-control-sm text-end"
+                              :value="getMontant(poste.id, sb.id) || ''"
+                              :disabled="getTotalBudgetPoste(poste.id) <= 0"
+                              @input="setMontant(poste.id, sb.id, $event.target.value)" />
+                            <button class="btn btn-sm"
+                              :class="hasMonthlyOverride(poste.id, sb.id) ? 'btn-primary' : 'btn-outline-secondary'"
+                              :disabled="getTotalBudgetPoste(poste.id) <= 0"
+                              @click="ouvrirModalMensuel(poste, sb)"
+                              :title="hasMonthlyOverride(poste.id, sb.id) ? 'Détail mensuel (défini)' : 'Détail mensuel'">
+                              <i class="bi bi-calendar3"></i>
+                            </button>
+                          </div>
+                        </td>
+                        <td class="text-end fw-bold">{{ formatMontant(sommeRepartitionPoste(poste.id), 'CDF') }}</td>
+                        <td class="text-center">
+                          <span class="badge" :class="ecartBadgeClass(poste.id)">
+                            {{ ecartRepartitionPoste(poste.id) >= 0 ? '+' : '' }}{{ formatMontant(ecartRepartitionPoste(poste.id), 'CDF') }}
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <button class="btn btn-primary" @click="sauvegarderRepartitions" :disabled="sousBudgetsActifs.length === 0">
+                  <i class="bi bi-save"></i> Enregistrer la répartition
+                </button>
+              </div>
+            </div>
+
+            <!-- Modal Sous-budget -->
+            <teleport to="body">
+              <div v-if="showModalSousBudget" class="modal fade show" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5); z-index: 1055;">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">{{ sousBudgetForm.id ? 'Modifier' : 'Nouveau' }} sous-budget</h5>
+                      <button type="button" class="btn-close" @click="fermerModalSousBudget"></button>
+                    </div>
+                    <div class="modal-body">
+                      <div class="mb-3">
+                        <label class="form-label">Nom *</label>
+                        <input type="text" class="form-control" v-model="sousBudgetForm.nom" placeholder="ex : Transport, Carburant...">
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Responsable</label>
+                        <select class="form-select" v-model="sousBudgetForm.responsableId">
+                          <option value="">-- Aucun --</option>
+                          <option v-for="u in utilisateurs" :key="u.id" :value="u.id">{{ u.nom }}{{ u.role ? ' — ' + u.role : '' }}</option>
+                        </select>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-4 mb-3">
+                          <label class="form-label">Couleur</label>
+                          <input type="color" class="form-control form-control-color" v-model="sousBudgetForm.couleur">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                          <label class="form-label">Ordre</label>
+                          <input type="number" class="form-control" v-model.number="sousBudgetForm.ordre">
+                        </div>
+                        <div class="col-md-4 mb-3 d-flex align-items-end">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="sbActif" v-model="sousBudgetForm.actif">
+                            <label class="form-check-label" for="sbActif">Actif</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" @click="fermerModalSousBudget">Annuler</button>
+                      <button type="button" class="btn btn-primary" @click="enregistrerSousBudget">Enregistrer</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </teleport>
+
+            <!-- Modal Caisses attribuées à un sous-budget -->
+            <teleport to="body">
+              <div v-if="showModalCaissesSousBudget" class="modal fade show" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5); z-index: 1056;">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Caisses attribuées à « {{ sousBudgetEnEditionCaisses?.nom }} »</h5>
+                      <button type="button" class="btn-close" @click="fermerModalCaissesSousBudget"></button>
+                    </div>
+                    <div class="modal-body">
+                      <div v-if="caisses.length === 0" class="alert alert-info">
+                        Aucune caisse créée pour le moment.
+                      </div>
+                      <div v-else>
+                        <div v-for="c in caisses" :key="c.id" class="form-check mb-2">
+                          <input class="form-check-input" type="checkbox"
+                            :value="c.id"
+                            v-model="caissesSousBudgetForm.caissesIds"
+                            :id="'caisse_sb_' + c.id">
+                          <label class="form-check-label" :for="'caisse_sb_' + c.id">
+                            {{ c.nom }}
+                            <span v-if="c.sousBudgetId === sousBudgetEnEditionCaisses.id" class="badge bg-success ms-2">actuelle</span>
+                            <span v-else-if="c.sousBudgetId" class="badge bg-warning text-dark ms-2">
+                              actuellement : {{ getSousBudgetNom(c.sousBudgetId) }}
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" @click="fermerModalCaissesSousBudget">Annuler</button>
+                      <button type="button" class="btn btn-primary" @click="enregistrerCaissesSousBudget">Enregistrer</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </teleport>
+
+            <!-- Modal détail mensuel -->
+            <teleport to="body">
+              <div v-if="showModalMensuel" class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1057;">
+                <div class="modal-dialog modal-lg">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">
+                        Détail mensuel : {{ modalMensuelCtx.posteNom }} → {{ modalMensuelCtx.sousBudgetNom }}
+                      </h5>
+                      <button type="button" class="btn-close" @click="fermerModalMensuel"></button>
+                    </div>
+                    <div class="modal-body">
+                      <div class="alert alert-info py-2 mb-3">
+                        Budget total du poste : <strong>{{ formatMontant(modalMensuelCtx.totalBudget, 'CDF') }} CDF</strong>
+                      </div>
+                      <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                          <tr>
+                            <th style="width: 100px;">Mois</th>
+                            <th class="text-end">Budget poste</th>
+                            <th class="text-end" style="width: 160px;">Répartition</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr v-for="(nom, idx) in moisNoms" :key="idx">
+                            <td>{{ nom }}</td>
+                            <td class="text-end">{{ formatMontant(modalMensuelCtx.budgetPosteMensuel[idx] || 0, 'CDF') }}</td>
+                            <td>
+                              <input type="number" min="0" step="1000"
+                                class="form-control form-control-sm text-end"
+                                v-model.number="modalMensuelValues[idx]" />
+                            </td>
+                          </tr>
+                        </tbody>
+                        <tfoot>
+                          <tr class="table-primary">
+                            <th>Total</th>
+                            <th class="text-end">{{ formatMontant(modalMensuelCtx.totalBudget, 'CDF') }}</th>
+                            <th class="text-end">{{ formatMontant(modalMensuelTotal, 'CDF') }}</th>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-outline-secondary" @click="reinitialiserMensuel" title="Répartir proportionnellement au budget mensuel">
+                        <i class="bi bi-arrow-repeat"></i> Proportionnel
+                      </button>
+                      <button type="button" class="btn btn-outline-danger" @click="supprimerMensuel" v-if="hasMonthlyOverride(modalMensuelCtx.posteId, modalMensuelCtx.sousBudgetId)" title="Supprimer le détail mensuel (retour au mode annuel)">
+                        <i class="bi bi-trash"></i> Supprimer le détail
+                      </button>
+                      <button type="button" class="btn btn-secondary" @click="fermerModalMensuel">Annuler</button>
+                      <button type="button" class="btn btn-primary" @click="sauvegarderMensuel">Enregistrer</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </teleport>
 
             <!-- ★ NOUVEAU : Analyse analytique (déplacé depuis Administration) -->
             <div v-show="sousOnglet === 'finance-analyse'">
@@ -2114,6 +2413,26 @@ export default {
       reglesIndirectes: [], // pour le Scope 3
       postesSortie: [],
       anneesDisponibles: [2026, 2027, 2028, 2029, 2030],
+      // === Sous-budgets (attribution budgétaire) ===
+      sousBudgets: [],
+      showModalSousBudget: false,
+      sousBudgetEnEdition: null,
+      sousBudgetForm: { id: null, nom: '', responsable: '', responsableId: '', couleur: '#0d6efd', actif: true, ordre: 0 },
+      // === Attribution des caisses à un sous-budget ===
+      showModalCaissesSousBudget: false,
+      sousBudgetEnEditionCaisses: null,
+      caissesSousBudgetForm: { caissesIds: [] },
+      anneesAvecPostes: [],
+      // Répartition postes × sous-budgets (montants absolus)
+      repartitionAnnee: new Date().getFullYear(),
+      repartitionPostes: [],
+      repartitionData: {},
+      repartitionBudgetData: {},
+      repartitionBudgetVersion: null,
+      // Modale détail mensuel
+      showModalMensuel: false,
+      modalMensuelCtx: { posteId: null, sousBudgetId: null, posteNom: '', sousBudgetNom: '', budgetPosteMensuel: [], totalBudget: 0 },
+      modalMensuelValues: Array(12).fill(0),
       deviseSaisie: 'CDF',
       tauxMensuelsDisponibles: true,
       tauxChangeAnneeData: [],
@@ -2324,6 +2643,20 @@ export default {
             return valA < valB ? 1 : -1;
         });
     },
+    sousBudgetsTries() {
+      return [...this.sousBudgets].sort((a, b) => {
+        const oa = Number(a.ordre) || 0;
+        const ob = Number(b.ordre) || 0;
+        if (oa !== ob) return oa - ob;
+        return (a.nom || '').localeCompare(b.nom || '');
+      });
+    },
+    sousBudgetsActifs() {
+      return this.sousBudgetsTries.filter(sb => sb.actif !== false);
+    },
+    modalMensuelTotal() {
+      return this.modalMensuelValues.reduce((s, v) => s + (Number(v) || 0), 0);
+    },
 
 },
 async mounted() {
@@ -2340,6 +2673,9 @@ async mounted() {
     this.activeGroup = this.groupesVisibles[0];
   }
   await this.chargerParamsCharges();
+  await this.chargerSousBudgets();
+  await this.chargerAnneesAvecPostes();
+  await this.chargerRepartitions();
 },
   methods: {
 
@@ -4778,6 +5114,458 @@ async mounted() {
         this.tauxParJour[dateStr] = this.tauxPeriode;
       }
       this.$forceUpdate();
+    },
+
+    // ==================== SOUS-BUDGETS ====================
+    async chargerSousBudgets() {
+      try {
+        this.sousBudgets = await db.sous_budgets.toArray() || [];
+      } catch (e) {
+        console.error('Erreur chargement sous-budgets', e);
+        this.sousBudgets = [];
+      }
+    },
+    async chargerAnneesAvecPostes() {
+      try {
+        const postes = await db.postes_budgetaires.toArray();
+        const versions = await db.budget_versions.toArray();
+        const years = new Set();
+        postes.forEach(p => {
+          if (p.annee !== undefined && p.annee !== null && !isNaN(Number(p.annee))) {
+            years.add(Number(p.annee));
+          }
+        });
+        versions.forEach(v => {
+          if (v.annee !== undefined && v.annee !== null && !isNaN(Number(v.annee))) {
+            years.add(Number(v.annee));
+          }
+        });
+        if (years.size === 0) {
+          years.add(new Date().getFullYear());
+        }
+        this.anneesAvecPostes = [...years].sort((a, b) => b - a);
+        if (!this.anneesAvecPostes.includes(Number(this.repartitionAnnee))) {
+          this.repartitionAnnee = this.anneesAvecPostes[0];
+        }
+      } catch (e) {
+        console.error('Erreur chargement années avec postes', e);
+        this.anneesAvecPostes = [new Date().getFullYear()];
+      }
+    },
+    getResponsableNom(sb) {
+      if (sb && sb.responsableId) {
+        const u = this.utilisateurs.find(u => u.id === sb.responsableId);
+        if (u) return u.nom || '—';
+      }
+      return (sb && sb.responsable) || '—';
+    },
+    getSousBudgetNom(id) {
+      if (!id) return '—';
+      const sb = this.sousBudgets.find(s => s.id === id);
+      return sb ? sb.nom : '—';
+    },
+    getCaissesForSousBudget(sbId) {
+      return this.caisses.filter(c => c.sousBudgetId === sbId);
+    },
+    ouvrirModalCaissesSousBudget(sb) {
+      if (!sb) return;
+      this.sousBudgetEnEditionCaisses = sb;
+      this.caissesSousBudgetForm = {
+        caissesIds: this.caisses.filter(c => c.sousBudgetId === sb.id).map(c => c.id)
+      };
+      this.showModalCaissesSousBudget = true;
+    },
+    fermerModalCaissesSousBudget() {
+      this.showModalCaissesSousBudget = false;
+      this.sousBudgetEnEditionCaisses = null;
+      this.caissesSousBudgetForm = { caissesIds: [] };
+    },
+    async enregistrerCaissesSousBudget() {
+      const sb = this.sousBudgetEnEditionCaisses;
+      if (!sb) return;
+      const selectedIds = new Set(this.caissesSousBudgetForm.caissesIds);
+      try {
+        let moved = 0, removed = 0, propagated = 0, cleared = 0;
+        for (const c of this.caisses) {
+          const wasInThisSb = c.sousBudgetId === sb.id;
+          const isSelected = selectedIds.has(c.id);
+          if (isSelected && !wasInThisSb) {
+            await db.caisses.update(c.id, { sousBudgetId: sb.id });
+            // Propagation automatique aux sous-caisses sans override
+            const sous = await db.sous_caisses.where('caisseId').equals(c.id).toArray();
+            for (const sc of sous) {
+              if (!sc.sousBudgetId) {
+                await db.sous_caisses.update(sc.id, { sousBudgetId: sb.id });
+                propagated++;
+              }
+            }
+            moved++;
+          } else if (!isSelected && wasInThisSb) {
+            await db.caisses.update(c.id, { sousBudgetId: null });
+            // Nettoyage des sous-caisses qui avaient ce sous-budget
+            const sous = await db.sous_caisses.where('caisseId').equals(c.id).toArray();
+            for (const sc of sous) {
+              if (sc.sousBudgetId === sb.id) {
+                await db.sous_caisses.update(sc.id, { sousBudgetId: null });
+                cleared++;
+              }
+            }
+            removed++;
+          }
+        }
+        await this.chargerDonnees();
+        this.fermerModalCaissesSousBudget();
+        const parts = [];
+        if (moved > 0) parts.push(`${moved} caisse(s) attribuée(s)`);
+        if (propagated > 0) parts.push(`${propagated} sous-caisse(s) propagée(s)`);
+        if (removed > 0) parts.push(`${removed} caisse(s) retirée(s)`);
+        if (cleared > 0) parts.push(`${cleared} sous-caisse(s) nettoyée(s)`);
+        alert(parts.join(', ') + '.');
+      } catch (e) {
+        console.error(e);
+        alert('Erreur lors de l\'enregistrement.');
+      }
+    },
+    async ouvrirOngletSousBudgets() {
+      this.sousOnglet = 'finance-sous-budgets';
+      await this.chargerSousBudgets();
+      await this.chargerAnneesAvecPostes();
+      await this.chargerRepartitions();
+    },
+    ouvrirModalSousBudget(sb) {
+      if (sb) {
+        this.sousBudgetEnEdition = sb;
+        this.sousBudgetForm = {
+          id: sb.id,
+          nom: sb.nom || '',
+          responsable: sb.responsable || '',
+          responsableId: sb.responsableId || '',
+          couleur: sb.couleur || '#0d6efd',
+          actif: sb.actif !== false,
+          ordre: Number(sb.ordre) || 0
+        };
+      } else {
+        this.sousBudgetEnEdition = null;
+        this.sousBudgetForm = {
+          id: null,
+          nom: '',
+          responsable: '',
+          responsableId: '',
+          couleur: '#0d6efd',
+          actif: true,
+          ordre: 0
+        };
+      }
+      this.showModalSousBudget = true;
+    },
+    fermerModalSousBudget() {
+      this.showModalSousBudget = false;
+      this.sousBudgetEnEdition = null;
+    },
+    async enregistrerSousBudget() {
+      const nom = (this.sousBudgetForm.nom || '').trim();
+      if (!nom) {
+        alert('Le nom du sous-budget est obligatoire.');
+        return;
+      }
+      const user = this.utilisateurs.find(u => u.id === this.sousBudgetForm.responsableId);
+      const data = {
+        nom,
+        responsableId: this.sousBudgetForm.responsableId || null,
+        responsable: user ? (user.nom || '') : '',
+        couleur: this.sousBudgetForm.couleur || '#0d6efd',
+        actif: this.sousBudgetForm.actif !== false,
+        ordre: Number(this.sousBudgetForm.ordre) || 0
+      };
+      try {
+        if (this.sousBudgetForm.id) {
+          await apiService.modifier('sous_budgets', this.sousBudgetForm.id, data, { audit: true });
+        } else {
+          await apiService.ajouter('sous_budgets', data, { audit: true });
+        }
+        await this.chargerSousBudgets();
+        await this.chargerRepartitions();
+        this.fermerModalSousBudget();
+        alert('Sous-budget enregistré.');
+      } catch (e) {
+        console.error(e);
+        alert('Erreur lors de l\'enregistrement.');
+      }
+    },
+    async supprimerSousBudget(id) {
+      const sb = this.sousBudgets.find(s => s.id === id);
+      if (!sb) return;
+      const nbRep = await db.budget_repartitions.where('sousBudgetId').equals(id).count();
+      const nbCaisses = await db.caisses.where('sousBudgetId').equals(id).count();
+      const nbSousCaisses = await db.sous_caisses.where('sousBudgetId').equals(id).count();
+      const nbMvts = await db.mouvementsCaisse.where('sousBudgetId').equals(id).count();
+      const nbMvtsBq = await db.mouvements_bancaires.where('sousBudgetId').equals(id).count();
+      const nbManuelles = await db.ecritures_manuelles.where('sousBudgetId').equals(id).count();
+      const totalMvts = nbMvts + nbMvtsBq + nbManuelles;
+
+      let msg = `Supprimer le sous-budget « ${sb.nom} » ?`;
+      if (nbRep > 0) msg += `\n- ${nbRep} ligne(s) de répartition budgétaire`;
+      if (nbCaisses > 0) msg += `\n- ${nbCaisses} caisse(s) assignée(s)`;
+      if (nbSousCaisses > 0) msg += `\n- ${nbSousCaisses} sous-caisse(s)`;
+      if (totalMvts > 0) msg += `\n- ${totalMvts} mouvement(s) référencé(s)`;
+      if (nbRep + nbCaisses + nbSousCaisses + totalMvts > 0) {
+        msg += '\n\nLes références seront effacées (les mouvements/caisses resteront mais passeront en « Non attribué »).';
+      }
+      if (!confirm(msg)) return;
+
+      try {
+        await db.sous_budgets.delete(id);
+        await db.budget_repartitions.where('sousBudgetId').equals(id).delete();
+        await db.caisses.where('sousBudgetId').equals(id).modify({ sousBudgetId: null });
+        await db.sous_caisses.where('sousBudgetId').equals(id).modify({ sousBudgetId: null });
+        await db.mouvementsCaisse.where('sousBudgetId').equals(id).modify({ sousBudgetId: null });
+        await db.mouvements_bancaires.where('sousBudgetId').equals(id).modify({ sousBudgetId: null });
+        await db.ecritures_manuelles.where('sousBudgetId').equals(id).modify({ sousBudgetId: null });
+        await this.chargerSousBudgets();
+        await this.chargerRepartitions();
+        alert('Sous-budget supprimé.');
+      } catch (e) {
+        console.error(e);
+        alert('Erreur lors de la suppression.');
+      }
+    },
+
+    // ==================== RÉPARTITION POSTES × SOUS-BUDGETS ====================
+    async chargerRepartitions() {
+      try {
+        const allPostes = await db.postes_budgetaires.toArray() || [];
+        this.repartitionPostes = allPostes
+          .filter(p => {
+            const anneeOk = !p.annee || Number(p.annee) === Number(this.repartitionAnnee);
+            const systemeOk = !p.systeme || (p.nom && p.nom.startsWith('Salaire - '));
+            return anneeOk && systemeOk && p.actif !== false;
+          })
+          .sort((a, b) => {
+            if (a.type !== b.type) return a.type === 'sortie' ? -1 : 1;
+            return (a.nom || '').localeCompare(b.nom || '');
+          });
+
+        const reps = await db.budget_repartitions.where('annee').equals(this.repartitionAnnee).toArray();
+        const map = {};
+        for (const rep of reps) {
+          if (!map[rep.posteId]) map[rep.posteId] = {};
+          map[rep.posteId][rep.sousBudgetId] = {
+            montant: Number(rep.montant) || 0,
+            montantsMensuels: rep.montantsMensuels || null,
+            id: rep.id
+          };
+        }
+        this.repartitionData = map;
+
+        // Charger aussi les totaux budgétaires par poste (pour affichage et validation)
+        await this.chargerBudgetPourRepartition();
+      } catch (e) {
+        console.error('Erreur chargement répartitions', e);
+        this.repartitionPostes = [];
+        this.repartitionData = {};
+        this.repartitionBudgetData = {};
+        this.repartitionBudgetVersion = null;
+      }
+    },
+    async chargerBudgetPourRepartition() {
+      try {
+        const versions = await db.budget_versions
+          .where('annee').equals(this.repartitionAnnee)
+          .sortBy('version');
+        if (versions.length === 0) {
+          this.repartitionBudgetData = {};
+          this.repartitionBudgetVersion = null;
+          return;
+        }
+        const baseVersion = versions.find(v => v.estBase) || versions[versions.length - 1];
+        this.repartitionBudgetVersion = baseVersion;
+        const data = {};
+        for (const posteId of Object.keys(baseVersion.donnees || {})) {
+          const arr = baseVersion.donnees[posteId] || [];
+          const total = arr.reduce((sum, v) => sum + (Number(v) || 0), 0);
+          data[posteId] = total;
+        }
+        this.repartitionBudgetData = data;
+      } catch (e) {
+        console.error('Erreur chargement budget pour répartition', e);
+        this.repartitionBudgetData = {};
+        this.repartitionBudgetVersion = null;
+      }
+    },
+    getMontant(posteId, sousBudgetId) {
+      const rep = this.repartitionData[posteId]?.[sousBudgetId];
+      if (!rep) return 0;
+      if (rep.montantsMensuels) {
+        return rep.montantsMensuels.reduce((s, v) => s + (Number(v) || 0), 0);
+      }
+      return rep.montant || 0;
+    },
+    setMontant(posteId, sousBudgetId, value) {
+      let val = parseFloat(value);
+      if (isNaN(val) || val < 0) val = 0;
+      val = Math.round(val * 100) / 100;
+
+      const newData = { ...this.repartitionData };
+      if (!newData[posteId]) newData[posteId] = {};
+      const existing = newData[posteId][sousBudgetId] || { montant: 0, montantsMensuels: null, id: null };
+      newData[posteId] = {
+        ...newData[posteId],
+        [sousBudgetId]: { 
+          ...existing, 
+          montant: val,
+          montantsMensuels: null   // efface le détail mensuel quand on édite l'annuel
+        }
+      };
+      this.repartitionData = newData;
+    },
+    hasMonthlyOverride(posteId, sousBudgetId) {
+      return !!this.repartitionData[posteId]?.[sousBudgetId]?.montantsMensuels;
+    },
+    ouvrirModalMensuel(poste, sb) {
+      const reps = this.repartitionData[poste.id]?.[sb.id];
+      const montantAnnuel = reps?.montant || 0;
+      const totalBudget = this.getTotalBudgetPoste(poste.id);
+      const budgetMensuel = (this.repartitionBudgetVersion?.donnees?.[poste.id] || Array(12).fill(0))
+        .map(v => Number(v) || 0);
+
+      this.modalMensuelCtx = {
+        posteId: poste.id,
+        sousBudgetId: sb.id,
+        posteNom: poste.nom,
+        sousBudgetNom: sb.nom,
+        budgetPosteMensuel: budgetMensuel,
+        totalBudget: totalBudget
+      };
+
+      if (reps?.montantsMensuels) {
+        this.modalMensuelValues = [...reps.montantsMensuels];
+      } else if (montantAnnuel > 0 && totalBudget > 0) {
+        const ratio = montantAnnuel / totalBudget;
+        this.modalMensuelValues = budgetMensuel.map(v => Math.round(v * ratio));
+      } else {
+        this.modalMensuelValues = Array(12).fill(0);
+      }
+      this.showModalMensuel = true;
+    },
+    fermerModalMensuel() {
+      this.showModalMensuel = false;
+      this.modalMensuelCtx = { posteId: null, sousBudgetId: null, posteNom: '', sousBudgetNom: '', budgetPosteMensuel: [], totalBudget: 0 };
+      this.modalMensuelValues = Array(12).fill(0);
+    },
+    reinitialiserMensuel() {
+      const total = this.modalMensuelCtx.totalBudget;
+      const montantAnnuel = this.repartitionData[this.modalMensuelCtx.posteId]?.[this.modalMensuelCtx.sousBudgetId]?.montant || 0;
+      if (montantAnnuel > 0 && total > 0) {
+        const ratio = montantAnnuel / total;
+        this.modalMensuelValues = this.modalMensuelCtx.budgetPosteMensuel.map(v => Math.round(v * ratio));
+      } else {
+        this.modalMensuelValues = Array(12).fill(0);
+      }
+    },
+    supprimerMensuel() {
+      if (!confirm('Supprimer le détail mensuel ? Le montant annuel sera conservé et réparti proportionnellement au budget mensuel.')) return;
+      const posteId = this.modalMensuelCtx.posteId;
+      const sbId = this.modalMensuelCtx.sousBudgetId;
+      const newData = { ...this.repartitionData };
+      if (newData[posteId]?.[sbId]) {
+        newData[posteId] = {
+          ...newData[posteId],
+          [sbId]: { ...newData[posteId][sbId], montantsMensuels: null }
+        };
+        this.repartitionData = newData;
+      }
+      this.fermerModalMensuel();
+    },
+    sauvegarderMensuel() {
+      const posteId = this.modalMensuelCtx.posteId;
+      const sbId = this.modalMensuelCtx.sousBudgetId;
+      const sum = this.modalMensuelValues.reduce((s, v) => s + (Number(v) || 0), 0);
+      const newData = { ...this.repartitionData };
+      if (!newData[posteId]) newData[posteId] = {};
+      const existing = newData[posteId][sbId] || { montant: 0, id: null };
+      newData[posteId] = {
+        ...newData[posteId],
+        [sbId]: {
+          ...existing,
+          montant: sum,
+          montantsMensuels: [...this.modalMensuelValues].map(v => Number(v) || 0)
+        }
+      };
+      this.repartitionData = newData;
+      this.fermerModalMensuel();
+    },
+    sommeRepartitionPoste(posteId) {
+      const data = this.repartitionData[posteId] || {};
+      let total = 0;
+      for (const sbId of Object.keys(data)) {
+        total += Number(data[sbId].montant) || 0;
+      }
+      return Math.round(total * 100) / 100;
+    },
+    getTotalBudgetPoste(posteId) {
+      return this.repartitionBudgetData[posteId] || 0;
+    },
+    ecartRepartitionPoste(posteId) {
+      const totalBudget = this.getTotalBudgetPoste(posteId);
+      const somme = this.sommeRepartitionPoste(posteId);
+      return Math.round((totalBudget - somme) * 100) / 100;
+    },
+    ecartBadgeClass(posteId) {
+      const totalBudget = this.getTotalBudgetPoste(posteId);
+      if (totalBudget <= 0) return 'bg-secondary';
+      const ecart = this.ecartRepartitionPoste(posteId);
+      if (Math.abs(ecart) < 0.01) return 'bg-success';
+      if (ecart > 0) return 'bg-warning text-dark';
+      return 'bg-danger';
+    },
+    async sauvegarderRepartitions() {
+      const surAlloue = [];
+      const sousAlloue = [];
+      for (const poste of this.repartitionPostes) {
+        const totalBudget = this.getTotalBudgetPoste(poste.id);
+        if (totalBudget <= 0) continue;
+        const somme = this.sommeRepartitionPoste(poste.id);
+        if (somme > totalBudget + 0.01) {
+          surAlloue.push(`« ${poste.nom} » : réparti ${this.formatMontant(somme, 'CDF')} CDF > budget ${this.formatMontant(totalBudget, 'CDF')} CDF`);
+        } else if (somme > 0 && Math.abs(somme - totalBudget) > 0.01) {
+          sousAlloue.push(`« ${poste.nom} » : ${this.formatMontant(totalBudget - somme, 'CDF')} CDF non attribué`);
+        }
+      }
+      if (surAlloue.length > 0) {
+        alert('Répartition excessive :\n\n' + surAlloue.join('\n'));
+        return;
+      }
+      if (sousAlloue.length > 0) {
+        if (!confirm('Attention : certains budgets ne sont pas entièrement répartis (le reste ira au bucket « Non attribué ») :\n\n' + sousAlloue.join('\n') + '\n\nContinuer ?')) {
+          return;
+        }
+      }
+
+      try {
+        await db.budget_repartitions.where('annee').equals(this.repartitionAnnee).delete();
+        let count = 0;
+        for (const posteId of Object.keys(this.repartitionData)) {
+          const data = this.repartitionData[posteId];
+          for (const sbId of Object.keys(data)) {
+            const v = data[sbId];
+            const montant = Number(v?.montant) || 0;
+            if (montant <= 0) continue;
+            await db.budget_repartitions.add({
+              id: crypto.randomUUID(),
+              annee: this.repartitionAnnee,
+              posteId: posteId,
+              sousBudgetId: sbId,
+              montant: montant,
+              montantsMensuels: v.montantsMensuels || null
+            });
+            count++;
+          }
+        }
+        alert(`Répartition enregistrée (${count} ligne(s)).`);
+      } catch (e) {
+        console.error(e);
+        alert('Erreur lors de la sauvegarde.');
+      }
     },
   }
 };

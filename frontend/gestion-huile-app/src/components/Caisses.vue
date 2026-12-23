@@ -1846,6 +1846,12 @@ export default {
             }
         }
 
+        const sousBudgetId = await this.getSousBudgetAuto(
+            this.mouvementForm.posteBudgetaire,
+            this.mouvementForm.sousCaisseId || this.sousCaisseActiveId,
+            this.mouvementForm.date
+        );
+
         const mouvementData = {
             id: crypto.randomUUID(),
             caisseId: this.caisseActiveId,
@@ -1871,7 +1877,8 @@ export default {
             annule: false,
             estCorrection: false,
             dateCreation: new Date().toISOString(),
-            montant_converti_facture: montantConvertiFacture
+            montant_converti_facture: montantConvertiFacture,
+            sousBudgetId: sousBudgetId
         };
 
         try {
@@ -2436,6 +2443,11 @@ export default {
           for (let ligne of this.justificationLignes) {
             const montantLigne = this.parseMontant(ligne.montant);
             if (montantLigne <= 0) continue;
+            const sousBudgetIdLigne = await this.getSousBudgetAuto(
+              ligne.posteBudgetaire,
+              this.mouvementAJustifier.sousCaisseId,
+              this.mouvementAJustifier.date
+            );
             const nouveauMvt = {
               caisseId: this.mouvementAJustifier.caisseId,
               sousCaisseId: this.mouvementAJustifier.sousCaisseId,
@@ -2457,7 +2469,8 @@ export default {
               remplaceParCorrection: false,
               annule: false,
               estCorrection: true,
-              dateCreation: new Date().toISOString()
+              dateCreation: new Date().toISOString(),
+              sousBudgetId: sousBudgetIdLigne
             };
             await apiService.ajouter('mouvementsCaisse', nouveauMvt, { audit: true });
           }
@@ -2772,11 +2785,17 @@ export default {
           });
 
           if (ecart !== 0) {
+            const dateComp = dateCloture.slice(0,10);
+            const sousBudgetIdComp = await this.getSousBudgetAuto(
+              ligne.posteCorrection,
+              ligne.sousCaisseId,
+              dateComp
+            );
             const mouvementCompensation = {
               caisseId: this.caisseActiveId,
               sousCaisseId: ligne.sousCaisseId,
               semaineId: this.semaineCouranteId,
-              date: dateCloture.slice(0,10),
+              date: dateComp,
               type: ecart > 0 ? 'entree' : 'sortie',
               montant: Math.abs(ecart),
               devise: ligne.devise,
@@ -2787,7 +2806,8 @@ export default {
               aJustifier: false,
               estCorrection: true,
               typeCorrection: 'ajustement_cloture',
-              dateCreation: new Date().toISOString()
+              dateCreation: new Date().toISOString(),
+              sousBudgetId: sousBudgetIdComp
             };
             await apiService.ajouter('mouvementsCaisse', mouvementCompensation);
           }
@@ -3321,6 +3341,7 @@ export default {
 
       const dateJour = new Date().toISOString().slice(0,10);
       const { montant_cdf, montant_usd } = await convertirMontants(montant, this.deviseActive, dateJour);
+      const sousBudgetId = await this.getSousBudgetAuto(posteSalaire.nom, this.sousCaisseActiveId, dateJour);
 
       const mouvementData = {
         caisseId: this.caisseActiveId,
@@ -3345,7 +3366,8 @@ export default {
         remplaceParCorrection: false,
         annule: false,
         estCorrection: false,
-        dateCreation: new Date().toISOString()
+        dateCreation: new Date().toISOString(),
+        sousBudgetId: sousBudgetId
       };
 
       try {
@@ -3413,6 +3435,74 @@ export default {
       } catch (error) {
         console.error(error);
         alert('Erreur lors de l\'enregistrement du paiement.');
+      }
+    },
+
+    /**
+     * Résout automatiquement le sous-budget à attribuer à un nouveau mouvement.
+     * Règle :
+     *  1. Poste réparti 100% vers un seul sous-budget → ce sous-budget
+     *  2. Sinon sous-caisse (si sousBudgetId défini)
+     *  3. Sinon caisse (si sousBudgetId défini)
+     *  4. Sinon null
+     * Les postes système (hors "Salaire - X") retournent toujours null.
+     */
+    async getSousBudgetAuto(posteNom, sousCaisseId, dateMouvement) {
+      try {
+        if (!posteNom) return null;
+        const poste = this.postesBudgetaires.find(p => p.nom === posteNom);
+        if (!poste) return null;
+
+        // Postes système → pas de sous-budget (sauf salaires qui sont de vrais postes budgétaires)
+        const estSalaire = posteNom.startsWith('Salaire - ');
+        if (poste.systeme && !estSalaire) {
+          return null;
+        }
+
+        const annee = dateMouvement
+          ? new Date(dateMouvement).getFullYear()
+          : new Date().getFullYear();
+
+        // 1. Sous-budget dont le montant alloué = budget total du poste
+        if (poste.id) {
+          try {
+            const versions = await db.budget_versions
+              .where('annee').equals(annee)
+              .sortBy('version');
+            if (versions.length > 0) {
+              const baseVersion = versions.find(v => v.estBase) || versions[versions.length - 1];
+              const budgetPoste = baseVersion.donnees?.[poste.id] || [];
+              const totalBudget = budgetPoste.reduce((s, v) => s + (Number(v) || 0), 0);
+
+              if (totalBudget > 0) {
+                const reps = await db.budget_repartitions
+                  .where('[annee+posteId]')
+                  .equals([annee, poste.id])
+                  .toArray();
+                const nonZero = reps.filter(r => (r.montant || 0) > 0);
+                if (nonZero.length === 1 && Math.abs((nonZero[0].montant || 0) - totalBudget) < 0.01) {
+                  return nonZero[0].sousBudgetId;
+                }
+              }
+            }
+          } catch (e) {
+            console.warn('[getSousBudgetAuto] Lecture répartitions échouée', e);
+          }
+        }
+
+        // 2. Sous-caisse uniquement (elle a hérité du sous-budget de sa caisse parente)
+        if (sousCaisseId) {
+          let sc = this.sousCaisses.find(s => s.id === sousCaisseId);
+          if (!sc) {
+            try { sc = await db.sous_caisses.get(sousCaisseId); } catch (e) { /* ignore */ }
+          }
+          if (sc?.sousBudgetId) return sc.sousBudgetId;
+        }
+
+        return null;
+      } catch (e) {
+        console.warn('[getSousBudgetAuto] Erreur globale', e);
+        return null;
       }
     },
   }

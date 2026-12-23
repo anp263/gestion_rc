@@ -67,13 +67,13 @@ export async function getEcrituresBudget(annee, mois) {
 
     return {
         caisse: mvtsCaisse.map(m => ({
-            id: m.id, date: m.date, type: m.type, poste: m.posteBudgetaire, montant: m.montant, devise: m.devise, montantCdf: m.montant_cdf || 0, montantUsd: m.montant_usd || 0, source: 'caisse'
+            id: m.id, date: m.date, type: m.type, poste: m.posteBudgetaire, montant: m.montant, devise: m.devise, montantCdf: m.montant_cdf || 0, montantUsd: m.montant_usd || 0, source: 'caisse', sousBudgetId: m.sousBudgetId || null
         })),
         banque: mvtsBanque.map(m => ({
-            id: m.id, date: m.date_operation, type: m.type === 'credit' ? 'entree' : 'sortie', poste: null, posteId: m.poste_id, montant: m.montant, devise: m.devise, montantCdf: m.montant_cdf || 0, montantUsd: m.montant_usd || 0, source: 'banque'
+            id: m.id, date: m.date_operation, type: m.type === 'credit' ? 'entree' : 'sortie', poste: null, posteId: m.poste_id, montant: m.montant, devise: m.devise, montantCdf: m.montant_cdf || 0, montantUsd: m.montant_usd || 0, source: 'banque', sousBudgetId: m.sousBudgetId || null
         })),
         manuelles: ecrituresManuelles.map(m => ({
-            id: m.id, date: m.date, type: m.type, poste: m.posteBudgetaire, montant: m.montant, devise: m.devise, montantCdf: m.montant_cdf || 0, montantUsd: m.montant_usd || 0, source: 'manuelle'
+            id: m.id, date: m.date, type: m.type, poste: m.posteBudgetaire, montant: m.montant, devise: m.devise, montantCdf: m.montant_cdf || 0, montantUsd: m.montant_usd || 0, source: 'manuelle', sousBudgetId: m.sousBudgetId || null
         }))
     };
 }

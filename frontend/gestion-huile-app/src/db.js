@@ -139,6 +139,26 @@ db.version(9).stores({
     factures: 'id, numero, annee, date, echeance, dateEcheance, clientId, clientNom, vendeurId, siteId, devise, tarif, tarifCode, remise, remiseMontant, remiseType, totalHT, total, sousTotal, fraisLivraison, montant_cdf, montant_usd, statut, statutLivraison, statutPaiement, modePaiement, lieuVente, bonLivraisonId, typeFacture, notes, dateCreation, datePaiement, blSelectionne',
 });
 
+// ==================== v10 : Sous-budgets (attribution budgétaire) ====================
+// - Nouvelle table `sous_budgets` : entités nommées (Transport, Carburant, ...)
+//   avec un responsable (texte libre) + couleur + ordre + actif
+// - Nouvelle table `budget_repartitions` : répartition d'un poste entre plusieurs
+//   sous-budgets pour une année donnée (% par défaut + overrides par mois)
+// - Champ `sousBudgetId` ajouté (indexé) sur :
+//     mouvementsCaisse, mouvements_bancaires, ecritures_manuelles,
+//     caisses, sous_caisses
+// ⚠️ Ne pas confondre avec `caisses.responsable_id` (superviseur de caisse) :
+//    ce sont deux concepts indépendants (droits de clôture vs rattachement budget)
+db.version(10).stores({
+    sous_budgets: 'id, nom, actif, ordre',
+    budget_repartitions: 'id, annee, posteId, sousBudgetId, [annee+posteId]',
+    mouvementsCaisse: 'id, caisseId, sousCaisseId, semaineId, date, type, montant, devise, montant_cdf, montant_usd, posteBudgetaire, status, aJustifier, estCorrection, typeCorrection, remplaceParCorrection, annule, parentId, correctionParentId, factureId, justificatif, commentaire, designation, dateCreation, montant_converti_facture, correctionComptable, sousBudgetId',
+    mouvements_bancaires: 'id, import_id, compte_id, date_operation, libelle, montant, devise, montant_cdf, montant_usd, type, poste_id, statut, verification, caisse_id, correctionComptable, sousBudgetId',
+    ecritures_manuelles: 'id, date, type, posteBudgetaire, designation, montant, devise, montant_cdf, montant_usd, justificatif, sousCaisseId, source, dateCreation, typeCorrection, parentId, sousBudgetId',
+    caisses: 'id, nom, active, actif, devise, type, responsable_id, sousBudgetId',
+    sous_caisses: 'id, caisseId, nom, devise, solde_initial, typePaiement, actif, sousBudgetId'
+});
+
 // ==================== POPULATE : Données initiales ====================
 db.on('populate', async () => {
     console.log("Première ouverture de la base v4 – initialisation");

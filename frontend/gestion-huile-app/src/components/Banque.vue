@@ -62,6 +62,7 @@
                   <th>Type</th>
                   <th class="text-end">Montant</th>
                   <th>Poste budgétaire</th>
+                  <th>Sous-budget</th>
                   <th>Caisse (si retrait/dépôt)</th>
                   <th>Statut</th>
                 </tr>
@@ -83,7 +84,13 @@
                     </select>
                   </td>
                   <td>
-                    <select class="form-select form-select-sm" v-model="mvt.caisse_id" :disabled="!isRetraitOuDepot(mvt.poste_id)">
+                    <select class="form-select form-select-sm" v-model="mvt.sousBudgetId" @change="aDesModifications = true">
+                      <option value="">-- Non attribué --</option>
+                      <option v-for="sb in sousBudgets" :key="sb.id" :value="sb.id">{{ sb.nom }}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="form-select form-select-sm" v-model="mvt.caisse_id" :disabled="!isRetraitOuDepot(mvt.poste_id)" @change="onCaisseChange(mvt)">
                       <option value="">-- Aucune --</option>
                       <option v-for="c in caisses" :key="c.id" :value="c.id">{{ c.nom }}</option>
                     </select>
@@ -361,6 +368,7 @@ export default {
       mouvementsTemp: [],
       postesBudget: [],
       caisses: [],
+      sousBudgets: [],
       soldeCalcule: 0,
       soldeReleve: 0,
       verificationIgnoree: false,
@@ -399,6 +407,7 @@ export default {
     await this.chargerSemaines();
     await this.chargerPostes();
     await this.chargerCaisses();
+    await this.chargerSousBudgets();
     if (this.comptes.length > 0) {
       this.compteActifId = this.comptes[0].id;
       await this.chargerToutesLesEcritures();
@@ -420,6 +429,63 @@ export default {
     async chargerSemaines() { this.semaines = await db.semaines_caisse.toArray(); },
     async chargerPostes() { this.postesBudget = await db.postes_budgetaires.toArray(); },
     async chargerCaisses() { this.caisses = await db.caisses.toArray(); },
+    async chargerSousBudgets() {
+      try {
+        this.sousBudgets = await db.sous_budgets.toArray() || [];
+      } catch (e) {
+        console.warn('[Banque] Chargement sous-budgets échoué', e);
+        this.sousBudgets = [];
+      }
+    },
+    async getSousBudgetAutoBanque(posteId, caisseId, dateMvt) {
+      try {
+        if (!posteId) return '';
+        const poste = this.postesBudget.find(p => p.id === posteId);
+        if (!poste) return '';
+        const estSalaire = (poste.nom || '').startsWith('Salaire - ');
+        if (poste.systeme && !estSalaire) return '';
+
+        const annee = dateMvt ? new Date(dateMvt).getFullYear() : new Date().getFullYear();
+
+        // 1. Sous-budget dont le montant alloué = budget total du poste
+        try {
+          const versions = await db.budget_versions
+            .where('annee').equals(annee)
+            .sortBy('version');
+          if (versions.length > 0) {
+            const baseVersion = versions.find(v => v.estBase) || versions[versions.length - 1];
+            const budgetPoste = baseVersion.donnees?.[posteId] || [];
+            const totalBudget = budgetPoste.reduce((s, v) => s + (Number(v) || 0), 0);
+
+            if (totalBudget > 0) {
+              const reps = await db.budget_repartitions
+                .where('[annee+posteId]')
+                .equals([annee, posteId])
+                .toArray();
+              const nonZero = reps.filter(r => (r.montant || 0) > 0);
+              if (nonZero.length === 1 && Math.abs((nonZero[0].montant || 0) - totalBudget) < 0.01) {
+                return nonZero[0].sousBudgetId || '';
+              }
+            }
+          }
+        } catch (e) { /* ignore */ }
+
+        // 2. Caisse (retrait/dépôt uniquement)
+        if (caisseId) {
+          const c = this.caisses.find(c => c.id === caisseId);
+          if (c?.sousBudgetId) return c.sousBudgetId;
+        }
+        return '';
+      } catch (e) {
+        console.warn('[getSousBudgetAutoBanque] Erreur', e);
+        return '';
+      }
+    },
+    async onCaisseChange(mvt) {
+      this.aDesModifications = true;
+      const sbId = await this.getSousBudgetAutoBanque(mvt.poste_id, mvt.caisse_id, mvt.date_operation);
+      mvt.sousBudgetId = sbId || '';
+    },
     async chargerImports() { this.imports = await db.imports_bancaires.where('compte_id').equals(this.compteActifId).toArray(); },
     async chargerMouvements() { this.mouvementsBancaires = await db.mouvements_bancaires.where({ compte_id: this.compteActifId, semaine_id: this.semaineId }).toArray(); },
     ouvrirImport() { this.showImportModal = true; this.colonnesFichier = []; this.mapping = {}; this.lignesApercu = []; this.fichierData = null; this.ligneEnTete = 1; this.nbLignes = 0; },
@@ -594,7 +660,14 @@ export default {
       } else {
         mvt.verification = 'ok';
       }
-      await db.mouvements_bancaires.update(mvt.id, { poste_id: mvt.poste_id, caisse_id: mvt.caisse_id, verification: mvt.verification });
+      const sbId = await this.getSousBudgetAutoBanque(mvt.poste_id, mvt.caisse_id, mvt.date_operation);
+      mvt.sousBudgetId = sbId || null;
+      await db.mouvements_bancaires.update(mvt.id, {
+        poste_id: mvt.poste_id,
+        caisse_id: mvt.caisse_id,
+        verification: mvt.verification,
+        sousBudgetId: sbId || null
+      });
     },
     async chargerToutesLesEcritures() {
       if (!this.compteActifId) return;
@@ -605,8 +678,10 @@ export default {
       const typeRequis = typeMvt === 'credit' ? 'entree' : 'sortie';
       return this.postesBudget.filter(p => p.type === typeRequis);
     },
-    onPosteChange(mvt) {
+    async onPosteChange(mvt) {
       this.aDesModifications = true;
+      const sbId = await this.getSousBudgetAutoBanque(mvt.poste_id, mvt.caisse_id, mvt.date_operation);
+      mvt.sousBudgetId = sbId || '';
     },
     async sauvegarderAttributions() {
       let count = 0;
@@ -615,12 +690,19 @@ export default {
         
         const { montant_cdf, montant_usd } = await convertirMontants(mvt.montant, mvt.devise, mvt.date_operation);
         
+        // Auto-fill si vide
+        let sbId = mvt.sousBudgetId || '';
+        if (!sbId) {
+          sbId = await this.getSousBudgetAutoBanque(mvt.poste_id, mvt.caisse_id, mvt.date_operation) || '';
+        }
+        
         await db.mouvements_bancaires.update(mvt.id, {
           poste_id: mvt.poste_id,
           caisse_id: mvt.caisse_id || null,
+          sousBudgetId: sbId || null,
           montant_cdf,
           montant_usd,
-          statut: 'valide'          // ← AJOUT
+          statut: 'valide'
         });
         count++;
       }
@@ -633,10 +715,15 @@ export default {
       await apiService.modifier('imports_bancaires', this.importEnCours.id, { statut: 'valide' }, { audit: true });
       for (let m of this.mouvementsTemp) {
         const { montant_cdf, montant_usd } = await convertirMontants(m.montant, m.devise, m.date_operation);
+        let sbId = m.sousBudgetId || '';
+        if (!sbId) {
+          sbId = await this.getSousBudgetAutoBanque(m.poste_id, m.caisse_id, m.date_operation) || '';
+        }
         await apiService.modifier('mouvements_bancaires', m.id, { 
           statut: 'valide',
           montant_cdf,
-          montant_usd
+          montant_usd,
+          sousBudgetId: sbId || null
         }, { audit: true });
       }
       alert("Import validé");

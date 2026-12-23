@@ -17,7 +17,8 @@
     <ul class="nav nav-tabs">
       <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'liste' }" href="#" @click.prevent="onglet = 'liste'">📋 Liste</a></li>
       <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'presence' }" href="#" @click.prevent="onglet = 'presence'">📆 Suivi présence</a></li>
-      <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'avances' }" href="#" @click.prevent="onglet = 'avances'">💰 Avances & Remboursements</a></li>
+      <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'avances-salaire' }" href="#" @click.prevent="onglet = 'avances-salaire'">💰 Avances salaire</a></li>
+      <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'prets' }" href="#" @click.prevent="onglet = 'prets'">🏦 Prêts</a></li>
       <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'primes' }" href="#" @click.prevent="onglet = 'primes'">🎁 Primes</a></li>
       <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'decompte' }" href="#" @click.prevent="onglet = 'decompte'">📊 Décompte mensuel</a></li>
       <li class="nav-item"><a class="nav-link" :class="{ active: onglet === 'fiche' }" href="#" @click.prevent="onglet = 'fiche'">📄 Fiche de paie</a></li>
@@ -33,22 +34,23 @@
           <button class="btn btn-sm btn-success" @click="nouveauTravailleur" :disabled="departementsEcriture.length === 0">➕ Nouveau</button>
         </div>
         <div class="card-body">
+          <div class="table-responsive">
           <table class="table table-hover">
             <thead>
               <tr>
-                <th>Nom</th>
-                <th>Postnom</th>
-                <th>Prénom</th>
-                <th>Département</th>
-                <th>Poste</th>
-                <th>Salaire net</th>
-                <th>Vacances rest.</th>
-                <th>Actif</th>
+                <th class="sortable" @click="basculerTri('liste', 'nom')">Nom <span class="tri-arrow">{{ triIcone('liste', 'nom') }}</span></th>
+                <th class="sortable" @click="basculerTri('liste', 'postnom')">Postnom <span class="tri-arrow">{{ triIcone('liste', 'postnom') }}</span></th>
+                <th class="sortable" @click="basculerTri('liste', 'prenom')">Prénom <span class="tri-arrow">{{ triIcone('liste', 'prenom') }}</span></th>
+                <th class="sortable" @click="basculerTri('liste', 'departement')">Département <span class="tri-arrow">{{ triIcone('liste', 'departement') }}</span></th>
+                <th class="sortable" @click="basculerTri('liste', 'poste')">Poste <span class="tri-arrow">{{ triIcone('liste', 'poste') }}</span></th>
+                <th class="sortable" @click="basculerTri('liste', 'salaire')">Salaire net <span class="tri-arrow">{{ triIcone('liste', 'salaire') }}</span></th>
+                <th class="sortable" @click="basculerTri('liste', 'vacances')">Vacances rest. <span class="tri-arrow">{{ triIcone('liste', 'vacances') }}</span></th>
+                <th class="sortable" @click="basculerTri('liste', 'actif')">Actif <span class="tri-arrow">{{ triIcone('liste', 'actif') }}</span></th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="t in travailleursFiltres" :key="t.id">
+              <tr v-for="t in travailleursFiltresTries" :key="t.id">
                 <td class="text-start">{{ t.nom }}</td>
                 <td class="text-start">{{ t.postnom || '-' }}</td>
                 <td class="text-start">{{ t.prenom }}</td>
@@ -65,6 +67,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -200,7 +203,7 @@
             </select>
         </div>
         <div class="card-body">
-          <div v-for="(lignes, dept) in presenceTableauParDept" :key="dept" class="mb-4">
+          <div v-for="(lignes, dept) in presenceTableauParDeptTrie" :key="dept" class="mb-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h5 class="mb-0">
                 <i class="bi bi-building me-1"></i>{{ dept }}
@@ -227,11 +230,11 @@
             <table class="table table-sm table-bordered mb-0">
               <thead class="table-light">
                 <tr>
-                  <th>Nom</th>
-                  <th style="width: 120px;">Jours de vacances</th>
-                  <th style="width: 120px;">Jours de maladie</th>
-                  <th style="width: 120px;">Jours d'absence/suspension</th>
-                  <th>Motif</th>
+                  <th class="sortable" @click="basculerTri('presence', 'nom')">Nom <span class="tri-arrow">{{ triIcone('presence', 'nom') }}</span></th>
+                  <th class="sortable" style="width: 120px;" @click="basculerTri('presence', 'vacances')">Jours de vacances <span class="tri-arrow">{{ triIcone('presence', 'vacances') }}</span></th>
+                  <th class="sortable" style="width: 120px;" @click="basculerTri('presence', 'maladie')">Jours de maladie <span class="tri-arrow">{{ triIcone('presence', 'maladie') }}</span></th>
+                  <th class="sortable" style="width: 120px;" @click="basculerTri('presence', 'suspension')">Jours d'absence/suspension <span class="tri-arrow">{{ triIcone('presence', 'suspension') }}</span></th>
+                  <th class="sortable" @click="basculerTri('presence', 'motif')">Motif <span class="tri-arrow">{{ triIcone('presence', 'motif') }}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -249,59 +252,206 @@
       </div>
     </div>
 
-    <!-- ==================== ONGLET AVANCES ==================== -->
-    <div v-show="onglet === 'avances'" class="mt-3">
+    <!-- ==================== ONGLET AVANCES SALAIRE ==================== -->
+    <div v-show="onglet === 'avances-salaire'" class="mt-3">
       <div class="card">
-        <div class="card-header">Avances en cours</div>
+        <div class="card-header">
+          <h5 class="mb-0">Avances salaire</h5>
+        </div>
         <div class="card-body">
-          <table class="table table-sm">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Filtrer par travailleur</label>
+              <select class="form-select" v-model="avanceMensFiltreTravailleur">
+                <option value="">Tous</option>
+                <option v-for="t in travailleurs" :key="t.id" :value="t.id">{{ t.nom }} {{ t.prenom }}</option>
+              </select>
+            </div>
+            <div class="col-md-8 d-flex align-items-end">
+              <span class="text-muted small">
+                {{ avancesMensuellesFiltrees.length }} avance(s) · Total : {{ formatMontant(totalAvancesMensuelles, 'CDF') }} CDF
+              </span>
+            </div>
+          </div>
+          <table class="table table-sm table-hover">
             <thead>
               <tr>
-                <th>Travailleur</th>
-                <th>Type</th>
-                <th>Montant total</th>
-                <th>Mois restants</th>
+                <th class="sortable" @click="basculerTri('avanceSalaire', 'travailleur')">Travailleur <span class="tri-arrow">{{ triIcone('avanceSalaire', 'travailleur') }}</span></th>
+                <th class="sortable" @click="basculerTri('avanceSalaire', 'mois')">Mois <span class="tri-arrow">{{ triIcone('avanceSalaire', 'mois') }}</span></th>
+                <th class="sortable text-end" @click="basculerTri('avanceSalaire', 'montant')">Montant <span class="tri-arrow">{{ triIcone('avanceSalaire', 'montant') }}</span></th>
+                <th class="sortable text-end" @click="basculerTri('avanceSalaire', 'salaire')">Salaire du mois <span class="tri-arrow">{{ triIcone('avanceSalaire', 'salaire') }}</span></th>
+                <th class="sortable text-end" @click="basculerTri('avanceSalaire', 'pourcent')">% du salaire <span class="tri-arrow">{{ triIcone('avanceSalaire', 'pourcent') }}</span></th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="av in avancesEnCours" :key="av.id">
+              <tr v-for="av in avancesMensuellesTriees" :key="av.id">
                 <td>{{ getNomTravailleur(av.travailleur_id) }}</td>
-                <td>{{ av.type === 'annee' ? 'Annuelle' : 'Mois' }}</td>
-                <td>{{ formatMontant(av.montant, 'CDF') }}</td>
-                <td>{{ av.nb_mois_remboursement - (av.mois_rembourses || 0) }}</td>
+                <td>{{ formatMoisAnnee(av.mois_concerne) }}</td>
+                <td class="text-end">{{ formatMontant(av.montant, 'CDF') }}</td>
+                <td class="text-end">{{ formatMontant(salairesParAvance[av.id] || 0, 'CDF') }}</td>
+                <td class="text-end">{{ getPourcentSalaire(av) }} %</td>
                 <td>
-                  <button class="btn btn-sm btn-primary" @click="ouvrirEcheancierAvance(av)" :disabled="av.type !== 'annee'">📅 Échéancier</button>
+                  <button class="btn btn-sm btn-outline-primary" @click="voirDetailAvanceMois(av)">👁️</button>
                 </td>
+              </tr>
+              <tr v-if="avancesMensuellesTriees.length === 0">
+                <td colspan="6" class="text-center text-muted">Aucune avance salaire</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ONGLET PRÊTS ==================== -->
+    <div v-show="onglet === 'prets'" class="mt-3">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Prêts</h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Filtrer par travailleur</label>
+              <select class="form-select" v-model="avanceLTFiltreTravailleur">
+                <option value="">Tous</option>
+                <option v-for="t in travailleurs" :key="t.id" :value="t.id">{{ t.nom }} {{ t.prenom }}</option>
+              </select>
+            </div>
+            <div class="col-md-8 d-flex align-items-end">
+              <span class="text-muted small">
+                {{ avancesLongTermeFiltrees.length }} prêt(s) · Total : {{ formatMontant(totalAvancesLongTerme, 'CDF') }} CDF
+              </span>
+            </div>
+          </div>
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th class="sortable" @click="basculerTri('pret', 'travailleur')">Travailleur <span class="tri-arrow">{{ triIcone('pret', 'travailleur') }}</span></th>
+                <th class="sortable" @click="basculerTri('pret', 'date')">Date de l'avance <span class="tri-arrow">{{ triIcone('pret', 'date') }}</span></th>
+                <th class="sortable text-end" @click="basculerTri('pret', 'montant')">Montant <span class="tri-arrow">{{ triIcone('pret', 'montant') }}</span></th>
+                <th class="sortable text-end" @click="basculerTri('pret', 'rembourse')">Remboursé <span class="tri-arrow">{{ triIcone('pret', 'rembourse') }}</span></th>
+                <th class="sortable text-end" @click="basculerTri('pret', 'reste')">Reste <span class="tri-arrow">{{ triIcone('pret', 'reste') }}</span></th>
+                <th class="sortable" @click="basculerTri('pret', 'statut')">Statut <span class="tri-arrow">{{ triIcone('pret', 'statut') }}</span></th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="av in avancesLongTermeTriees" :key="av.id">
+                <td>{{ getNomTravailleur(av.travailleur_id) }}</td>
+                <td>{{ formatDate(av.date_avance) }}</td>
+                <td class="text-end">{{ formatMontant(av.montant, 'CDF') }}</td>
+                <td class="text-end text-success">{{ formatMontant(rembsParAvance[av.id] || 0, 'CDF') }}</td>
+                <td class="text-end" :class="(av.montant - (rembsParAvance[av.id] || 0)) > 0 ? 'text-danger' : ''">
+                  {{ formatMontant(av.montant - (rembsParAvance[av.id] || 0), 'CDF') }}
+                </td>
+                <td>
+                  <span :class="getStatutAvance(av) === 'rembourse' ? 'badge bg-success' : 'badge bg-warning text-dark'">
+                    {{ getStatutAvance(av) === 'rembourse' ? 'Remboursé' : 'En cours' }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-primary" @click="ouvrirEcheancierAvance(av)">📅 Échéancier</button>
+                </td>
+              </tr>
+              <tr v-if="avancesLongTermeTriees.length === 0">
+                <td colspan="7" class="text-center text-muted">Aucun prêt</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Modal échéancier (identique à Caisse.vue) -->
+      <!-- Modal échéancier modifiable -->
       <div v-if="showEcheancierModal" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title">Échéancier de remboursement</h5>
+              <h5 class="modal-title">
+                Échéancier de remboursement
+                <small class="text-muted d-block">
+                  {{ avanceActive ? getNomTravailleur(avanceActive.travailleur_id) : '' }}
+                  — avance du {{ avanceActive ? formatDate(avanceActive.date_avance) : '' }}
+                </small>
+              </h5>
               <button type="button" class="btn-close" @click="showEcheancierModal = false"></button>
             </div>
             <div class="modal-body">
-              <div v-for="(echeance, idx) in echeancier" :key="idx" class="row mb-2">
-                <div class="col-md-6">{{ formatMoisAnnee(echeance.mois) }}</div>
-                <div class="col-md-6">
-                  <input type="text" class="form-control" v-model="echeance.montant" 
-                        @input="formatInputNumberLive($event, 'CDF')" 
-                        @blur="formatInputNumberBlur($event, 'CDF'); calculerTotalEcheancier()">
-                </div>
-              </div>
-              <p>Total : {{ formatMontant(totalEcheancier, 'CDF') }} / {{ formatMontant(montantAvanceEncours, 'CDF') }}</p>
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Mois</th>
+                    <th>Montant</th>
+                    <th style="width: 120px;">Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(echeance, idx) in echeancier" :key="idx">
+                    <td>{{ formatMoisAnnee(echeance.mois) }}</td>
+                    <td>
+                      <input v-if="!echeance.locked" type="text" class="form-control"
+                             v-model="echeance.montant"
+                             @input="formatInputNumberLive($event, 'CDF')"
+                             @blur="formatInputNumberBlur($event, 'CDF'); calculerTotalEcheancier()">
+                      <span v-else class="form-control-plaintext">
+                        {{ echeance.montant || '0' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span v-if="echeance.locked" class="badge bg-success">🔒 Payé</span>
+                      <span v-else class="badge bg-secondary">✏️ Modifiable</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="mt-2">Total : {{ formatMontant(totalEcheancier, 'CDF') }} / {{ formatMontant(montantAvanceEncours, 'CDF') }}</p>
             </div>
             <div class="modal-footer">
               <button class="btn btn-secondary" @click="showEcheancierModal = false">Annuler</button>
               <button class="btn btn-primary" @click="sauvegarderEcheancier">Enregistrer</button>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal détail avances du mois -->
+    <div v-if="showAvanceMoisDetailModal" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              Détail des avances du mois
+              <small class="text-muted d-block">
+                {{ avanceMoisDetail ? getNomTravailleur(avanceMoisDetail.travailleur_id) : '' }}
+                — {{ avanceMoisDetail ? formatMoisAnnee(avanceMoisDetail.mois_concerne) : '' }}
+              </small>
+            </h5>
+            <button type="button" class="btn-close" @click="showAvanceMoisDetailModal = false"></button>
+          </div>
+          <div class="modal-body" v-if="avanceMoisDetail">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="text-end">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(d, idx) in avanceMoisDetail.details" :key="idx">
+                  <td>{{ formatDate(d.date) }}</td>
+                  <td class="text-end">{{ formatMontant(d.montant, 'CDF') }}</td>
+                </tr>
+                <tr v-if="avanceMoisDetail.details.length === 0">
+                  <td colspan="2" class="text-center text-muted">Aucun détail disponible</td>
+                </tr>
+                <tr class="fw-bold">
+                  <td>Total</td>
+                  <td class="text-end">{{ formatMontant(avanceMoisDetail.montant_total, 'CDF') }}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -354,10 +504,17 @@
           <h5>Historique des primes</h5>
           <table class="table table-sm">
                 <thead>
-                    <tr><th>Travailleur</th><th>Mois</th><th>Montant</th><th>Libellé</th><th>Payée</th><th>Actions</th></tr>
+                    <tr>
+                      <th class="sortable" @click="basculerTri('prime', 'travailleur')">Travailleur <span class="tri-arrow">{{ triIcone('prime', 'travailleur') }}</span></th>
+                      <th class="sortable" @click="basculerTri('prime', 'mois')">Mois <span class="tri-arrow">{{ triIcone('prime', 'mois') }}</span></th>
+                      <th class="sortable" @click="basculerTri('prime', 'montant')">Montant <span class="tri-arrow">{{ triIcone('prime', 'montant') }}</span></th>
+                      <th class="sortable" @click="basculerTri('prime', 'libelle')">Libellé <span class="tri-arrow">{{ triIcone('prime', 'libelle') }}</span></th>
+                      <th class="sortable" @click="basculerTri('prime', 'payee')">Payée <span class="tri-arrow">{{ triIcone('prime', 'payee') }}</span></th>
+                      <th>Actions</th>
+                    </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="p in primes" :key="p.id">
+                    <tr v-for="p in primesTriees" :key="p.id">
                     <td>{{ getNomTravailleur(p.travailleur_id) }}</td>
                     <td>{{ formatMoisAnnee(p.annee + '-' + String(p.mois).padStart(2,'0')) }}</td>
                     <td>{{ formatMontant(p.montant, 'CDF') }}</td>
@@ -387,17 +544,17 @@
             <table class="table table-bordered">
               <thead>
                 <tr>
-                  <th>Travailleur</th>
-                  <th>Salaire net</th>
-                  <th>Avances</th>
-                  <th>Remboursements</th>
-                  <th>Suspensions</th>
-                  <th>Primes</th>
-                  <th>Net à payer</th>
+                  <th class="sortable" @click="basculerTri('decompte', 'travailleur')">Travailleur <span class="tri-arrow">{{ triIcone('decompte', 'travailleur') }}</span></th>
+                  <th class="sortable" @click="basculerTri('decompte', 'salaire')">Salaire net <span class="tri-arrow">{{ triIcone('decompte', 'salaire') }}</span></th>
+                  <th class="sortable" @click="basculerTri('decompte', 'avances')">Avances <span class="tri-arrow">{{ triIcone('decompte', 'avances') }}</span></th>
+                  <th class="sortable" @click="basculerTri('decompte', 'remboursements')">Remboursements <span class="tri-arrow">{{ triIcone('decompte', 'remboursements') }}</span></th>
+                  <th class="sortable" @click="basculerTri('decompte', 'suspensions')">Suspensions <span class="tri-arrow">{{ triIcone('decompte', 'suspensions') }}</span></th>
+                  <th class="sortable" @click="basculerTri('decompte', 'primes')">Primes <span class="tri-arrow">{{ triIcone('decompte', 'primes') }}</span></th>
+                  <th class="sortable" @click="basculerTri('decompte', 'net')">Net à payer <span class="tri-arrow">{{ triIcone('decompte', 'net') }}</span></th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="d in decompte" :key="d.travailleur_id">
+                <tr v-for="d in decompteTrie" :key="d.travailleur_id">
                   <td>{{ d.nom }}</td>
                   <td class="text-end">{{ formatMontant(d.salaire_net, 'CDF') }}</td>
                   <td class="text-end text-danger">{{ formatMontant(d.avances, 'CDF') }}</td>
@@ -507,21 +664,21 @@
           <table class="table table-bordered table-sm">
             <thead>
                 <tr>
-                    <th>Nom</th>
-                    <th>Salaire net</th>
-                    <th>Salaire brut</th>
-                    <th>Brut imposable</th>
-                    <th>CNSS trav.</th>
-                    <th>CNSS entr.</th>
-                    <th>ONEM</th>
-                    <th>INPP</th>
-                    <th>IPR</th>
-                    <th>Total charges</th>
-                    <th>Coût total</th>
+                    <th class="sortable" @click="basculerTri('impots', 'nom')">Nom <span class="tri-arrow">{{ triIcone('impots', 'nom') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'salaireNet')">Salaire net <span class="tri-arrow">{{ triIcone('impots', 'salaireNet') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'salaireBrut')">Salaire brut <span class="tri-arrow">{{ triIcone('impots', 'salaireBrut') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'brutImposable')">Brut imposable <span class="tri-arrow">{{ triIcone('impots', 'brutImposable') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'cnssSal')">CNSS trav. <span class="tri-arrow">{{ triIcone('impots', 'cnssSal') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'cnssPat')">CNSS entr. <span class="tri-arrow">{{ triIcone('impots', 'cnssPat') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'onem')">ONEM <span class="tri-arrow">{{ triIcone('impots', 'onem') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'inpp')">INPP <span class="tri-arrow">{{ triIcone('impots', 'inpp') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'ipr')">IPR <span class="tri-arrow">{{ triIcone('impots', 'ipr') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'totalCharges')">Total charges <span class="tri-arrow">{{ triIcone('impots', 'totalCharges') }}</span></th>
+                    <th class="sortable" @click="basculerTri('impots', 'coutTotal')">Coût total <span class="tri-arrow">{{ triIcone('impots', 'coutTotal') }}</span></th>
                 </tr>
             </thead>
             <tbody>
-              <tr v-for="ligne in lignesImpots" :key="ligne.travailleur_id">
+              <tr v-for="ligne in lignesImpotsTriees" :key="ligne.travailleur_id">
                 <td>{{ ligne.nom }}</td>
                 <td class="text-end">{{ formatMontant(ligne.salaireNetTotal) }}</td>
                 <td class="text-end">{{ formatMontant(ligne.salaireBrut) }}</td>
@@ -571,9 +728,14 @@
             </select>
             <h6>Modifications (poste, département, salaire)</h6>
             <table class="table table-sm">
-              <thead><tr><th>Date</th><th>Champ</th><th>Ancienne valeur</th><th>Nouvelle valeur</th></tr></thead>
+              <thead><tr>
+                <th class="sortable" @click="basculerTri('histModifs', 'date')">Date <span class="tri-arrow">{{ triIcone('histModifs', 'date') }}</span></th>
+                <th class="sortable" @click="basculerTri('histModifs', 'champ')">Champ <span class="tri-arrow">{{ triIcone('histModifs', 'champ') }}</span></th>
+                <th class="sortable" @click="basculerTri('histModifs', 'ancienne')">Ancienne valeur <span class="tri-arrow">{{ triIcone('histModifs', 'ancienne') }}</span></th>
+                <th class="sortable" @click="basculerTri('histModifs', 'nouvelle')">Nouvelle valeur <span class="tri-arrow">{{ triIcone('histModifs', 'nouvelle') }}</span></th>
+              </tr></thead>
               <tbody>
-                <tr v-for="h in historiqueTravailleur" :key="h.id">
+                <tr v-for="h in historiqueTravailleurTrie" :key="h.id">
                   <td>{{ formatDate(h.date_modification) }}</td>
                   <td>{{ h.champ === 'poste_travail_id' ? 'Poste' : h.champ === 'departement' ? 'Département' : 'Salaire net' }}</td>
                   <td>{{ h.ancien_valeur }}</td>
@@ -583,9 +745,13 @@
             </table>
             <h6 class="mt-3">Absences et vacances par année</h6>
             <table class="table table-sm">
-              <thead><tr><th>Année</th><th>Jours vacances</th><th>Jours suspension</th></tr></thead>
+              <thead><tr>
+                <th class="sortable" @click="basculerTri('histAbsences', 'annee')">Année <span class="tri-arrow">{{ triIcone('histAbsences', 'annee') }}</span></th>
+                <th class="sortable" @click="basculerTri('histAbsences', 'vacances')">Jours vacances <span class="tri-arrow">{{ triIcone('histAbsences', 'vacances') }}</span></th>
+                <th class="sortable" @click="basculerTri('histAbsences', 'suspensions')">Jours suspension <span class="tri-arrow">{{ triIcone('histAbsences', 'suspensions') }}</span></th>
+              </tr></thead>
               <tbody>
-                <tr v-for="item in historiqueAbsences" :key="item.annee">
+                <tr v-for="item in historiqueAbsencesTrie" :key="item.annee">
                   <td>{{ item.annee }}</td>
                   <td>{{ item.vacances }}</td>
                   <td>{{ item.suspensions }}</td>
@@ -598,9 +764,13 @@
               <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
             </select>
             <table class="table table-sm">
-              <thead><tr><th>Travailleur</th><th>Vacances (j)</th><th>Suspensions (j)</th></tr></thead>
+              <thead><tr>
+                <th class="sortable" @click="basculerTri('histAnnee', 'travailleur')">Travailleur <span class="tri-arrow">{{ triIcone('histAnnee', 'travailleur') }}</span></th>
+                <th class="sortable" @click="basculerTri('histAnnee', 'vacances')">Vacances (j) <span class="tri-arrow">{{ triIcone('histAnnee', 'vacances') }}</span></th>
+                <th class="sortable" @click="basculerTri('histAnnee', 'suspensions')">Suspensions (j) <span class="tri-arrow">{{ triIcone('histAnnee', 'suspensions') }}</span></th>
+              </tr></thead>
               <tbody>
-                <tr v-for="item in historiqueAnnee" :key="item.travailleur_id">
+                <tr v-for="item in historiqueAnneeTrie" :key="item.travailleur_id">
                   <td>{{ item.nom }}</td>
                   <td>{{ item.vacances }}</td>
                   <td>{{ item.suspensions }}</td>
@@ -626,7 +796,7 @@ export default {
   name: 'Travailleurs',
   data() {
     return {
-      onglet: ['liste', 'presence', 'avances', 'primes', 'decompte', 'fiche', 'impots', 'historique'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'liste',
+      onglet: ['liste', 'presence', 'avances-salaire', 'prets', 'primes', 'decompte', 'fiche', 'impots', 'historique'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'liste',
       anneeSelectionnee: new Date().getFullYear(),
       anneesDisponibles: getAnneesDisponibles(),
       travailleurs: [],
@@ -638,12 +808,21 @@ export default {
       // Présence
       presenceTableau: [],
       // Avances
-      avancesEnCours: [],
+      avancesMensuelles: [],           // type='mois' → onglet "Avances salaire"
+      avancesLongTerme: [],            // type='annee' → onglet "Prêts"
+      rembsParAvance: {},              // { avanceId: total remboursé }
+      rembsDetailParAvance: {},        // { avanceId: [{ id, mois, montant }] } — pour échéancier
+      paiementsMap: {},                // { 'tr-xxx-2026-06': { date_paiement } } — statut "Payé/En attente"
+      salairesParAvance: {},           // { avanceId: salaire du mois }
+      avanceMensFiltreTravailleur: '',
+      avanceLTFiltreTravailleur: '',
       showEcheancierModal: false,
       echeancier: [],
       avanceActive: null,
       montantAvanceEncours: 0,
       totalEcheancier: 0,
+      showAvanceMoisDetailModal: false,
+      avanceMoisDetail: null,
       // Primes
       primeForm: { mode: 'individuel', travailleur_id: null, moisStr: '', valeur: 0, libelle: '', beneficiaires: [] },
       primes: [],
@@ -685,6 +864,19 @@ export default {
       // Validations des présences
       validationsPresences: [],
       moisPresence: '',
+      // Tri des tableaux : { col, ordre } par table
+      tris: {
+        liste:         { col: 'nom',         ordre: 'asc' },
+        presence:      { col: 'nom',         ordre: 'asc' },
+        avanceSalaire: { col: 'travailleur', ordre: 'asc' },
+        pret:          { col: 'travailleur', ordre: 'asc' },
+        prime:         { col: 'travailleur', ordre: 'asc' },
+        decompte:      { col: 'travailleur', ordre: 'asc' },
+        impots:        { col: 'nom',         ordre: 'asc' },
+        histModifs:    { col: 'date',        ordre: 'desc' },
+        histAbsences:  { col: 'annee',       ordre: 'desc' },
+        histAnnee:     { col: 'travailleur', ordre: 'asc' },
+      },
     };
   },
   computed: {
@@ -752,6 +944,20 @@ export default {
       }
       return grouped;
     },
+    avancesMensuellesFiltrees() {
+      if (!this.avanceMensFiltreTravailleur) return this.avancesMensuelles;
+      return this.avancesMensuelles.filter(a => a.travailleur_id === this.avanceMensFiltreTravailleur);
+    },
+    avancesLongTermeFiltrees() {
+      if (!this.avanceLTFiltreTravailleur) return this.avancesLongTerme;
+      return this.avancesLongTerme.filter(a => a.travailleur_id === this.avanceLTFiltreTravailleur);
+    },
+    totalAvancesMensuelles() {
+      return this.avancesMensuellesFiltrees.reduce((s, a) => s + (a.montant || 0), 0);
+    },
+    totalAvancesLongTerme() {
+      return this.avancesLongTermeFiltrees.reduce((s, a) => s + (a.montant || 0), 0);
+    },
     moisDisponibles() {
         const options = [];
         const aujourdhui = new Date();
@@ -774,6 +980,113 @@ export default {
         }
         return options;
     },
+
+    // ─── Tables triées ───
+    travailleursFiltresTries() {
+      return this.trierLignes(this.travailleursFiltres, 'liste', {
+        nom:         t => t.nom || '',
+        postnom:     t => t.postnom || '',
+        prenom:      t => t.prenom || '',
+        departement: t => t.departement || '',
+        poste:       t => this.getNomPosteTravail(t.poste_travail_id),
+        salaire:     t => t.salaire_net_total || 0,
+        vacances:    t => this.getJoursVacancesRestants(t),
+        actif:       t => t.actif ? 1 : 0,
+      });
+    },
+    presenceTableauParDeptTrie() {
+      const grouped = this.presenceTableauParDept;
+      const out = {};
+      for (const dept in grouped) {
+        out[dept] = this.trierLignes(grouped[dept], 'presence', {
+          nom:        l => l.nom || '',
+          vacances:   l => l.jours_vacances || 0,
+          maladie:    l => l.jours_maladie || 0,
+          suspension: l => l.jours_suspension || 0,
+          motif:      l => l.motif || '',
+        });
+      }
+      return out;
+    },
+    avancesMensuellesTriees() {
+      return this.trierLignes(this.avancesMensuellesFiltrees, 'avanceSalaire', {
+        travailleur: a => this.getNomTravailleur(a.travailleur_id),
+        mois:        a => a.mois_concerne || '',
+        montant:     a => a.montant || 0,
+        salaire:     a => this.salairesParAvance[a.id] || 0,
+        pourcent:    a => {
+          const s = this.salairesParAvance[a.id] || 0;
+          return s ? (a.montant / s) * 100 : 0;
+        },
+      });
+    },
+    avancesLongTermeTriees() {
+      return this.trierLignes(this.avancesLongTermeFiltrees, 'pret', {
+        travailleur: a => this.getNomTravailleur(a.travailleur_id),
+        date:        a => a.date_avance || '',
+        montant:     a => a.montant || 0,
+        rembourse:   a => this.rembsParAvance[a.id] || 0,
+        reste:       a => a.montant - (this.rembsParAvance[a.id] || 0),
+        statut:      a => this.getStatutAvance(a),
+      });
+    },
+    primesTriees() {
+      return this.trierLignes(this.primes, 'prime', {
+        travailleur: p => this.getNomTravailleur(p.travailleur_id),
+        mois:        p => `${p.annee}-${String(p.mois).padStart(2, '0')}`,
+        montant:     p => p.montant || 0,
+        libelle:     p => p.libelle || '',
+        payee:       p => p.payee ? 1 : 0,
+      });
+    },
+    decompteTrie() {
+      return this.trierLignes(this.decompte, 'decompte', {
+        travailleur:    d => d.nom || '',
+        salaire:        d => d.salaire_net || 0,
+        avances:        d => d.avances || 0,
+        remboursements: d => d.remboursements || 0,
+        suspensions:    d => d.montant_suspension || 0,
+        primes:         d => d.primes || 0,
+        net:            d => d.net || 0,
+      });
+    },
+    lignesImpotsTriees() {
+      return this.trierLignes(this.lignesImpots, 'impots', {
+        nom:           l => l.nom || '',
+        salaireNet:    l => l.salaireNetTotal || 0,
+        salaireBrut:   l => l.salaireBrut || 0,
+        brutImposable: l => l.brutImposable || 0,
+        cnssSal:       l => l.cnssSal || 0,
+        cnssPat:       l => l.cnssPat || 0,
+        onem:          l => l.onem || 0,
+        inpp:          l => l.inpp || 0,
+        ipr:           l => l.ipr || 0,
+        totalCharges:  l => l.totalCharges || 0,
+        coutTotal:     l => l.coutTotalEmployeur || 0,
+      });
+    },
+    historiqueTravailleurTrie() {
+      return this.trierLignes(this.historiqueTravailleur, 'histModifs', {
+        date:      h => h.date_modification || '',
+        champ:     h => h.champ || '',
+        ancienne:  h => h.ancien_valeur == null ? '' : String(h.ancien_valeur),
+        nouvelle:  h => h.nouvelle_valeur == null ? '' : String(h.nouvelle_valeur),
+      });
+    },
+    historiqueAbsencesTrie() {
+      return this.trierLignes(this.historiqueAbsences, 'histAbsences', {
+        annee:       a => a.annee || 0,
+        vacances:    a => a.vacances || 0,
+        suspensions: a => a.suspensions || 0,
+      });
+    },
+    historiqueAnneeTrie() {
+      return this.trierLignes(this.historiqueAnnee, 'histAnnee', {
+        travailleur: a => a.nom || '',
+        vacances:    a => a.vacances || 0,
+        suspensions: a => a.suspensions || 0,
+      });
+    },
  
   },
 
@@ -785,7 +1098,7 @@ export default {
       }
       if (newVal === 'decompte') this.chargerDecompte();
       if (newVal === 'presence') this.chargerPresenceTableau();
-      if (newVal === 'avances') this.chargerAvances();
+      if (newVal === 'avances-salaire' || newVal === 'prets') this.chargerAvances();
       if (newVal === 'primes') this.chargerPrimes();
       if (newVal === 'impots') this.chargerImpotsCharges();
       if (newVal === 'historique') {
@@ -839,7 +1152,7 @@ export default {
     if (this.onglet === 'impots') this.chargerImpotsCharges();
     else if (this.onglet === 'decompte') this.chargerDecompte();
     else if (this.onglet === 'presence') this.chargerPresenceTableau();
-    else if (this.onglet === 'avances') this.chargerAvances();
+    else if (this.onglet === 'avances-salaire' || this.onglet === 'prets') this.chargerAvances();
     else if (this.onglet === 'primes') this.chargerPrimes();
     else if (this.onglet === 'fiche') this.genererFichePaie();
     else if (this.onglet === 'historique') {
@@ -983,7 +1296,79 @@ export default {
       return Math.max(0, droit - pris);
     },
     async chargerAvances() {
-      this.avancesEnCours = await db.avances.where('statut').equals('en_cours').toArray();
+      const all = await db.avances.toArray();
+
+      const sortKey = (a) => {
+        const n = this.getNomTravailleur(a.travailleur_id) || a.travailleur_id;
+        const d = a.type === 'mois' ? (a.mois_concerne || '') : (a.date_avance || '');
+        return `${n}|${d}`;
+      };
+
+      this.avancesMensuelles = all.filter(a => a.type === 'mois')
+        .sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+      this.avancesLongTerme = all.filter(a => a.type === 'annee')
+        .sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+
+      // Détail + total des rembs par avance
+      const allRembs = await db.remboursements_avances.toArray();
+      const totals = {};
+      const details = {};
+      for (const r of allRembs) {
+        totals[r.avance_id] = (totals[r.avance_id] || 0) + r.montant_rembourse;
+        if (!details[r.avance_id]) details[r.avance_id] = [];
+        details[r.avance_id].push({
+          id: r.id,
+          mois: r.mois_remboursement,
+          montant: r.montant_rembourse,
+        });
+      }
+      for (const id in details) {
+        details[id].sort((a, b) => a.mois.localeCompare(b.mois));
+      }
+      this.rembsParAvance = totals;
+      this.rembsDetailParAvance = details;
+
+      // Map paiements salaires pour statut "effectif"
+      const paiements = await db.paiements_salaires.toArray();
+      const pMap = {};
+      for (const p of paiements) {
+        pMap[`${p.travailleur_id}-${p.annee}-${String(p.mois).padStart(2, '0')}`] = {
+          date_paiement: p.date_paiement,
+        };
+      }
+      this.paiementsMap = pMap;
+
+      // Salaires du mois pour les avances mensuelles
+      const salaires = {};
+      for (const av of this.avancesMensuelles) {
+        if (!av.mois_concerne) continue;
+        const [y, m] = av.mois_concerne.split('-').map(Number);
+        if (!y || !m) continue;
+        salaires[av.id] = await this.getSalaireMois(av.travailleur_id, y, m);
+      }
+      this.salairesParAvance = salaires;
+    },
+
+    hasPaiement(av) {
+      return !!this.paiementsMap[`${av.travailleur_id}-${av.mois_concerne}`];
+    },
+
+    getStatutAvance(av) {
+      // Statut effectif : ne compte que les rembs dont le salaire du mois est payé
+      const rembs = this.rembsDetailParAvance[av.id] || [];
+      let effectif = 0;
+      for (const r of rembs) {
+        if (this.paiementsMap[`${av.travailleur_id}-${r.mois}`]) {
+          effectif += r.montant;
+        }
+      }
+      return effectif >= av.montant ? 'rembourse' : 'en_cours';
+    },
+
+    getPourcentSalaire(av) {
+      const salaire = this.salairesParAvance[av.id] || 0;
+      if (!salaire) return '-';
+      return ((av.montant / salaire) * 100).toFixed(1);
     },
     async chargerPrimes() {
       this.primes = await db.primes.toArray();
@@ -996,7 +1381,7 @@ export default {
       if (pc) this.paramsConges = pc.valeur;
       const deps = await db.reglages.where('cle').equals('departements').first();
       this.departements = deps ? deps.valeur : [];
-      this.avancesEnCours = await db.avances.where('statut').equals('en_cours').toArray();
+      await this.chargerAvances();
       this.primes = await db.primes.toArray();
       const coord = await db.reglages.where('cle').equals('coordonnees').first();
       this.coordonneesEntreprise = coord ? coord.valeur : { nom: '', adresse: '', telephone: '', email: '', logo: '' };
@@ -1303,53 +1688,135 @@ export default {
       alert(`Présences de ${departement} déverrouillées pour correction.`);
     },
     // Avances
-    ouvrirEcheancierAvance(av) {
-        this.avanceActive = av;
-        this.montantAvanceEncours = av.montant;
-        const now = new Date();
-        const moisList = [];
-        for (let i = 0; i < 12; i++) {
-            const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-            moisList.push(d.toISOString().slice(0,7));
+    async ouvrirEcheancierAvance(av) {
+      this.avanceActive = av;
+      this.montantAvanceEncours = av.montant;
+
+      const rembs = await db.remboursements_avances.where('avance_id').equals(av.id).toArray();
+      const rembsByMonth = {};
+      for (const r of rembs) rembsByMonth[r.mois_remboursement] = r;
+
+      // Prêt soldé = total rembs effectifs (mois payés) >= montant
+      let effectif = 0;
+      for (const r of rembs) {
+        if (this.paiementsMap[`${av.travailleur_id}-${r.mois_remboursement}`]) {
+          effectif += r.montant_rembourse;
         }
-        db.remboursements_avances.where('avance_id').equals(av.id).toArray().then(ech => {
-            const mapEch = {};
-            ech.forEach(e => { mapEch[e.mois_remboursement] = e.montant_rembourse; });
-            this.echeancier = moisList.map(mois => ({
-            mois,
-            montant: this.formatMontant(mapEch[mois] || 0, 'CDF')
-            }));
-            this.calculerTotalEcheancier();
-            this.showEcheancierModal = true;
-        });
+      }
+      const isSolde = effectif >= av.montant;
+
+      // Fenêtre de mois modifiables
+      const now = new Date();
+      const yNow = now.getFullYear();
+      const mNow = now.getMonth();
+      const moisCourant = new Date(yNow, mNow, 1);
+      const finAnnee = new Date(yNow, 11, 1);
+      const troisMois = new Date(yNow, mNow + 2, 1);
+      const limiteHaute = finAnnee > troisMois ? finAnnee : troisMois;
+
+      // Bornes de la grille
+      const start = new Date(av.date_avance);
+      let endLimit = limiteHaute;
+
+      if (isSolde) {
+        // Prêt soldé : afficher jusqu'au dernier remb
+        if (rembs.length) {
+          const lastRemb = rembs.reduce((max, r) => r.mois_remboursement > max ? r.mois_remboursement : max, '');
+          const [ly, lm] = lastRemb.split('-').map(Number);
+          endLimit = new Date(ly, lm - 1, 1);
+        } else {
+          endLimit = start;
+        }
+      } else if (rembs.length) {
+        const lastRemb = rembs.reduce((max, r) => r.mois_remboursement > max ? r.mois_remboursement : max, '');
+        const [ly, lm] = lastRemb.split('-').map(Number);
+        const lastRembDate = new Date(ly, lm - 1, 1);
+        if (lastRembDate > endLimit) endLimit = lastRembDate;
+      }
+
+      // Grille de mois (sans toISOString → pas de décalage UTC)
+      const months = [];
+      let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+      while (cur <= endLimit) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, '0');
+        months.push(`${y}-${m}`);
+        cur.setMonth(cur.getMonth() + 1);
+      }
+
+      this.echeancier = months.map(mois => {
+        const [y, mo] = mois.split('-').map(Number);
+        const existing = rembsByMonth[mois];
+        const salairePaye = !!this.paiementsMap[`${av.travailleur_id}-${y}-${String(mo).padStart(2, '0')}`];
+        const moisDate = new Date(y, mo - 1, 1);
+
+        const estModifiable = !isSolde
+          && moisDate >= moisCourant
+          && moisDate <= limiteHaute
+          && !salairePaye;
+
+        return {
+          mois,
+          montant: existing ? this.formatMontant(existing.montant_rembourse, 'CDF') : '',
+          rembId: existing?.id || null,
+          locked: !estModifiable,
+        };
+      });
+
+      this.calculerTotalEcheancier();
+      this.showEcheancierModal = true;
+    },
+
+    async sauvegarderEcheancier() {
+      const avanceId = this.avanceActive.id;
+
+      // Sauvegarde uniquement les mois déverrouillés
+      for (const row of this.echeancier) {
+        if (row.locked) continue;
+        const montant = this.parseMontant(row.montant);
+
+        if (row.rembId) {
+          if (montant > 0) {
+            await db.remboursements_avances.update(row.rembId, { montant_rembourse: montant });
+          } else {
+            await db.remboursements_avances.delete(row.rembId);
+          }
+        } else if (montant > 0) {
+          await db.remboursements_avances.add({
+            id: `remb-${avanceId}-${row.mois}`,
+            avance_id: avanceId,
+            mois_remboursement: row.mois,
+            montant_rembourse: montant,
+          });
+        }
+      }
+
+      // Validation total = montant avance
+      const all = await db.remboursements_avances.where('avance_id').equals(avanceId).toArray();
+      const total = all.reduce((s, r) => s + r.montant_rembourse, 0);
+      if (Math.abs(total - this.montantAvanceEncours) > 0.01) {
+        alert(`⚠️ Total échéancier (${this.formatMontant(total, 'CDF')} CDF) ≠ montant avance (${this.formatMontant(this.montantAvanceEncours, 'CDF')} CDF).\n\nAjustez les mois non verrouillés.`);
+        return;
+      }
+
+      alert('Échéancier mis à jour');
+      this.showEcheancierModal = false;
+      await this.chargerAvances();
+    },
+
+    voirDetailAvanceMois(av) {
+      this.avanceMoisDetail = {
+        travailleur_id: av.travailleur_id,
+        mois_concerne: av.mois_concerne,
+        montant_total: av.montant,
+        details: av.details || [],
+      };
+      this.showAvanceMoisDetailModal = true;
     },
     calculerTotalEcheancier() {
       this.totalEcheancier = this.echeancier.reduce((sum, e) => sum + this.parseMontant(e.montant), 0);
     },
     parseMontant(val) { return val ? parseFloat(val.toString().replace(/'/g, '').replace(/,/g, '.')) : 0; },
-    async sauvegarderEcheancier() {
-        const total = this.totalEcheancier;
-        const attendu = this.montantAvanceEncours;
-        if (Math.abs(total - attendu) > 0.01) {
-            alert(`Le total de l'échéancier (${this.formatMontant(total, 'CDF')}) ne correspond pas au montant de l'avance (${this.formatMontant(attendu, 'CDF')}).`);
-            return;
-        }
-        const avanceId = this.avanceActive.id;
-        await db.remboursements_avances.where('avance_id').equals(avanceId).delete();
-        for (let e of this.echeancier) {
-            const montant = this.parseMontant(e.montant);
-            if (montant > 0) {
-            await db.remboursements_avances.add({
-                id: crypto.randomUUID(),
-                avance_id: avanceId,
-                mois_remboursement: e.mois,
-                montant_rembourse: montant
-            });
-            }
-        }
-        alert('Échéancier mis à jour');
-        this.showEcheancierModal = false;
-    },
     // Primes
     async attribuerPrimes() {
       if (!this.primeForm.moisStr) return alert('Sélectionnez un mois');
@@ -1754,6 +2221,66 @@ export default {
       });
     },
     changerAnnee() { this.chargerPresenceTableau(); },
+
+    // ─── Tri générique ───
+    basculerTri(tableKey, col) {
+      const cur = this.tris[tableKey];
+      if (!cur) return;
+      if (cur.col === col) {
+        cur.ordre = cur.ordre === 'asc' ? 'desc' : 'asc';
+      } else {
+        cur.col = col;
+        cur.ordre = 'asc';
+      }
+    },
+    triIcone(tableKey, col) {
+      const cur = this.tris[tableKey];
+      if (!cur || cur.col !== col) return '⇅';
+      return cur.ordre === 'asc' ? '▲' : '▼';
+    },
+    trierLignes(rows, tableKey, extracteurs) {
+      const cur = this.tris[tableKey];
+      if (!cur) return rows;
+      const extract = extracteurs[cur.col];
+      if (!extract) return rows;
+      const factor = cur.ordre === 'asc' ? 1 : -1;
+      return [...rows].sort((a, b) => {
+        const va = extract(a);
+        const vb = extract(b);
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * factor;
+        return String(va).localeCompare(String(vb), 'fr') * factor;
+      });
+    },
   }
 };
 </script>
+<style scoped>
+.sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.sortable:hover {
+  background: #f0f4f8;
+}
+.tri-arrow {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.72em;
+  opacity: 0.45;
+  vertical-align: middle;
+}
+.sortable:hover .tri-arrow { opacity: 0.8; }
+
+/* ── Flèches des menus déroulants : ne pas chevaucher la valeur ── */
+.form-select {
+  padding-right: 2.5rem !important;
+  background-position: right 0.75rem center !important;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+</style>
