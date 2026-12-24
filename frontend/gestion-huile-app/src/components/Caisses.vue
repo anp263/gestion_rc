@@ -874,6 +874,7 @@ export default {
       permissionsCache: {},
       postesSysteme: [
         'Solde initial',
+        'Report solde',
         'Annulation écriture antérieure',
         'Ajustement clôture',
         'Récupération sur justification',
@@ -1267,6 +1268,7 @@ export default {
       'paiementSalaires.type': 'calculerSoldeEstime'
     },
   async mounted() {
+      window.__db = db;   // ⬅️ diagnostic temporaire — à retirer ensuite
       await this.chargerDonnees();
       await this.mettreAJourDroits();
       await this.restaurerDernieresSelections();
@@ -1485,8 +1487,7 @@ export default {
         } else if (this.sousCaisses.length) {
           this.sousCaisseActiveId = this.sousCaisses[0].id;
         }
-        await this.chargerSemainesParCaisse();
-        this.semaineCouranteId = this.semaines.length > 0 ? this.semaines[0].id : null;
+        await this.ensureOpenWeek();
       }
       this.chargementEnCours = false;
     },
@@ -1499,6 +1500,84 @@ export default {
       if (!this.caisseActiveId) return;
       const sem = await db.semaines_caisse.where('caisseId').equals(this.caisseActiveId).toArray();
       this.semaines = sem.sort((a, b) => new Date(b.dateDebut) - new Date(a.dateDebut));
+    },
+    async ensureOpenWeek() {
+      if (!this.caisseActiveId) { this.semaineCouranteId = null; return null; }
+      await this.chargerSemainesParCaisse();
+
+      // 1. Une semaine ouverte existe → la sélectionner
+      const ouverte = this.semaines.find(s => !s.estCloturee);
+      if (ouverte) {
+        this.semaineCouranteId = ouverte.id;
+        return ouverte;
+      }
+
+      // 2. Aucune semaine ouverte → créer/rouvrir pour la semaine courante (lundi de cette semaine)
+      const maintenant = new Date();
+      const jour = maintenant.getDay();
+      const diffLundi = jour === 0 ? 6 : jour - 1;
+      const lundi = new Date(maintenant);
+      lundi.setDate(maintenant.getDate() - diffLundi);
+      const dateDebutStr = lundi.toISOString().slice(0, 10);
+      const dim = new Date(lundi);
+      dim.setDate(lundi.getDate() + 6);
+      const dateFinStr = dim.toISOString().slice(0, 10);
+
+      // Si cette semaine existe déjà mais est clôturée → la rouvrir
+      const existante = this.semaines.find(s => s.dateDebut === dateDebutStr);
+      if (existante) {
+        if (existante.estCloturee) {
+          await apiService.modifier('semaines_caisse', existante.id, {
+            estCloturee: false,
+            dateCloture: null,
+            commentaireCloture: null
+          });
+          await this.chargerSemainesParCaisse();
+        }
+        this.semaineCouranteId = existante.id;
+        return this.semaineCourante;
+      }
+
+      // Sinon créer la semaine courante en reportant le solde de la dernière clôturée
+      const derniere = this.semaines[0];
+      let soldeOuvertureUSD = 0;
+      let soldeOuvertureCDF = 0;
+      if (derniere) {
+        const clotureOk = derniere.soldeClotureUSD != null && derniere.soldeClotureCDF != null
+          && (derniere.soldeClotureUSD !== 0 || derniere.soldeClotureCDF !== 0);
+        if (clotureOk) {
+          soldeOuvertureUSD = derniere.soldeClotureUSD;
+          soldeOuvertureCDF = derniere.soldeClotureCDF;
+        } else {
+          // Fallback : calculer depuis les mouvements de la dernière semaine
+          const mvts = await db.mouvementsCaisse.where('semaineId').equals(derniere.id).toArray();
+          for (const m of mvts) {
+            if (m.annule || m.remplaceParCorrection) continue;
+            const sens = m.type === 'entree' ? 1 : (m.type === 'sortie' ? -1 : 0);
+            if (!sens) continue;
+            if (m.devise === 'USD') soldeOuvertureUSD += sens * m.montant;
+            else if (m.devise === 'CDF') soldeOuvertureCDF += sens * m.montant;
+          }
+        }
+      }
+
+      const newSemaine = {
+        id: crypto.randomUUID(),
+        caisseId: this.caisseActiveId,
+        dateDebut: dateDebutStr,
+        dateFin: dateFinStr,
+        soldeOuvertureUSD,
+        soldeOuvertureCDF,
+        soldeClotureUSD: 0,
+        soldeClotureCDF: 0,
+        estCloturee: false,
+        dateCloture: null,
+        commentaireCloture: ''
+      };
+      await db.semaines_caisse.add(newSemaine);
+      await this.chargerSemainesParCaisse();
+      this.semaineCouranteId = newSemaine.id;
+      return newSemaine;
     },
     async nettoyerAnciennesSemaines() {
       const toutes = await db.semaines_caisse.where('caisseId').equals(this.caisseActiveId).toArray();
@@ -1536,8 +1615,7 @@ export default {
         }
       }
       
-      const sorted = [...this.semaines].sort((a, b) => new Date(b.dateDebut) - new Date(a.dateDebut));
-      this.semaineCouranteId = sorted[0]?.id;
+      await this.ensureOpenWeek();
       
       const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
       const storedSousCaisseId = localStorage.getItem(`${this.lastSousCaisseKey}_${user.id}_${this.caisseActiveId}`);
@@ -2327,17 +2405,30 @@ export default {
       if (this.changeForm.date > aujourdhuiISO()) {
         return alert('Impossible de créer un change avec une date future.');
       }
+      if (this.semaineCourante && this.semaineCourante.estCloturee) {
+        return alert('Cette semaine est clôturée, vous ne pouvez plus effectuer de change.');
+      }
       const montantSource = this.parseMontant(this.changeForm.montantSource);
       const taux = this.parseMontant(this.changeForm.taux);
+      if (!taux || taux <= 0) {
+        return alert('Taux de change invalide.');
+      }
+      if (!montantSource || montantSource <= 0) {
+        return alert('Montant source invalide.');
+      }
       if (!this.verifierSoldeSuffisant(montantSource, this.changeForm.date)) {
         alert('Solde insuffisant dans la caisse source.');
         return;
       }
-      const source = this.sousCaisses.find(sc => sc.id === this.sousCaisseActiveId);
+      const source = this.sousCaisses.find(sc => sc.id === this.changeForm.sousCaisseSource);
       const dest = this.sousCaisses.find(sc => sc.id === this.changeForm.sousCaisseDestination);
       if (!source || !dest) return;
       if (source.devise === dest.devise) {
         alert('Les devises doivent être différentes pour un change. Utilisez le transfert.');
+        return;
+      }
+      if (dest.caisseId !== source.caisseId) {
+        alert('Le change doit se faire entre deux sous-caisses de la même caisse.');
         return;
       }
 
@@ -3508,3 +3599,20 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+/* Fait défiler les tableaux de mouvements indépendamment (hauteur max 70vh) */
+.table-responsive {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* En-têtes de tableaux fixes lors du défilement */
+.table-responsive thead th {
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 2;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .1);
+}
+</style>

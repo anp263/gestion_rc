@@ -21,219 +21,146 @@
                 <a class="nav-link" :class="{ active: onglet === 'tresorerie' }" href="#"
                     @click.prevent="onglet = 'tresorerie'">� Trésorerie</a>
             </li>
+
             <li class="nav-item">
-                <a class="nav-link" :class="{ active: onglet === 'budget' }" href="#"
-                    @click.prevent="onglet = 'budget'">� Saisie budget</a>
+                <a class="nav-link" :class="{ active: onglet === 'manuel' }" href="#"
+                    @click.prevent="onglet = 'manuel'">📝 Écritures manuelles</a>
             </li>
         </ul>
 
-        <!-- ==================== ONGLET SAISIE DU BUDGET ==================== -->
-        <div v-show="onglet === 'budget'" class="mt-3">
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <div class="card border-success">
-                        <div class="card-body py-2">
-                            <small class="text-muted">Total revenus prévus</small>
-                            <h4 class="text-success mb-0 kpi-montant">{{ formatMontant(totalRevenusAffichage, deviseAffichage) }} {{ deviseAffichage }}</h4>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card border-warning">
-                        <div class="card-body py-2">
-                            <small class="text-muted">Total dépenses prévues</small>
-                            <h4 class="text-warning mb-0 kpi-montant">{{ formatMontant(totalDepensesAffichage, deviseAffichage) }} {{ deviseAffichage }}</h4>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card" :class="soldeTotalAffichage >= 0 ? 'border-success' : 'border-danger'">
-                        <div class="card-body py-2">
-                            <small class="text-muted">Variation de trésorerie</small>
-                            <h4 class="mb-0 kpi-montant" :class="soldeTotalAffichage >= 0 ? 'text-success' : 'text-danger'">
-                                {{ formatMontant(soldeTotalAffichage, deviseAffichage) }} {{ deviseAffichage }}
-                            </h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
-                    <span>
-                        <i class="bi bi-pencil-square"></i> Budget annuel {{ anneeBudget }}
-                        <span v-if="versionBudgetEditee" class="badge bg-primary ms-2">
-                            {{ versionBudgetEditee.nom }} {{ versionBudgetEditee.estBase ? '⭐' : '' }}
-                        </span>
-                    </span>
-                    <div class="d-flex gap-2 align-items-center">
-                        <select v-model="anneeBudget" class="form-select form-select-sm w-auto">
-                            <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
-                        </select>
-                        <button class="btn btn-sm btn-light" @click="sauvegarderBudget" title="Enregistrer">
-                            <i class="bi bi-save"></i> Enregistrer
-                        </button>
-                        <button class="btn btn-sm btn-light" @click="chargerHistorique" title="Historique">
-                            <i class="bi bi-clock-history"></i>
-                        </button>
-                        <div class="btn-group btn-group-sm" role="group">
-                            <button class="btn btn-light" @click="exporterTableau('budget-table-wrapper', 'budget_annuel')" title="Exporter en PNG">
-                                <i class="bi bi-file-earmark-image"></i>
-                            </button>
-                            <button class="btn btn-light" @click="exporterTableauCSV('budget-table-wrapper', 'budget_annuel')" title="Exporter en CSV">
-                                <i class="bi bi-filetype-csv"></i>
-                            </button>
-                        </div>
-                    </div>
+        <!-- ==================== ONGLET ÉCRITURES MANUELLES ==================== -->
+        <div v-show="onglet === 'manuel'" class="mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="mb-0"><i class="bi bi-journal-text"></i> Écritures manuelles ({{ anneeSuivi }})</h5>
+                    <select v-model="anneeSuivi" class="form-select form-select-sm w-auto">
+                        <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
+                    </select>
+                    <span class="badge bg-secondary">{{ ecrituresManuellesAnnee.length }} écriture(s)</span>
                 </div>
+                <button class="btn btn-success btn-sm" @click="ouvrirModalEcritureManuelle()">
+                    <i class="bi bi-plus-circle"></i> Nouvelle écriture
+                </button>
+            </div>
+            <div class="alert alert-info py-2 small">
+                <i class="bi bi-info-circle"></i>
+                Les écritures manuelles n'impactent <strong>aucune caisse</strong>. Elles sont directement validées et intégrées aux rapports financiers.
+            </div>
+            <div class="card">
                 <div class="card-body p-0">
-                    <div class="budget-table-wrapper" ref="budgetTableWrapper" id="budget-table-wrapper">
-                        <table class="table budget-input-table">
-                            <thead>
-                                <tr class="header-row">
-                                    <th class="col-poste">Poste</th>
-                                    <th class="col-total text-center">Total</th>
-                                    <th v-for="m in 12" :key="m" class="text-center col-mois">{{ moisNoms[m-1] }}</th>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Poste</th>
+                                    <th>Désignation</th>
+                                    <th class="text-end">Montant</th>
+                                    <th>Devise</th>
+                                    <th>Sous-budget</th>
+                                    <th>Justificatif</th>
+                                    <th style="width: 100px;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr class="row-taux">
-                                    <td class="col-poste fw-bold"><i class="bi bi-currency-exchange"></i> Taux USD → CDF</td>
-                                    <td class="col-total text-center text-muted">—</td>
-                                    <td v-for="m in 12" :key="m" class="col-mois">
-                                        <input type="text" class="form-control form-control-sm text-end"
-                                            :value="formatMontant(tauxMensuels[m-1], 'CDF')"
-                                            @focus="$event.target.select()"
-                                            @blur="updateTauxValue(m-1, $event.target.value)">
+                                <tr v-for="e in ecrituresManuellesAnnee" :key="e.id">
+                                    <td>{{ formatDate(e.date) }}</td>
+                                    <td>
+                                        <span class="badge" :class="e.type === 'entree' ? 'bg-success' : 'bg-danger'">
+                                            {{ e.type === 'entree' ? 'Entrée' : 'Sortie' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ e.posteBudgetaire || '-' }}</td>
+                                    <td>{{ e.designation || '-' }}</td>
+                                    <td class="text-end">{{ formatMontant(e.montant, e.devise) }}</td>
+                                    <td>{{ e.devise }}</td>
+                                    <td>
+                                        <span v-if="e.sousBudgetId" class="badge bg-primary">{{ (sousBudgets.find(sb => sb.id === e.sousBudgetId) || {}).nom || '?' }}</span>
+                                        <span v-else class="text-muted small">Non attribué</span>
+                                    </td>
+                                    <td>{{ e.justificatif || '-' }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" @click="ouvrirModalEcritureManuelle(e)" title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" @click="supprimerEcritureManuelle(e.id)" title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </td>
                                 </tr>
-                                <tr class="section-header section-depenses">
-                                    <td colspan="14">
-                                        <i class="bi bi-cart-dash"></i> DÉPENSES
-                                    </td>
-                                </tr>
-                                <tr v-for="poste in postesDepenses" :key="poste.id" class="row-poste">
-                                    <td class="fw-bold col-poste"><i class="bi bi-dot text-warning"></i>{{ poste.nom }}</td>
-                                    <td class="text-end fw-bold col-total bg-light">{{ formatBudgetMontant(totalParPosteAffichage[poste.id], deviseAffichage) }}</td>
-                                    <td v-for="m in 12" :key="m" class="col-mois">
-                                        <input type="text" class="form-control form-control-sm text-end"
-                                            :data-poste-id="poste.id"
-                                            :data-mois="m-1"
-                                            @focus="$event.target.select()"
-                                            @input="onCellInput(poste.id, m-1, $event)"
-                                            @blur="onCellBlur(poste.id, m-1, $event)"
-                                            @keydown.enter.prevent="onCellBlur(poste.id, m-1, $event)">
-                                    </td>
-                                </tr>
-                                <tr class="total-row total-depenses">
-                                    <td class="col-poste fw-bold">TOTAL DÉPENSES</td>
-                                    <td class="col-total text-end fw-bold">{{ formatBudgetMontant(totalDepensesAffichage, deviseAffichage) }}</td>
-                                    <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois">{{ formatBudgetMontant(totalDepensesMoisAffichage[m-1], deviseAffichage) }}</td>
-                                </tr>
-
-                                <tr class="section-header section-revenus">
-                                    <td colspan="14">
-                                        <i class="bi bi-cart-plus"></i> REVENUS
-                                    </td>
-                                </tr>
-                                <tr v-for="poste in postesRevenus" :key="poste.id" class="row-poste">
-                                    <td class="fw-bold col-poste"><i class="bi bi-dot text-success"></i>{{ poste.nom }}</td>
-                                    <td class="text-end fw-bold col-total bg-light">{{ formatBudgetMontant(totalParPosteAffichage[poste.id], deviseAffichage) }}</td>
-                                    <td v-for="m in 12" :key="m" class="col-mois">
-                                        <input type="text" class="form-control form-control-sm text-end"
-                                            :data-poste-id="poste.id"
-                                            :data-mois="m-1"
-                                            @focus="$event.target.select()"
-                                            @input="onCellInput(poste.id, m-1, $event)"
-                                            @blur="onCellBlur(poste.id, m-1, $event)"
-                                            @keydown.enter.prevent="onCellBlur(poste.id, m-1, $event)">
-                                    </td>
-                                </tr>
-                                <tr class="total-row total-revenus">
-                                    <td class="col-poste fw-bold">TOTAL REVENUS</td>
-                                    <td class="col-total text-end fw-bold">{{ formatBudgetMontant(totalRevenusAffichage, deviseAffichage) }}</td>
-                                    <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois">{{ formatBudgetMontant(totalRevenusMoisAffichage[m-1], deviseAffichage) }}</td>
-                                </tr>
-                                <tr class="total-row total-variation">
-                                    <td class="col-poste fw-bold">VARIATION TRÉSORERIE</td>
-                                    <td class="col-total text-end fw-bold" :class="soldeTotalAffichage >= 0 ? 'text-success' : 'text-danger'">{{ formatBudgetMontant(soldeTotalAffichage, deviseAffichage) }}</td>
-                                    <td v-for="m in 12" :key="m" class="text-end fw-bold col-mois"
-                                        :class="soldeMoisAffichage[m-1] >= 0 ? 'text-success' : 'text-danger'">
-                                        {{ formatBudgetMontant(soldeMoisAffichage[m-1], deviseAffichage) }}
-                                    </td>
+                                <tr v-if="ecrituresManuellesAnnee.length === 0">
+                                    <td colspan="9" class="text-center text-muted py-4">Aucune écriture manuelle pour {{ anneeSuivi }}.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
-
-            <div v-if="showHistorique" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
+            <!-- Modal Écriture manuelle -->
+            <div v-if="showModalEcritureManuelle" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Historique des versions ({{ anneeBudget }})</h5>
-                            <button type="button" class="btn-close" @click="showHistorique = false"></button>
+                            <h5 class="modal-title">{{ ecritureManuelleEnEdition ? 'Modifier' : 'Nouvelle' }} écriture manuelle</h5>
+                            <button type="button" class="btn-close" @click="showModalEcritureManuelle = false"></button>
                         </div>
                         <div class="modal-body">
-                            <p class="text-muted small">
-                                Chaque sauvegarde crée une nouvelle version. La version marquée ⭐ est utilisée par défaut pour les calculs (modifiable dans les onglets Suivi et Trésorerie).
-                                Restaurer copie les données dans le tableau actuel <strong>en mémoire uniquement</strong> ; n'oubliez pas de cliquer sur 💾 Enregistrer pour valider.
-                            </p>
-                            <table class="table table-sm">
-                                <thead>
-                                    <tr><th>Version</th><th>Date</th><th>Utilisateur</th><th>Actions</th></tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="v in versions" :key="v.version"
-                                        :class="v.estBase ? 'table-success' : ''">
-                                        <td>
-                                            {{ v.nom }}
-                                            <span v-if="v.estBase" class="badge bg-success ms-1">⭐ Base</span>
-                                            <span v-else class="badge bg-secondary ms-1">V{{ v.version }}</span>
-                                        </td>
-                                        <td>{{ formatDate(v.date_creation) }}</td>
-                                        <td>{{ v.utilisateur_nom || '-' }}</td>
-                                        <td>
-                                            <button class="btn btn-sm btn-primary me-1" @click="restaurerVersion(v)">
-                                                <i class="bi bi-arrow-counterclockwise"></i> Restaurer
-                                            </button>
-                                            <button class="btn btn-sm btn-danger" @click="supprimerVersion(v)" title="Supprimer">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-                        <!-- Modal Enregistrement Budget -->
-            <div v-if="showSaveModal" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Enregistrer le budget</h5>
-                            <button type="button" class="btn-close" @click="showSaveModal = false"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                <label>Nom du budget (optionnel)</label>
-                                <input type="text" class="form-control" v-model="saveForm.nom" placeholder="Ex: Budget initial, Révision...">
-                            </div>
-                            <div class="mb-3">
-                                <label>Date</label>
-                                <input type="date" class="form-control" v-model="saveForm.date">
-                            </div>
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="checkbox" id="chkBaseSave" v-model="saveForm.estBase">
-                                <label class="form-check-label" for="chkBaseSave">Définir comme budget de base (⭐)</label>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Date *</label>
+                                    <input type="date" class="form-control" v-model="ecritureManuelleForm.date" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Type *</label>
+                                    <select class="form-select" v-model="ecritureManuelleForm.type">
+                                        <option value="entree">Entrée</option>
+                                        <option value="sortie">Sortie</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Devise *</label>
+                                    <select class="form-select" v-model="ecritureManuelleForm.devise">
+                                        <option value="CDF">CDF</option>
+                                        <option value="USD">USD</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Poste budgétaire *</label>
+                                    <select class="form-select" v-model="ecritureManuelleForm.posteBudgetaire" @change="autoFillSousBudgetManuelle" required>
+                                        <option value="">-- Sélectionner --</option>
+                                        <option v-for="p in postesBudgetaires.filter(p => p.type === ecritureManuelleForm.type && p.actif && !p.systeme || (p.nom && p.nom.startsWith('Salaire - ') && p.type === ecritureManuelleForm.type))" :key="p.id" :value="p.nom">{{ p.nom }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Sous-budget</label>
+                                    <select class="form-select" v-model="ecritureManuelleForm.sousBudgetId">
+                                        <option value="">-- Non attribué --</option>
+                                        <option v-for="sb in sousBudgetsActifs" :key="sb.id" :value="sb.id">{{ sb.nom }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Désignation *</label>
+                                    <input type="text" class="form-control" v-model="ecritureManuelleForm.designation" placeholder="ex: Amortissement camion" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Montant *</label>
+                                    <input type="number" step="0.01" class="form-control" v-model.number="ecritureManuelleForm.montant" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Justificatif</label>
+                                    <input type="text" class="form-control" v-model="ecritureManuelleForm.justificatif" placeholder="N° pièce, référence...">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Commentaire</label>
+                                    <input type="text" class="form-control" v-model="ecritureManuelleForm.commentaire">
+                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button class="btn btn-secondary" @click="showSaveModal = false">Annuler</button>
-                            <button class="btn btn-primary" @click="confirmerSauvegarde">Enregistrer</button>
+                            <button class="btn btn-secondary" @click="showModalEcritureManuelle = false">Annuler</button>
+                            <button class="btn btn-primary" @click="enregistrerEcritureManuelle">Enregistrer</button>
                         </div>
                     </div>
                 </div>
@@ -264,6 +191,11 @@
                         <small v-else-if="vueKPI === 'cumul'">Cumul jusqu'à : {{ moisNomsComplets[moisKPI] }}</small>
                         <small v-else>Total annuel</small>
                     </span>
+                    <select v-model="sousBudgetSuiviId" class="form-select form-select-sm w-auto ms-2" title="Filtrer par sous-budget">
+                        <option value="">Tous les budgets</option>
+                        <option value="non_attribue">Non attribué</option>
+                        <option v-for="sb in sousBudgetsActifs" :key="sb.id" :value="sb.id">{{ sb.nom }}</option>
+                    </select>
                 </div>
                 <div class="d-flex gap-2 align-items-center">
                     <select v-model="anneeSuivi" class="form-select form-select-sm w-auto">
@@ -295,7 +227,7 @@
                                 <div>
                                     <h6 class="text-muted mb-2">
                                         CA réalisé / prévu
-                                        <span class="badge bg-secondary ms-1">{{ vueKPILabel }}</span>
+                                        <span class="badge bg-secondary ms-1">{{ vueKPIFullLabel }}</span>
                                     </h6>
                                     <h3 class="mb-1">{{ formatMontant(kpiRevenusRealise, deviseAffichage) }}</h3>
                                     <small class="text-muted">sur {{ formatMontant(kpiRevenusPrevu, deviseAffichage) }}</small>
@@ -317,7 +249,7 @@
                                 <div>
                                     <h6 class="text-muted mb-2">
                                         Dépenses réalisées / prévues
-                                        <span class="badge bg-secondary ms-1">{{ vueKPILabel }}</span>
+                                        <span class="badge bg-secondary ms-1">{{ vueKPIFullLabel }}</span>
                                     </h6>
                                     <h3 class="mb-1">{{ formatMontant(kpiDepensesRealise, deviseAffichage) }}</h3>
                                     <small class="text-muted">sur {{ formatMontant(kpiDepensesPrevu, deviseAffichage) }}</small>
@@ -339,7 +271,7 @@
                                 <div>
                                     <h6 class="text-muted mb-2">
                                         Variation de trésorerie
-                                        <span class="badge bg-secondary ms-1">{{ vueKPILabel }}</span>
+                                        <span class="badge bg-secondary ms-1">{{ vueKPIFullLabel }}</span>
                                     </h6>
                                     <h3 class="mb-1" :class="kpiVariation >= 0 ? 'text-success' : 'text-danger'">
                                         {{ formatMontant(kpiVariation, deviseAffichage) }}
@@ -359,7 +291,7 @@
                                 <div>
                                     <h6 class="text-muted mb-2">
                                         Postes en dépassement
-                                        <span class="badge bg-secondary ms-1">{{ vueKPILabel }}</span>
+                                        <span class="badge bg-secondary ms-1">{{ vueKPIFullLabel }}</span>
                                     </h6>
                                     <h3 class="mb-1" :class="kpiPostesEnDepassement.length > 0 ? 'text-danger' : 'text-success'">
                                         {{ kpiPostesEnDepassement.length }}
@@ -618,6 +550,7 @@
                                         <th @click="triMouvementsPoste('montant')" style="cursor: pointer; width: 130px; text-align: right;">Montant d'origine</th>
                                         <th style="width: 100px; text-align: right;">Taux de change</th>
                                         <th style="width: 140px; text-align: right;" class="bg-primary text-white">Montant {{ deviseAffichage }}</th>
+                                        <th style="width: 90px;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -637,6 +570,11 @@
                                         <td class="text-end fw-bold text-primary">
                                             {{ deviseAffichage === 'CDF' ? formatMontant(m.montantCDF, 'CDF') : formatMontant(m.montantUSD, 'USD') }}
                                         </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-warning" @click="ouvrirModalReclassement(m)" title="Reclasser (poste + sous-budget)">
+                                                <i class="bi bi-arrow-left-right"></i>
+                                            </button>
+                                        </td>
                                     </tr>
                                     <tr v-if="mouvementsPosteFiltresTries.length === 0">
                                         <td colspan="8" class="text-center text-muted py-3">Aucun mouvement</td>
@@ -647,6 +585,47 @@
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-secondary" @click="fermerMouvementsPoste">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Reclassement -->
+        <div v-if="showModalReclassement" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reclasser le mouvement</h5>
+                        <button type="button" class="btn-close" @click="showModalReclassement = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info py-2 small">
+                            <i class="bi bi-info-circle"></i>
+                            Le flux de trésorerie (montant, date, type, caisse) n'est <strong>pas modifié</strong>. Seuls le poste budgétaire et le sous-budget changent.
+                        </div>
+                        <div v-if="reclassementForm.source !== 'banque'" class="mb-3">
+                            <label class="form-label">Poste budgétaire</label>
+                            <select class="form-select" v-model="reclassementForm.posteBudgetaire">
+                                <option v-for="p in postesBudgetaires" :key="p.id" :value="p.nom">{{ p.nom }}</option>
+                            </select>
+                        </div>
+                        <div v-else class="mb-3">
+                            <label class="form-label">Poste budgétaire</label>
+                            <select class="form-select" v-model="reclassementForm.posteId">
+                                <option v-for="p in postesBudgetaires" :key="p.id" :value="p.id">{{ p.nom }}</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Sous-budget</label>
+                            <select class="form-select" v-model="reclassementForm.sousBudgetId">
+                                <option value="">-- Non attribué --</option>
+                                <option v-for="sb in sousBudgetsActifs" :key="sb.id" :value="sb.id">{{ sb.nom }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" @click="showModalReclassement = false">Annuler</button>
+                        <button class="btn btn-primary" @click="enregistrerReclassement">Enregistrer</button>
                     </div>
                 </div>
             </div>
@@ -841,7 +820,7 @@ export default {
     data() {
         const maintenant = new Date();
         return {
-            onglet: ['suivi', 'budget', 'tresorerie'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'suivi',
+            onglet: ['suivi', 'tresorerie'].includes(this.$route?.query?.tab) ? this.$route.query.tab : 'suivi',
             deviseAffichage: 'CDF',
             anneesDisponibles: [2024, 2025, 2026, 2027, 2028, 2029, 2030],
             anneeBudget: maintenant.getFullYear(),
@@ -851,6 +830,17 @@ export default {
             moisNomsComplets: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
             postesBudgetaires: [],
             budgetData: {},
+            ecrituresManuelles: [],
+            showModalEcritureManuelle: false,
+            ecritureManuelleEnEdition: null,
+            ecritureManuelleForm: {
+                id: null, date: new Date().toISOString().slice(0,10),
+                type: 'sortie', posteBudgetaire: '', designation: '',
+                montant: 0, devise: 'CDF', justificatif: '',
+                sousBudgetId: '', commentaire: ''
+            },
+            showModalReclassement: false,
+            reclassementForm: { mouvementId: null, source: '', posteBudgetaire: '', posteId: null, sousBudgetId: '' },
             tauxMensuels: Array(12).fill(2500),
             versions: [],
             showHistorique: false,
@@ -861,6 +851,9 @@ export default {
             vueKPI: 'mois',
             moisKPI: maintenant.getMonth(),
 
+            sousBudgets: [],
+            sousBudgetSuiviId: '',
+            repartitionsAnneeSuivi: [],
             previsionParPosteMois: {},
             realiseParPosteMois: {},
             pourcentagePosteMois: {},
@@ -902,6 +895,22 @@ export default {
             if (this.vueKPI === 'mois') return this.moisNoms[this.moisKPI];
             if (this.vueKPI === 'cumul') return 'Cumul';
             return 'Année';
+        },
+        sousBudgetsActifs() {
+            return [...this.sousBudgets]
+                .filter(sb => sb.actif !== false)
+                .sort((a, b) => (Number(a.ordre) || 0) - (Number(b.ordre) || 0) || (a.nom || '').localeCompare(b.nom || ''));
+        },
+        sousBudgetFilterLabel() {
+            if (!this.sousBudgetSuiviId) return '';
+            if (this.sousBudgetSuiviId === 'non_attribue') return 'Non attribué';
+            const sb = this.sousBudgets.find(s => s.id === this.sousBudgetSuiviId);
+            return sb ? sb.nom : '';
+        },
+        vueKPIFullLabel() {
+            const base = this.vueKPILabel;
+            const sb = this.sousBudgetFilterLabel;
+            return sb ? `${base} · ${sb}` : base;
         },
 
         kpiRevenusRealise() {
@@ -988,6 +997,13 @@ export default {
         totalMouvementsPosteDevise() {
             if (this.deviseAffichage === 'CDF') return this.totalMouvementsPosteCDF;
             return this.mouvementsPosteFiltresTries.reduce((s, m) => s + (m.montantUSD || 0), 0);
+        },
+        ecrituresManuellesAnnee() {
+            if (!this.ecrituresManuelles.length) return [];
+            const prefix = String(this.anneeSuivi);
+            return this.ecrituresManuelles
+                .filter(e => (e.date || '').startsWith(prefix))
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
         },
 
         soldeInitialTreso() {
@@ -1109,6 +1125,7 @@ export default {
             this.$nextTick(() => this.rafraichirTousLesInputs());
         },
         anneeSuivi() { this.chargerPostesSuivi(); },
+        sousBudgetSuiviId() { this.chargerRealises(); },
         anneeTreso() { this.reinitialiserTresorerie(); },
         deviseAffichage(newVal, oldVal) {
             this.$nextTick(() => this.rafraichirTousLesInputs());
@@ -1126,10 +1143,10 @@ export default {
                 this.$router.replace({ query: { ...this.$route.query, tab: val } });
             }
             this.detruireCharts();
+            if (val === 'manuel') this.chargerEcrituresManuelles();
             setTimeout(() => {
                 if (val === 'suivi') this.renderSuiviCharts();
                 else if (val === 'tresorerie') this.renderChartTresorerie();
-                else if (val === 'budget') this.$nextTick(() => this.rafraichirTousLesInputs());
             }, 300); // Laisse le temps à Vue d'afficher le canvas
         },
         tauxMensuels: {
@@ -1149,7 +1166,10 @@ export default {
         await this.chargerPostes();
         await this.chargerBudget();
         await this.chargerTauxMensuels();
+        await this.chargerSousBudgets();
+        await this.chargerRepartitionsSuivi();
         await this.chargerPostesSuivi();
+        await this.chargerEcrituresManuelles();
         await this.reinitialiserTresorerie();
         this.$nextTick(() => this.rafraichirTousLesInputs());
     },
@@ -1425,6 +1445,164 @@ export default {
             }
         },
 
+        // ============ ÉCRITURES MANUELLES ============
+        async chargerEcrituresManuelles() {
+            try {
+                this.ecrituresManuelles = await db.ecritures_manuelles.toArray() || [];
+            } catch (e) {
+                console.error('[Budget] Erreur chargement écritures manuelles', e);
+                this.ecrituresManuelles = [];
+            }
+        },
+        ouvrirModalEcritureManuelle(ecriture = null) {
+            if (ecriture) {
+                this.ecritureManuelleEnEdition = ecriture;
+                this.ecritureManuelleForm = {
+                    id: ecriture.id,
+                    date: ecriture.date || new Date().toISOString().slice(0,10),
+                    type: ecriture.type || 'sortie',
+                    posteBudgetaire: ecriture.posteBudgetaire || '',
+                    designation: ecriture.designation || '',
+                    montant: Number(ecriture.montant) || 0,
+                    devise: ecriture.devise || 'CDF',
+                    justificatif: ecriture.justificatif || '',
+                    sousBudgetId: ecriture.sousBudgetId || '',
+                    commentaire: ecriture.commentaire || ''
+                };
+            } else {
+                this.ecritureManuelleEnEdition = null;
+                this.ecritureManuelleForm = {
+                    id: null, date: new Date().toISOString().slice(0,10),
+                    type: 'sortie', posteBudgetaire: '', designation: '',
+                    montant: 0, devise: 'CDF', justificatif: '',
+                    sousBudgetId: '', commentaire: ''
+                };
+            }
+            this.showModalEcritureManuelle = true;
+        },
+        async autoFillSousBudgetManuelle() {
+            if (!this.ecritureManuelleForm.posteBudgetaire) return;
+            const sbId = await this.getSousBudgetAutoForManuelle(this.ecritureManuelleForm.posteBudgetaire, this.ecritureManuelleForm.date);
+            this.ecritureManuelleForm.sousBudgetId = sbId || '';
+        },
+        async getSousBudgetAutoForManuelle(posteNom, dateMvt) {
+            try {
+                if (!posteNom) return null;
+                const annee = dateMvt ? new Date(dateMvt).getFullYear() : new Date().getFullYear();
+                const poste = this.postesBudgetaires.find(p => p.nom === posteNom);
+                if (!poste || !poste.id) return null;
+                const estSalaire = posteNom.startsWith('Salaire - ');
+                if (poste.systeme && !estSalaire) return null;
+
+                const versions = await db.budget_versions.where('annee').equals(annee).sortBy('version');
+                if (versions.length === 0) return null;
+                const baseVersion = versions.find(v => v.estBase) || versions[versions.length - 1];
+                const budgetPoste = baseVersion.donnees?.[poste.id] || [];
+                const totalBudget = budgetPoste.reduce((s, v) => s + (Number(v) || 0), 0);
+                if (totalBudget <= 0) return null;
+
+                const reps = await db.budget_repartitions.where('[annee+posteId]').equals([annee, poste.id]).toArray();
+                const nonZero = reps.filter(r => (r.montant || 0) > 0);
+                if (nonZero.length === 1 && Math.abs((nonZero[0].montant || 0) - totalBudget) < 0.01) {
+                    return nonZero[0].sousBudgetId;
+                }
+                return null;
+            } catch (e) { return null; }
+        },
+        async enregistrerEcritureManuelle() {
+            const f = this.ecritureManuelleForm;
+            if (!f.date || !f.posteBudgetaire || !f.montant || Number(f.montant) <= 0) {
+                alert('Date, poste et montant sont requis.'); return;
+            }
+            if (!f.designation || !f.designation.trim()) {
+                alert('La désignation est requise.'); return;
+            }
+            const taux = await this.getTauxPourDate(f.date);
+            const montant = Number(f.montant);
+            let montant_cdf, montant_usd;
+            if (f.devise === 'CDF') { montant_cdf = montant; montant_usd = montant / (taux || 2500); }
+            else { montant_cdf = montant * (taux || 2500); montant_usd = montant; }
+
+            let sousBudgetId = f.sousBudgetId || null;
+            if (!sousBudgetId) {
+                sousBudgetId = await this.getSousBudgetAutoForManuelle(f.posteBudgetaire, f.date);
+            }
+            const data = {
+                date: f.date, type: f.type, posteBudgetaire: f.posteBudgetaire,
+                designation: f.designation.trim(), montant, devise: f.devise,
+                montant_cdf, montant_usd, justificatif: f.justificatif || '',
+                sousBudgetId, commentaire: f.commentaire || '', source: 'manuelle'
+            };
+            try {
+                if (f.id) {
+                    await db.ecritures_manuelles.update(f.id, data);
+                } else {
+                    data.id = crypto.randomUUID();
+                    data.dateCreation = new Date().toISOString();
+                    await db.ecritures_manuelles.add(data);
+                }
+                await this.chargerEcrituresManuelles();
+                await this.chargerRealises();
+                this.showModalEcritureManuelle = false;
+                alert('Écriture manuelle enregistrée.');
+            } catch (e) {
+                console.error(e);
+                alert('Erreur lors de l\'enregistrement.');
+            }
+        },
+        async supprimerEcritureManuelle(id) {
+            if (!confirm('Supprimer cette écriture manuelle ?')) return;
+            try {
+                await db.ecritures_manuelles.delete(id);
+                await this.chargerEcrituresManuelles();
+                await this.chargerRealises();
+                alert('Écriture supprimée.');
+            } catch (e) { console.error(e); alert('Erreur.'); }
+        },
+
+        // ============ RECLASSEMENT ============
+        ouvrirModalReclassement(mvt) {
+            this.reclassementForm = {
+                mouvementId: mvt.id,
+                source: mvt.source,
+                posteBudgetaire: mvt.source === 'banque' ? '' : (mvt.poste || ''),
+                posteId: mvt.source === 'banque' ? (mvt.posteId || null) : null,
+                sousBudgetId: mvt.sousBudgetId || ''
+            };
+            this.showModalReclassement = true;
+        },
+        async enregistrerReclassement() {
+            const f = this.reclassementForm;
+            if (!f.mouvementId || !f.source) return;
+            try {
+                if (f.source === 'caisse') {
+                    await db.mouvementsCaisse.update(f.mouvementId, {
+                        posteBudgetaire: f.posteBudgetaire,
+                        sousBudgetId: f.sousBudgetId || null
+                    });
+                } else if (f.source === 'banque') {
+                    await db.mouvements_bancaires.update(f.mouvementId, {
+                        poste_id: f.posteId,
+                        sousBudgetId: f.sousBudgetId || null
+                    });
+                } else if (f.source === 'manuelle') {
+                    await db.ecritures_manuelles.update(f.mouvementId, {
+                        posteBudgetaire: f.posteBudgetaire,
+                        sousBudgetId: f.sousBudgetId || null
+                    });
+                }
+                this.showModalReclassement = false;
+                await this.chargerRealises();
+                alert('Mouvement reclassé.');
+                if (this.mouvementsPosteEnDetail) {
+                    await this.voirMouvementsPoste(this.mouvementsPosteEnDetail);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Erreur lors du reclassement.');
+            }
+        },
+
         // ============ SAISIE CELLULES ============
         onCellInput(posteId, moisIndex, event) {
             const input = event.target;
@@ -1690,9 +1868,27 @@ export default {
         async chargerPostesSuivi() {
             this.postesBudgetaires = await db.postes_budgetaires.where('annee').equals(this.anneeSuivi).toArray();
             await this.chargerVersionsBudget(this.anneeSuivi, 'suivi');
+            await this.chargerSousBudgets();
+            await this.chargerRepartitionsSuivi();
             await this.chargerRealises();
             await this.$nextTick();
             setTimeout(() => this.renderSuiviCharts(), 150);
+        },
+        async chargerSousBudgets() {
+            try {
+                this.sousBudgets = await db.sous_budgets.toArray() || [];
+            } catch (e) {
+                console.error('[Budget] Erreur chargement sous-budgets', e);
+                this.sousBudgets = [];
+            }
+        },
+        async chargerRepartitionsSuivi() {
+            try {
+                this.repartitionsAnneeSuivi = await db.budget_repartitions.where('annee').equals(this.anneeSuivi).toArray() || [];
+            } catch (e) {
+                console.error('[Budget] Erreur chargement répartitions', e);
+                this.repartitionsAnneeSuivi = [];
+            }
         },
 
         async chargerBudget() {
@@ -1787,6 +1983,39 @@ export default {
             }
         },
 
+        _filtreMouvementAutorise(mvt) {
+            if (!this.sousBudgetSuiviId) return true;
+            if (this.sousBudgetSuiviId === 'non_attribue') return !mvt.sousBudgetId;
+            return mvt.sousBudgetId === this.sousBudgetSuiviId;
+        },
+        _prevuFiltrePourMois(poste, mois, budgetMoisCDF, tauxMois, repartitionsParPoste, totalBudgetPosteCDF) {
+            const reps = repartitionsParPoste[poste.id] || [];
+            const conv = (vCDF) => (this.deviseAffichage === 'USD') ? (vCDF / (tauxMois || 2500)) : vCDF;
+
+            if (this.sousBudgetSuiviId === 'non_attribue') {
+                let sommeAttribuee = 0;
+                for (const rep of reps) {
+                    if (rep.montantsMensuels) {
+                        sommeAttribuee += Number(rep.montantsMensuels[mois]) || 0;
+                    } else if (rep.montant && totalBudgetPosteCDF > 0) {
+                        const ratio = rep.montant / totalBudgetPosteCDF;
+                        sommeAttribuee += budgetMoisCDF * ratio;
+                    }
+                }
+                const nonAttribue = Math.max(0, budgetMoisCDF - sommeAttribuee);
+                return conv(nonAttribue);
+            }
+            const rep = reps.find(r => r.sousBudgetId === this.sousBudgetSuiviId);
+            if (!rep) return 0;
+            if (rep.montantsMensuels) {
+                return conv(Number(rep.montantsMensuels[mois]) || 0);
+            }
+            if (rep.montant && totalBudgetPosteCDF > 0) {
+                const ratio = rep.montant / totalBudgetPosteCDF;
+                return conv(budgetMoisCDF * ratio);
+            }
+            return 0;
+        },
         async chargerRealises() {
             this.previsionParPosteMois = {};
             this.realiseParPosteMois = {};
@@ -1801,17 +2030,32 @@ export default {
                 return;
             }
             const budgetData = this.getBudgetDataSelonVersion(this.anneeSuivi, this.versionBudgetSuiviId);
-
             const tauxParMois = await this.getTauxParMois(this.anneeSuivi);
+
+            // Indexer les répartitions par poste (pour le filtre)
+            const repartitionsParPoste = {};
+            for (const rep of this.repartitionsAnneeSuivi) {
+                if (!repartitionsParPoste[rep.posteId]) repartitionsParPoste[rep.posteId] = [];
+                repartitionsParPoste[rep.posteId].push(rep);
+            }
 
             for (let p of postesAnnee) {
                 const valeurs = budgetData[p.id] || Array(12).fill(0);
                 this.previsionParPosteMois[p.id] = Array(12).fill(0);
                 this.realiseParPosteMois[p.id] = Array(12).fill(0);
+                const totalBudgetPosteCDF = valeurs.reduce((s, v) => s + (Number(v) || 0), 0);
                 let totalPrevu = 0;
+
                 for (let m = 0; m < 12; m++) {
-                    let montantCDF = valeurs[m] || 0;
-                    let montantAff = (this.deviseAffichage === 'USD') ? (montantCDF / (tauxParMois[m] || 2500)) : montantCDF;
+                    const montantCDF = Number(valeurs[m]) || 0;
+                    const tauxMois = tauxParMois[m] || 2500;
+                    let montantAff;
+
+                    if (this.sousBudgetSuiviId) {
+                        montantAff = this._prevuFiltrePourMois(p, m, montantCDF, tauxMois, repartitionsParPoste, totalBudgetPosteCDF);
+                    } else {
+                        montantAff = (this.deviseAffichage === 'USD') ? (montantCDF / tauxMois) : montantCDF;
+                    }
                     this.previsionParPosteMois[p.id][m] = montantAff;
                     totalPrevu += montantAff;
                 }
@@ -1821,6 +2065,7 @@ export default {
             for (let m = 0; m < 12; m++) {
                 const { caisse, banque, manuelles } = await getMouvementsBudget(this.anneeSuivi, m + 1);
                 for (const mvt of caisse) {
+                    if (!this._filtreMouvementAutorise(mvt)) continue;
                     const poste = postesAnnee.find(p => p.nom === mvt.poste);
                     if (poste) {
                         const montant = (this.deviseAffichage === 'CDF') ? (mvt.montantCdf || 0) : (mvt.montantUsd || 0);
@@ -1828,6 +2073,7 @@ export default {
                     }
                 }
                 for (const mvt of banque) {
+                    if (!this._filtreMouvementAutorise(mvt)) continue;
                     const poste = postesAnnee.find(p => p.id === mvt.posteId) || postesAnnee.find(p => p.nom === mvt.poste);
                     if (poste) {
                         const montant = (this.deviseAffichage === 'CDF') ? (mvt.montantCdf || 0) : (mvt.montantUsd || 0);
@@ -1835,6 +2081,7 @@ export default {
                     }
                 }
                 for (const mvt of manuelles) {
+                    if (!this._filtreMouvementAutorise(mvt)) continue;
                     const poste = postesAnnee.find(p => p.nom === mvt.poste);
                     if (poste) {
                         const montant = (this.deviseAffichage === 'CDF') ? (mvt.montantCdf || 0) : (mvt.montantUsd || 0);

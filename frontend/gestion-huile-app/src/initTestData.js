@@ -23,8 +23,12 @@ import {
     CAISSES, SOUS_CAISSES, DEPARTEMENTS, POSTES_TRAVAIL, VILLES, SECTEURS, TARIFS,
 } from './data/referentiel';
 import { loadTaux } from './data/tauxReels';
-import { loadVentes, loadPaiementsMouvements } from './data/ventesReelles';
+import { loadVentes } from './data/ventesReelles';
 import { loadTravailleurs, loadAvances, loadPrimes, loadPresence, loadPaiementsSalairesPasses, loadValidationsPresence } from './data/rhReelles';
+import { loadPostesBudgetaires } from './data/postesBudgetairesReelles';
+import { loadBanque, loadChanges, loadEntreesCaisse, loadSortiesCaisse } from './data/tresorerieReelles';
+import { loadBudget, loadObjectifs } from './data/budgetReels';
+import { convertirMontants } from './utils/taux';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // UTILITAIRES DE DATE
@@ -59,7 +63,7 @@ function dimancheDe(isoLundi) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TABLES_A_VIDER = [
-    'postes_budgetaires', 'budget_versions', 'taux_change_mensuel', 'taux_change',
+    'postes_budgetaires', 'budget_versions', 'budget_repartitions', 'taux_change_mensuel', 'taux_change',
     'travailleurs', 'salaires_historique', 'presence_suspension', 'avances',
     'remboursements_avances', 'primes',
     'sites', 'stocks', 'lots', 'mouvements', 'mouvement_lignes',
@@ -327,6 +331,428 @@ async function loadProduction() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 4) POST-TRAITEMENT CAISSE
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Apparie les mouvements "Vente huile de palme" (issus du CSV trésorerie) aux
+ * factures correspondantes.
+ * Stratégie par ordre de priorité :
+ *   1. Numéro exact F{NNN}/{YY} trouvé dans la désignation → correspondance facture.numero
+ *   2. Numéro courant (sans année) + devise + date proche
+ *   3. Sinon factureId reste null (fallback)
+ */
+async function linkFacturesToMouvements() {
+    console.log('📥 linkFacturesToMouvements');
+    const mvts = await db.mouvementsCaisse
+        .where('posteBudgetaire').equals('Vente huile de palme')
+        .toArray();
+    const candidats = mvts.filter(m => !m.factureId && !m.annule && !m.remplaceParCorrection);
+    const factures = await db.factures.toArray();
+
+    const normalizeNum = (s) => String(s || '').replace(/\s+/g, '').toUpperCase();
+    const byExact = new Map();
+    const byCourant = new Map();
+    for (const f of factures) {
+        const n = normalizeNum(f.numero);
+        if (n) byExact.set(n, f);
+        const m = n.match(/^[A-Z]*\s*(\d+)(?:\/(\d+))?$/);
+        if (m) {
+            const courant = parseInt(m[1], 10).toString();
+            if (!byCourant.has(courant)) byCourant.set(courant, []);
+            byCourant.get(courant).push(f);
+        }
+    }
+
+    const extractNumero = (designation) => {
+        if (!designation) return null;
+        const s = designation.toUpperCase();
+        // Format F441/25 (avec année)
+        let m = s.match(/\bF\s*N?[°O]?\s*0*(\d+)\s*\/\s*(\d{2,4})\b/);
+        if (m) {
+            const year = m[2].length === 2 ? '20' + m[2] : m[2];
+            return { courant: parseInt(m[1], 10).toString(), annee: year };
+        }
+        // Format F n°662 / FN013 / F 020 / F383 / kam F n 355 / mutebaF105 (sans année)
+        m = s.match(/F\s*N?[°O]?\s*0*(\d+)\b/);
+        if (m) return { courant: parseInt(m[1], 10).toString(), annee: null };
+        return null;
+    };
+
+    let matchedExact = 0, matchedCourant = 0, unmatched = 0;
+    const unmatchedSamples = [];
+
+    for (const mvt of candidats) {
+        const parsed = extractNumero(mvt.designation || '');
+        let facture = null;
+
+        if (parsed) {
+            // 1. Match exact (numéro + année si présente dans la désignation)
+            const ySuffix = mvt.date.slice(2, 4); // "26" pour 2026
+            const exactKeys = [
+                `F${parsed.courant}/${parsed.annee ? parsed.annee.slice(2) : ySuffix}`,
+                `F${parsed.courant.padStart(3, '0')}/${parsed.annee ? parsed.annee.slice(2) : ySuffix}`,
+            ];
+            if (parsed.annee) {
+                exactKeys.push(
+                    `F${parsed.courant}/${parsed.annee.slice(2)}`,
+                    `F${parsed.courant.padStart(3, '0')}/${parsed.annee.slice(2)}`
+                );
+            }
+            for (const k of exactKeys) {
+                if (byExact.has(k)) { facture = byExact.get(k); break; }
+            }
+            if (facture) matchedExact++;
+
+            // 2. Match par numéro courant + devise + date proche
+            if (!facture) {
+                const normDev = (d) => d === 'US$' ? 'USD' : (d === 'FC' ? 'CDF' : d);
+                const cands = (byCourant.get(parsed.courant) || []).filter(f => normDev(f.devise) === mvt.devise);
+                if (cands.length === 1) {
+                    facture = cands[0]; matchedCourant++;
+                } else if (cands.length > 1) {
+                    const mvtTime = new Date(mvt.date).getTime();
+                    cands.sort((a, b) => {
+                        const da = Math.abs(new Date(a.dateFacture || a.date || 0).getTime() - mvtTime);
+                        const db_ = Math.abs(new Date(b.dateFacture || b.date || 0).getTime() - mvtTime);
+                        return da - db_;
+                    });
+                    facture = cands[0]; matchedCourant++;
+                }
+            }
+        }
+
+        if (facture) {
+            await db.mouvementsCaisse.update(mvt.id, { factureId: facture.id });
+        } else {
+            unmatched++;
+            if (unmatchedSamples.length < 15) {
+                unmatchedSamples.push({ date: mvt.date, designation: mvt.designation, montant: mvt.montant, devise: mvt.devise });
+            }
+        }
+    }
+
+    console.log(`  → ${candidats.length} candidats`);
+    console.log(`  → ${matchedExact} exacts, ${matchedCourant} par numéro courant, ${unmatched} non appariés`);
+    if (unmatchedSamples.length) {
+        console.log('  → échantillon non appariés :');
+        console.table(unmatchedSamples);
+    }
+}
+
+/**
+ * Fallback : apparie les mouvements "Vente huile de palme" restants (sans
+ * factureId) aux factures via paiements_factures, par (devise, montant, date)
+ * avec désambiguïsation par nom de client si plusieurs candidats.
+ */
+async function linkFacturesByPaiement() {
+    console.log('📥 linkFacturesByPaiement');
+    const vh = await db.mouvementsCaisse
+        .where('posteBudgetaire').equals('Vente huile de palme')
+        .toArray();
+    const candidats = vh.filter(m => !m.factureId && !m.annule && !m.remplaceParCorrection);
+    if (candidats.length === 0) {
+        console.log('  → aucun candidat (tous déjà liés)');
+        return;
+    }
+
+    const normDev = (d) => d === 'US$' ? 'USD' : (d === 'FC' ? 'CDF' : d);
+    const paiements = await db.paiements_factures.toArray();
+    const factures = await db.factures.toArray();
+    const facturesById = new Map(factures.map(f => [f.id, f]));
+
+    const sameAmount = (a, b, devise) => {
+        const tol = devise === 'CDF' ? 1 : 0.1;
+        return Math.abs((Number(a) || 0) - (Number(b) || 0)) <= tol;
+    };
+    const sameDate = (d1, d2, tol) => {
+        const t1 = new Date(d1).getTime();
+        const t2 = new Date(d2).getTime();
+        return Math.abs(t1 - t2) <= tol * 86400000;
+    };
+
+    // 1. Claim des paiements déjà appariés par les 401 mouvements avec factureId
+    const paiementsByFacture = new Map();
+    for (const p of paiements) {
+        if (!paiementsByFacture.has(p.factureId)) paiementsByFacture.set(p.factureId, []);
+        paiementsByFacture.get(p.factureId).push(p);
+    }
+
+    const claimed = new Set();
+    const mvtWithFact = vh.filter(m => m.factureId);
+    for (const m of mvtWithFact) {
+        const list = paiementsByFacture.get(m.factureId) || [];
+        for (const p of list) {
+            if (claimed.has(p.id)) continue;
+            const dev = normDev(m.devise);
+            if (normDev(p.devise) !== dev) continue;
+            if (!sameAmount(p.montant, m.montant, dev)) continue;
+            if (!sameDate(p.date, m.date, 3)) continue;
+            claimed.add(p.id);
+        }
+    }
+    console.log(`  → ${claimed.size} paiements claimés par les mouvements déjà liés`);
+
+    const normStr = (s) => String(s || '').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+    let matchedUnique = 0, matchedClient = 0, unmatched = 0;
+    const unmatchedList = [];
+
+    for (const mvt of candidats) {
+        const dev = normDev(mvt.devise);
+        const cands = paiements.filter(p =>
+            !claimed.has(p.id) &&
+            normDev(p.devise) === dev &&
+            sameAmount(p.montant, mvt.montant, dev) &&
+            sameDate(p.date, mvt.date, 5)
+        );
+
+        let chosen = null;
+        if (cands.length === 1) {
+            chosen = cands[0];
+            matchedUnique++;
+        } else if (cands.length > 1) {
+            const mvtClient = normStr(mvt.designation || '');
+            const scored = cands.map(p => {
+                const pClient = normStr(p.clientNom || facturesById.get(p.factureId)?.clientNom || '');
+                const score = (pClient.length >= 3 && mvtClient.includes(pClient.slice(0, 4))) ? 1 : 0;
+                return { p, score };
+            }).sort((a, b) => b.score - a.score);
+            if (scored[0].score > 0) matchedClient++;
+            chosen = scored[0].p;
+        }
+
+        if (chosen) {
+            await db.mouvementsCaisse.update(mvt.id, { factureId: chosen.factureId });
+            claimed.add(chosen.id);
+        } else {
+            unmatched++;
+            if (unmatchedList.length < 20) {
+                unmatchedList.push({
+                    date: mvt.date, designation: mvt.designation,
+                    montant: mvt.montant, devise: mvt.devise
+                });
+            }
+        }
+    }
+
+    console.log(`  → ${candidats.length} candidats`);
+    console.log(`  → ${matchedUnique} appariés (unique), ${matchedClient} désambiguïsés par client, ${unmatched} non appariés`);
+    if (unmatchedList.length) {
+        console.log('  → échantillon non appariés :');
+        console.table(unmatchedList);
+    }
+}
+
+/**
+ * Normalise les devises des mouvements (US$ → USD, FC → CDF) pour harmoniser
+ * avec les sous-caisses (dont devise est désormais normalisée).
+ */
+async function normalizeDevisesMouvements() {
+    console.log('📥 normalizeDevisesMouvements');
+    const map = { 'US$': 'USD', 'FC': 'CDF' };
+    let updated = 0;
+    await db.mouvementsCaisse.toCollection().modify(m => {
+        const newDev = map[m.devise];
+        if (newDev && newDev !== m.devise) {
+            m.devise = newDev;
+            updated++;
+        }
+    });
+    console.log(`  → ${updated} mouvements normalisés`);
+}
+
+/**
+ * Crée les mouvements "Solde initial" dans la première semaine de 2026 de chaque caisse
+ * pour chaque sous-caisse dont `solde_initial > 0` (soldes au 1er janvier 2026).
+ */
+async function ensureSoldeInitialMouvements() {
+    console.log('📥 ensureSoldeInitialMouvements');
+    const caisses = await db.caisses.toArray();
+    const sousCaisses = await db.sous_caisses.toArray();
+    let created = 0;
+
+    for (const caisse of caisses) {
+        const semaines = await db.semaines_caisse.where('caisseId').equals(caisse.id).toArray();
+        if (semaines.length === 0) continue;
+        semaines.sort((a, b) => new Date(a.dateDebut) - new Date(b.dateDebut));
+        // Première semaine de 2026 (année de référence pour les soldes initiaux)
+        const semaines2026 = semaines.filter(s => s.dateDebut >= '2026-01-01');
+        const firstSemaine = semaines2026[0];
+        if (!firstSemaine) continue;
+
+        const scs = sousCaisses.filter(sc => sc.caisseId === caisse.id && sc.solde_initial > 0);
+        for (const sc of scs) {
+            const existing = await db.mouvementsCaisse
+                .where('semaineId').equals(firstSemaine.id)
+                .filter(m => m.sousCaisseId === sc.id && m.posteBudgetaire === 'Solde initial')
+                .first();
+            if (existing) continue;
+
+            const dateRef = firstSemaine.dateDebut;
+            const { montant_cdf, montant_usd } = await convertirMontants(sc.solde_initial, sc.devise, dateRef);
+
+            await db.mouvementsCaisse.add({
+                id: `mvtsoldeinit-${sc.id}`,
+                caisseId: caisse.id,
+                sousCaisseId: sc.id,
+                semaineId: firstSemaine.id,
+                date: dateRef,
+                type: 'entree',
+                montant: sc.solde_initial,
+                devise: sc.devise,
+                montant_cdf,
+                montant_usd,
+                posteBudgetaire: 'Solde initial',
+                designation: 'Solde initial',
+                justificatif: 'Solde initial au 1er janvier',
+                status: 'validé',
+                aJustifier: false,
+                estCorrection: false,
+                typeCorrection: null,
+                remplaceParCorrection: false,
+                annule: false,
+                parentId: null,
+                correctionParentId: null,
+                factureId: null,
+                commentaire: null,
+                montant_converti_facture: null,
+                dateCreation: new Date().toISOString(),
+            });
+            created++;
+        }
+    }
+    console.log(`  → ${created} mouvements "Solde initial" créés`);
+}
+
+/**
+ * Chaîne les soldes semaine après semaine : pour chaque semaine N+1, crée un
+ * mouvement "Report solde" par sous-caisse = solde de clôture de N.
+ * Le solde d'ouverture des semaines reste donc à 0 et tout est porté par
+ * les mouvements — cohérent avec le calcul `soldeOuverture + Σ mouvements`.
+ */
+async function chainSemaineSoldes() {
+    console.log('📥 chainSemaineSoldes');
+    const caisses = await db.caisses.toArray();
+    const sousCaisses = await db.sous_caisses.toArray();
+    let created = 0;
+
+    for (const caisse of caisses) {
+        const semaines = await db.semaines_caisse.where('caisseId').equals(caisse.id).toArray();
+        if (semaines.length < 2) continue;
+        semaines.sort((a, b) => new Date(a.dateDebut) - new Date(b.dateDebut));
+
+        const scs = sousCaisses.filter(sc => sc.caisseId === caisse.id);
+        const soldes = {};
+        for (const sc of scs) soldes[sc.id] = 0;
+        let currentYear = null;
+
+        for (let i = 0; i < semaines.length; i++) {
+            const semaine = semaines[i];
+            const year = new Date(semaine.dateDebut + 'T00:00:00Z').getUTCFullYear();
+
+            // Changement d'année → reset des soldes (les soldes initiaux repartent de 2026)
+            if (currentYear !== null && year !== currentYear) {
+                for (const sc of scs) soldes[sc.id] = 0;
+            }
+            currentYear = year;
+
+            const mvts = await db.mouvementsCaisse.where('semaineId').equals(semaine.id).toArray();
+            for (const m of mvts) {
+                if (m.annule || m.remplaceParCorrection) continue;
+                if (m.posteBudgetaire === 'Report solde') continue;
+                if (!Object.prototype.hasOwnProperty.call(soldes, m.sousCaisseId)) continue;
+                const sign = m.type === 'entree' ? 1 : (m.type === 'sortie' ? -1 : 0);
+                if (!sign) continue;
+                soldes[m.sousCaisseId] += sign * m.montant;
+            }
+
+            if (i < semaines.length - 1) {
+                const nextSemaine = semaines[i + 1];
+                const nextYear = new Date(nextSemaine.dateDebut + 'T00:00:00Z').getUTCFullYear();
+
+                // Pas de report cross-année
+                if (nextYear !== year) continue;
+
+                for (const sc of scs) {
+                    const solde = soldes[sc.id];
+                    if (solde === 0) continue;
+
+                    const existing = await db.mouvementsCaisse
+                        .where('semaineId').equals(nextSemaine.id)
+                        .filter(m => m.sousCaisseId === sc.id && m.posteBudgetaire === 'Report solde')
+                        .first();
+                    if (existing) continue;
+
+                    const type = solde >= 0 ? 'entree' : 'sortie';
+                    const montant = Math.abs(solde);
+                    const dateRef = nextSemaine.dateDebut;
+                    const { montant_cdf, montant_usd } = await convertirMontants(montant, sc.devise, dateRef);
+
+                    await db.mouvementsCaisse.add({
+                        id: `mvtreport-${sc.id}-${dateRef}`,
+                        caisseId: caisse.id,
+                        sousCaisseId: sc.id,
+                        semaineId: nextSemaine.id,
+                        date: dateRef,
+                        type,
+                        montant,
+                        devise: sc.devise,
+                        montant_cdf,
+                        montant_usd,
+                        posteBudgetaire: 'Report solde',
+                        designation: 'Report solde semaine précédente',
+                        justificatif: `Report du ${semaine.dateFin}`,
+                        status: 'validé',
+                        aJustifier: false,
+                        estCorrection: false,
+                        typeCorrection: null,
+                        remplaceParCorrection: false,
+                        annule: false,
+                        parentId: null,
+                        correctionParentId: null,
+                        factureId: null,
+                        commentaire: null,
+                        montant_converti_facture: null,
+                        dateCreation: new Date().toISOString(),
+                    });
+                    created++;
+                }
+            }
+        }
+    }
+    console.log(`  → ${created} mouvements "Report solde" créés`);
+}
+
+/**
+ * Déverrouille la dernière semaine de chaque caisse pour qu'elle soit ouverte
+ * et sélectionnable dans l'UI après initTestData.
+ */
+async function unlockLastWeekPerCaisse() {
+    console.log('📥 unlockLastWeekPerCaisse');
+    const caisses = await db.caisses.toArray();
+    let unlocked = 0;
+
+    for (const caisse of caisses) {
+        const semaines = await db.semaines_caisse.where('caisseId').equals(caisse.id).toArray();
+        if (semaines.length === 0) continue;
+        semaines.sort((a, b) => new Date(b.dateDebut) - new Date(a.dateDebut));
+        const last = semaines[0];
+        if (last.estCloturee) {
+            await db.semaines_caisse.update(last.id, {
+                estCloturee: false,
+                dateCloture: null,
+                commentaireCloture: null,
+            });
+            unlocked++;
+        }
+    }
+    console.log(`  → ${unlocked} semaines déverrouillées`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // POINT D'ENTRÉE
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -345,9 +771,17 @@ export async function initTestData() {
 
     console.log('🚀 initTestData — démarrage');
 
-    // 1. Vidage
-    for (const t of TABLES_A_VIDER) await safeClear(t);
-    console.log('🗑️  Tables vidées');
+    // 1. Vidage (préserve les postes système dans postes_budgetaires)
+    for (const t of TABLES_A_VIDER) {
+        if (t === 'postes_budgetaires') {
+            const all = await db.postes_budgetaires.toArray();
+            const nonSysteme = all.filter(p => !p.systeme);
+            if (nonSysteme.length > 0) await db.postes_budgetaires.bulkDelete(nonSysteme.map(p => p.id));
+        } else {
+            await safeClear(t);
+        }
+    }
+    console.log('🗑️  Tables vidées (postes système préservés)');
 
     // 2. Chargement dans l'ordre des dépendances
     await loadReferentiel();
@@ -355,7 +789,13 @@ export async function initTestData() {
     await loadProduction();
     await loadTaux(db);        // ✅ avant loadVentes : nécessaire pour FX mixte
     await loadVentes(db);
-    await loadPaiementsMouvements(db);
+    await loadPostesBudgetaires(db);
+    await loadBudget(db);
+    await loadObjectifs(db);
+    await loadBanque(db);
+    await loadChanges(db);
+    await loadEntreesCaisse(db);
+    await loadSortiesCaisse(db);
     await loadTravailleurs(db);
     await loadAvances(db);
     await loadPrimes(db);
@@ -368,6 +808,14 @@ export async function initTestData() {
     // await loadCaisses();
     // await loadRH();
     // await loadBudget();
+
+    // 4. Post-traitement caisse (normalisation, soldes initiaux, chaînage, déverrouillage)
+    await normalizeDevisesMouvements();
+    await linkFacturesToMouvements();
+    await linkFacturesByPaiement();
+    await ensureSoldeInitialMouvements();
+    await chainSemaineSoldes();
+    await unlockLastWeekPerCaisse();
 
     console.log('✅ initTestData terminé');
 }

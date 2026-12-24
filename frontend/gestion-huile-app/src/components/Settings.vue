@@ -901,14 +901,6 @@
                       <option v-for="a in anneesDisponibles" :key="a" :value="a">{{ a }}</option>
                     </select>
                   </div>
-                  <div class="col-md-3">
-                    <label>Devise d'affichage</label>
-                    <select v-model="deviseSaisie" class="form-select" @change="chargerObjectifs">
-                      <option value="CDF">CDF</option>
-                      <option value="USD" :disabled="!tauxMensuelsDisponibles">USD</option>
-                    </select>
-                    <small v-if="deviseSaisie==='USD' && !tauxMensuelsDisponibles" class="text-danger">Taux mensuels incomplets</small>
-                  </div>
                   <div class="col-md-3 mt-4">
                     <button class="btn btn-primary" @click="sauvegarderObjectifs">Sauvegarder</button>
                   </div>
@@ -1216,6 +1208,7 @@
         <div v-else-if="activeGroup === 'finance'">
           <ul class="nav nav-tabs">
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-postes' }" href="#" @click.prevent="sousOnglet = 'finance-postes'">Postes budgétaires</a></li>
+            <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-saisie-budget' }" href="#" @click.prevent="sousOnglet = 'finance-saisie-budget'">Saisie budget</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-sous-budgets' }" href="#" @click.prevent="ouvrirOngletSousBudgets">Sous-budgets</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-analyse' }" href="#" @click.prevent="sousOnglet = 'finance-analyse'">Analyse analytique</a></li>
             <li class="nav-item"><a class="nav-link" :class="{ active: sousOnglet === 'finance-taux' }" href="#" @click.prevent="sousOnglet = 'finance-taux'">Taux de change</a></li>
@@ -1440,6 +1433,11 @@
               </div>
             </div>
           </div>
+
+            <!-- ★ NOUVEAU : Saisie budget (composant partagé avec Budget.vue) -->
+            <div v-show="sousOnglet === 'finance-saisie-budget'">
+              <SaisieBudget />
+            </div>
 
             <!-- ★ NOUVEAU : Sous-budgets (répartition budgétaire) -->
             <div v-show="sousOnglet === 'finance-sous-budgets'">
@@ -2279,9 +2277,11 @@ import Papa from 'papaparse';
 
 import { recalculerEcrituresDate } from '../utils/taux';
 import { convertirMontants } from '../utils/taux';
+import SaisieBudget from './SaisieBudget.vue';
 
 export default {
   name: 'Settings',
+  components: { SaisieBudget },
   data() {
     return {
       activeGroup: 'admin',
@@ -2488,11 +2488,11 @@ export default {
   },
   domainesObjectifsDisponibles() {
       const fixes = [
-          { value: 'Regimes', label: 'Régimes (t)', unite: 'tonnes', saisissable: true },
+          { value: 'Regimes', label: 'Régimes (t)', unite: 'tonnes', saisissable: false, calcule: true },
           { value: 'TauxFruits', label: 'Taux de fruits (%)', unite: '%', saisissable: true },
           { value: 'TauxExtraction', label: 'Taux d\'extraction huilerie (%)', unite: '%', saisissable: true },
           { value: 'TauxGlobal', label: 'Taux global (%)', unite: '%', saisissable: false, calcule: true },
-          { value: 'Huile', label: 'Production (L)', unite: 'L', saisissable: false, calcule: true },
+          { value: 'Huile', label: 'Production (L)', unite: 'L', saisissable: true },
           { value: 'VolumeVentes', label: 'Volume de ventes (L)', unite: 'L', saisissable: true },
           { value: 'PrixMoyenVente', label: 'Prix moyen vente', unite: 'devise/L', saisissable: true },
           { value: 'Ventes', label: 'Chiffre d\'affaires', unite: 'devise', saisissable: false, calcule: true },        
@@ -2513,7 +2513,7 @@ export default {
       const map = {};
       // Toujours initialiser les clés indispensables
       map['TauxGlobal'] = Array(12).fill(0);
-      map['Huile'] = Array(12).fill(0);
+      map['Regimes'] = Array(12).fill(0);
       map['Ventes'] = Array(12).fill(0);
 
       // Également les domaines de la liste actuelle (sécurité)
@@ -2523,20 +2523,25 @@ export default {
               if (!map[d.value]) map[d.value] = Array(12).fill(0);
           });
 
-      const regimes = this.objectifsParDomaine['Regimes'] || [];
-      const tauxFruits = this.objectifsParDomaine['TauxFruits'] || [];
-      const tauxExtraction = this.objectifsParDomaine['TauxExtraction'] || [];
+      const huile = this.objectifsParDomaine['Huile'] || [];              // L saisi
+      const tauxFruits = this.objectifsParDomaine['TauxFruits'] || [];    // %
+      const tauxExtraction = this.objectifsParDomaine['TauxExtraction'] || []; // %
       const volumeVentes = this.objectifsParDomaine['VolumeVentes'] || [];
       const prixMoyenVente = this.objectifsParDomaine['PrixMoyenVente'] || [];
+
+      // Densité huile (kg/L) — lire depuis réglages si présent, sinon 0.9
+      const densite = (this.tauxConversion && this.tauxConversion.huile_l_kg) || 0.9;
 
       for (let i = 0; i < 12; i++) {
           const tf = tauxFruits[i] || 0;
           const te = tauxExtraction[i] || 0;
-          const tauxGlobal = (tf * te) / 100;
+          const tauxGlobal = (tf * te) / 100;              // %
+          const huileKg = (huile[i] || 0) * densite;        // L → kg
+          const regimes = tauxGlobal > 0 ? huileKg / (tauxGlobal / 100) : 0;
           const ventesCalc = (volumeVentes[i] || 0) * (prixMoyenVente[i] || 0);
 
           map['TauxGlobal'][i] = tauxGlobal;
-          map['Huile'][i] = (regimes[i] || 0) * tauxGlobal / 100;
+          map['Regimes'][i] = regimes;                      // kg
           map['Ventes'][i] = ventesCalc;
       }
       return map;
@@ -2559,7 +2564,10 @@ export default {
       }
       // Recalculs spécifiques
       tot['TauxGlobal'] = ((tot['TauxFruits'] || 0) * (tot['TauxExtraction'] || 0)) / 100;
-      tot['Huile'] = (tot['Regimes'] || 0) * tot['TauxGlobal'] / 100;
+      // Regimes total = Huile_kg / (TauxGlobal / 100)
+      const densite = (this.tauxConversion && this.tauxConversion.huile_l_kg) || 0.9;
+      const huileKgTotal = (tot['Huile'] || 0) * densite;
+      tot['Regimes'] = tot['TauxGlobal'] > 0 ? huileKgTotal / (tot['TauxGlobal'] / 100) : 0;
       tot['PrixMoyenVente'] = (tot['VolumeVentes'] || 0) ? (tot['Ventes'] || 0) / tot['VolumeVentes'] : 0;
       return tot;
   },
