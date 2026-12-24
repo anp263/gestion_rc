@@ -1,0 +1,163 @@
+[
+  {
+    "id": "0d016d25-dc24-4727-b1c2-1f4d0526d16c",
+    "nom": "Pierre Commercial",
+    "login": "pierre",
+    "mot_de_passe": "pierre",
+    "role": "vendeur",
+    "permissions": {
+      "recolte": "aucun",
+      "production": "aucun",
+      "stocks": "lecture",
+      "clientsFactures": "ecriture",
+      "caisses": "aucun",
+      "budgets": "aucun",
+      "reglages": "aucun",
+      "travailleurs": "lecture",
+      "banque": "aucun",
+      "ventes": "lecture",
+      "comptabilite": "aucun"
+    },
+    "groupes": {},
+    "caissesAccessibles": {},
+    "accesSites": {},
+    "clientGroups": {
+      "0d016d25-dc24-4727-b1c2-1f4d0526d16c": "ecriture"
+    },
+    "travailleursDepartements": {
+      "Vente": "lecture"
+    },
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198"
+  },
+  {
+    "id": "38419fe8-ebe1-43fb-be89-237f43bdbad4",
+    "nom": "Marie Vente",
+    "login": "vente",
+    "mot_de_passe": "vente",
+    "role": "superviseur_vente",
+    "permissions": {
+      "recolte": "lecture",
+      "production": "lecture",
+      "stocks": "ecriture",
+      "clientsFactures": "ecriture",
+      "caisses": "ecriture",
+      "budgets": "lecture",
+      "reglages": "lecture",
+      "travailleurs": "ecriture",
+      "banque": "aucun",
+      "ventes": "ecriture",
+      "comptabilite": "lecture"
+    },
+    "groupes": {
+      "ventes": "ecriture",
+      "finance": "lecture"
+    },
+    "caissesAccessibles": {},
+    "accesSites": {},
+    "clientGroups": {
+      "38419fe8-ebe1-43fb-be89-237f43bdbad4": "ecriture",
+      "0d016d25-dc24-4727-b1c2-1f4d0526d16c": "lecture"
+    },
+    "travailleursDepartements": {
+      "Vente": "ecriture",
+      "Logistique": "lecture"
+    },
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198"
+  },
+  {
+    "id": "9b3e2311-6065-4667-9594-ffdf7dc1c942",
+    "nom": "Jean Caissier",
+    "login": "caissier",
+    "mot_de_passe": "caisse",
+    "role": "caissier",
+    "permissions": {
+      "recolte": "aucun",
+      "production": "aucun",
+      "stocks": "lecture",
+      "clientsFactures": "lecture",
+      "caisses": "ecriture",
+      "budgets": "lecture",
+      "reglages": "aucun",
+      "travailleurs": "aucun",
+      "banque": "aucun",
+      "ventes": "lecture",
+      "comptabilite": "aucun"
+    },
+    "groupes": {
+      "finance": "lecture"
+    },
+    "caissesAccessibles": {},
+    "accesSites": {},
+    "clientGroups": {},
+    "travailleursDepartements": {}
+  },
+  {
+    "id": "a86f662a-8059-4403-8209-3365755c8666",
+    "nom": "Admin",
+    "login": "admin",
+    "mot_de_passe": "admin123",
+    "role": "superviseur",
+    "permissions": {
+      "recolte": "ecriture",
+      "production": "ecriture",
+      "stocks": "ecriture",
+      "clientsFactures": "ecriture",
+      "caisses": "ecriture_apres_cloture",
+      "budgets": "ecriture",
+      "analyse_couts": "ecriture",
+      "reglages": "ecriture",
+      "travailleurs": "ecriture",
+      "banque": "ecriture",
+      "ventes": "ecriture",
+      "comptabilite": "ecriture"
+    },
+    "groupes": {
+      "admin": "ecriture",
+      "production": "ecriture",
+      "stock": "ecriture",
+      "ventes": "ecriture",
+      "finance": "ecriture",
+      "travailleurs": "ecriture"
+    },
+    "caissesAccessibles": {},
+    "accesSites": {},
+    "clientGroups": {
+      "*": "ecriture"
+    },
+    "travailleursDepartements": {
+      "*": "ecriture"
+    }
+  },
+  {
+    "id": "f50d327b-cd90-4478-bdab-ffd12fb74422",
+    "nom": "Paul Production",
+    "login": "prod",
+    "mot_de_passe": "prod",
+    "role": "superviseur_huilerie",
+    "permissions": {
+      "recolte": "lecture",
+      "production": "ecriture",
+      "stocks": "ecriture",
+      "clientsFactures": "lecture",
+      "caisses": "lecture",
+      "budgets": "lecture",
+      "reglages": "lecture",
+      "travailleurs": "ecriture",
+      "banque": "aucun",
+      "ventes": "lecture",
+      "comptabilite": "lecture"
+    },
+    "groupes": {
+      "production": "ecriture",
+      "stock": "ecriture"
+    },
+    "caissesAccessibles": {},
+    "accesSites": {},
+    "clientGroups": {},
+    "travailleursDepartements": {
+      "Production": "ecriture",
+      "Logistique": "ecriture",
+      "Administration": "lecture"
+    }
+  }
+]

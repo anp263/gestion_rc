@@ -1,0 +1,218 @@
+[
+  {
+    "id": "08452bde-10b9-420a-b15c-019fb1cbef5f",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "0c176926-f85b-479f-a129-966b655bd29b",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "0fa8ef73-654a-4e95-be2f-6b84e95103cc",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "144655c9-c955-4278-b433-43cb2269e43f",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "1a320a48-763a-4151-bd7e-6fbe8fde0257",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "20fbefaf-079a-453a-aa38-07bb26f9f9e4",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "31ff2e24-0eac-46e8-aaea-c46eea27a1e3",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "34522294-883b-4114-9265-9972c899c48e",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "4099be51-e922-4797-8165-c0315bcceed0",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "419a8df0-3a91-44e9-83e4-384799f745ad",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "4c358a19-3a0f-4d3e-af05-5c4cd3e72589",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "4dbfe2ff-91b8-4954-98bc-2381ff60397a",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "5f9425d1-82e9-46a3-9b17-c646e65cfae1",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "8f0dca50-1eea-4e49-8bfd-009ff5a3d8f4",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "9028bb78-0a5c-4168-81ee-dcbf4cc48c3a",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "99528d12-140f-44a4-bb3b-0a9cf801c412",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "9e6f94e1-7baf-4b91-9234-85d0a57b634e",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "9f5f7308-3d90-4d09-8da6-a4c8f444f5f4",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "a08c5856-bf65-4c37-89e1-bca871e4b21e",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "a2d88b64-c567-4cc4-b698-865b9bb182ab",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "a3044aeb-f37a-42c6-8000-c37e7f5bea8c",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "ad537d87-9f87-4ced-8bb4-dc2278134cc0",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "ae425071-5a99-4d55-8057-76fd6f83ce6b",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "b00a50a3-01cf-45ed-abf9-8e0199d5cb9f",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "b4da8c6a-45af-4c75-bd12-cf393c169f2d",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "bc4de0dd-4b73-4fbf-af60-ee75cd7bd9ee",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "bf383779-4442-4b71-8ed3-6b622b85e7bd",
+    "code": "CKI",
+    "libelle": "Caisse Kinshasa USD",
+    "type": "caisse"
+  },
+  {
+    "id": "bf618ae3-4eb2-49a7-a268-21cd9e0c960b",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "c734fa00-8f55-46c8-aca5-43821a90354e",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "cacb126f-fadb-4e9d-ae38-3a1c80d683fa",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "d9b4e986-8156-486e-b7a0-38fea1ab0c43",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "e5970e8f-f473-4346-ae03-73c12b94deee",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "ec6b351c-754d-40ee-ad5f-5d0d916fcd7e",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  },
+  {
+    "id": "ee092e42-ed22-4987-b2f7-764641050204",
+    "code": "CAI",
+    "libelle": "Caisse Kinshasa CDF",
+    "type": "caisse"
+  },
+  {
+    "id": "f540cbb6-53e4-4f9a-8b2b-b06a61c983da",
+    "code": "BQ1",
+    "libelle": "Banque Rawbank USD",
+    "type": "banque"
+  },
+  {
+    "id": "f6afe698-042e-4255-acac-f977bcde625d",
+    "code": "OD",
+    "libelle": "Opérations diverses",
+    "type": "manuel"
+  }
+]

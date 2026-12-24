@@ -1,0 +1,17 @@
+[
+  {
+    "id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "nom": "Huilerie principale",
+    "estProduction": true
+  },
+  {
+    "id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "nom": "Entrepôt Kinshasa",
+    "estProduction": false
+  },
+  {
+    "id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "nom": "Dépôt Matadi",
+    "estProduction": false
+  }
+]

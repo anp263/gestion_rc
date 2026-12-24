@@ -1,0 +1,38 @@
+[
+  {
+    "id": "12068a50-9bf6-47b8-9a14-750a55163601",
+    "nom": "Bidon 25L",
+    "code": "B25",
+    "capaciteL": 25,
+    "retour_possible": true,
+    "actif": true,
+    "ordre": 3
+  },
+  {
+    "id": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "nom": "Bidon 5L",
+    "code": "B5",
+    "capaciteL": 5,
+    "retour_possible": true,
+    "actif": true,
+    "ordre": 2
+  },
+  {
+    "id": "82454a12-bd2d-40ab-bc91-7dabd083ea5a",
+    "nom": "Fût 200L",
+    "code": "F200",
+    "capaciteL": 200,
+    "retour_possible": false,
+    "actif": true,
+    "ordre": 4
+  },
+  {
+    "id": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "nom": "Bidon 1L",
+    "code": "B1",
+    "capaciteL": 1,
+    "retour_possible": true,
+    "actif": true,
+    "ordre": 1
+  }
+]

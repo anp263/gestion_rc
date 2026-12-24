@@ -1,0 +1,202 @@
+[
+  {
+    "id": "0c15b553-46e6-424c-9cfe-32b27384ea35",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "10c368ce-05a8-4376-beb0-6b6d723d2104",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "172987a1-5f9d-4d93-b2af-2b8bbfe5fe54",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "17ead68b-f9a1-4894-93e3-9221305ace9c",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "26436475-6ea5-43be-aba7-368b5937e4b8",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "2b884dda-40bc-4122-b323-72ee0b82bddd",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "31a61a48-c285-4d5f-9bd2-3e81b452a4e0",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "31a6594f-64c8-4bad-bec4-887f13701a5e",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "31bc7c4d-f12f-42a6-95fb-b7b4e0b604ab",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "31d987c9-4839-42f8-b03b-ee30df58f32d",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "428c2afa-6be4-4553-8272-5beeae8c74a6",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "5010cea7-7e2b-45c8-9031-1ebdd8c4a801",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "5222623a-ba79-47e9-a407-969708181e05",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "55f615d3-a3f9-4471-a840-c205c9912336",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "5882983a-b759-418e-a1da-877f7e453c76",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "68f9f9f2-3452-43cb-833c-a06fbc699522",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "7428b70b-3849-4ac7-9acb-3414a36336cc",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "7479cb97-95fd-4ecd-a0fc-740a7ece6de0",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "794aadd1-eacf-47ef-96e9-1ec5c3ad34ac",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "7a99fbf4-0ba8-4135-b070-88152ffe65bc",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "7d5599fb-b87a-4d6e-a94e-9e32d74794a2",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "90be8346-d250-48c6-a099-eadcf96ae9ba",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "9b19f19e-bdc0-420e-81b8-647b99957c71",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "a7c903ea-a49b-4e73-8fb3-0343da600d61",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "aba898c2-8227-4006-8aea-f4573204a569",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "ad378376-8494-4dca-913f-8006d88d6701",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "afa3b772-6be2-4f59-a8d0-3a2a2c839bd7",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "ba17a5a6-10e3-4796-bc5b-10e6a4ced817",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "bce8e144-9ab7-4d20-aa86-31e3a962eee2",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "c77b06fb-ad5c-453e-9490-7bf732e3e04f",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "d701c100-2d07-4647-beab-f06b64548e82",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "de5725ae-8a59-45bf-951e-1eb249ba8847",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "e6712011-ed78-4f65-8e8b-7cafcfa0ad82",
+    "nom": "Liquide",
+    "actif": true
+  },
+  {
+    "id": "e82eec1d-7f2d-457c-ad55-7e625b8ad8e5",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "f61986ad-f7be-4fb7-9e05-5ff73f606fd4",
+    "nom": "Orange Money",
+    "actif": true
+  },
+  {
+    "id": "fb482c4f-2f34-47a5-9f6c-b712dbf0ab86",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "fbb02bb1-6c12-4537-b440-3bd4e551b8aa",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "fc2695ca-d235-4723-b03d-2ec36218a03b",
+    "nom": "Virement",
+    "actif": true
+  },
+  {
+    "id": "fd316b25-24b5-4958-a260-63310b8e9d2c",
+    "nom": "Airtel Money",
+    "actif": true
+  },
+  {
+    "id": "fdef7976-df88-497a-bc40-b84f1c4efcda",
+    "nom": "Liquide",
+    "actif": true
+  }
+]

@@ -1,0 +1,695 @@
+[
+  {
+    "id": "022d4c89-f1a2-4826-87bd-47e74215dc48",
+    "dateDebut": "2026-06-29",
+    "dateFin": "2026-07-05",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 7
+  },
+  {
+    "id": "050df71f-113f-4f05-a71d-eb4adcccdaf7",
+    "dateDebut": "2025-02-03",
+    "dateFin": "2025-02-09",
+    "consoGasoilTotal": 21,
+    "consoEssenceTotal": 51
+  },
+  {
+    "id": "07cfc791-a4c9-46b5-a389-7a719ec98d6b",
+    "dateDebut": "2026-10-26",
+    "dateFin": "2026-11-01",
+    "consoGasoilTotal": 12,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "09304022-658f-418f-a368-2f3b6fe70766",
+    "dateDebut": "2025-09-08",
+    "dateFin": "2025-09-14",
+    "consoGasoilTotal": 8,
+    "consoEssenceTotal": 32
+  },
+  {
+    "id": "098467d3-f837-462d-b191-f592a968cc45",
+    "dateDebut": "2026-11-09",
+    "dateFin": "2026-11-15",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "0a44d3b7-8bb2-4d82-ab9a-f0cfd02d1199",
+    "dateDebut": "2025-12-22",
+    "dateFin": "2025-12-28",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "0dd72ec0-01f1-4a1a-9b97-c6dddcbb08cf",
+    "dateDebut": "2026-07-13",
+    "dateFin": "2026-07-19",
+    "consoGasoilTotal": 16,
+    "consoEssenceTotal": 7
+  },
+  {
+    "id": "0ee506d1-022f-4bc4-8f0e-25d5364ce78d",
+    "dateDebut": "2026-06-01",
+    "dateFin": "2026-06-07",
+    "consoGasoilTotal": 21,
+    "consoEssenceTotal": 5
+  },
+  {
+    "id": "16bb2d30-cae0-4fe6-900d-54c53529ff5b",
+    "dateDebut": "2026-10-12",
+    "dateFin": "2026-10-18",
+    "consoGasoilTotal": 6,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "18588a0a-9c48-4aad-bb7f-62d5e3c3178c",
+    "dateDebut": "2026-07-06",
+    "dateFin": "2026-07-12",
+    "consoGasoilTotal": 10,
+    "consoEssenceTotal": 4
+  },
+  {
+    "id": "1978da51-1c77-4261-8784-2e827a9b0238",
+    "dateDebut": "2025-08-18",
+    "dateFin": "2025-08-24",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 45
+  },
+  {
+    "id": "1979b9e3-e400-422d-820f-d40457a90ac0",
+    "dateDebut": "2025-06-30",
+    "dateFin": "2025-07-06",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 59
+  },
+  {
+    "id": "1aed06ee-8cdf-43ac-be36-b591b5760c02",
+    "dateDebut": "2025-03-17",
+    "dateFin": "2025-03-23",
+    "consoGasoilTotal": 10,
+    "consoEssenceTotal": 85
+  },
+  {
+    "id": "2653c5a8-63a6-41ea-9e9a-f240c5bd3f18",
+    "dateDebut": "2026-08-24",
+    "dateFin": "2026-08-30",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "2b0361c3-81e7-4f2a-8e79-f900bbf3a968",
+    "dateDebut": "2025-05-12",
+    "dateFin": "2025-05-18",
+    "consoGasoilTotal": 5,
+    "consoEssenceTotal": 86
+  },
+  {
+    "id": "2f1900ce-3214-4a71-a3c2-6cc392139273",
+    "dateDebut": "2025-06-23",
+    "dateFin": "2025-06-29",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 54
+  },
+  {
+    "id": "3562a223-e1c9-4eaa-9f77-a490a99811ad",
+    "dateDebut": "2026-03-30",
+    "dateFin": "2026-04-05",
+    "consoGasoilTotal": 15,
+    "consoEssenceTotal": 8
+  },
+  {
+    "id": "38a67661-822e-43b1-88b2-b4f001a4970f",
+    "dateDebut": "2026-08-03",
+    "dateFin": "2026-08-09",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 2
+  },
+  {
+    "id": "39b923ff-8ca6-44aa-8ad4-c4eaea171e3b",
+    "dateDebut": "2025-02-17",
+    "dateFin": "2025-02-23",
+    "consoGasoilTotal": 20,
+    "consoEssenceTotal": 34
+  },
+  {
+    "id": "3a93f7b6-8928-424c-9b3b-6bc608c42a21",
+    "dateDebut": "2025-04-28",
+    "dateFin": "2025-05-04",
+    "consoGasoilTotal": 6,
+    "consoEssenceTotal": 18
+  },
+  {
+    "id": "3b60582f-6fee-409f-a94b-f6065bb1e1bd",
+    "dateDebut": "2026-09-14",
+    "dateFin": "2026-09-20",
+    "consoGasoilTotal": 7,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "3c404c7c-c1e4-49c8-97fe-315f12a7ebf2",
+    "dateDebut": "2025-06-09",
+    "dateFin": "2025-06-15",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 86
+  },
+  {
+    "id": "3cd1f6f6-82b4-4b18-b887-54653f080d61",
+    "dateDebut": "2026-10-19",
+    "dateFin": "2026-10-25",
+    "consoGasoilTotal": 12,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "3db45af5-047d-4c68-b04a-a75b03619bba",
+    "dateDebut": "2025-05-05",
+    "dateFin": "2025-05-11",
+    "consoGasoilTotal": 10,
+    "consoEssenceTotal": 57
+  },
+  {
+    "id": "3fe1eb8e-04cc-44d3-87d4-74d568984410",
+    "dateDebut": "2025-03-24",
+    "dateFin": "2025-03-30",
+    "consoGasoilTotal": 25,
+    "consoEssenceTotal": 30
+  },
+  {
+    "id": "43377373-9f21-41aa-aaf7-5041ecea39c2",
+    "dateDebut": "2025-07-28",
+    "dateFin": "2025-08-03",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "4625a516-d3f7-471a-9bd1-57de9c9be5e7",
+    "dateDebut": "2025-08-04",
+    "dateFin": "2025-08-10",
+    "consoGasoilTotal": 3,
+    "consoEssenceTotal": 22
+  },
+  {
+    "id": "4b9d7de1-e3be-498c-8bdb-bc9ac6947bd1",
+    "dateDebut": "2025-06-02",
+    "dateFin": "2025-06-08",
+    "consoGasoilTotal": 9,
+    "consoEssenceTotal": 87
+  },
+  {
+    "id": "4de70ae2-bd50-4967-bfb2-5c658e6267b2",
+    "dateDebut": "2026-08-31",
+    "dateFin": "2026-09-06",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "50d3ea8c-d3f2-47c6-86f7-149345079192",
+    "dateDebut": "2026-01-19",
+    "dateFin": "2026-01-25",
+    "consoGasoilTotal": 5,
+    "consoEssenceTotal": 3
+  },
+  {
+    "id": "53ee704b-8184-44a4-91db-0cc7c5ef38bd",
+    "dateDebut": "2025-04-21",
+    "dateFin": "2025-04-27",
+    "consoGasoilTotal": 15,
+    "consoEssenceTotal": 40
+  },
+  {
+    "id": "5853737e-9282-4815-b818-0b3f6e49b79f",
+    "dateDebut": "2025-12-29",
+    "dateFin": "2026-01-04",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "58663b99-6bf1-4eba-8c05-d46ce308c13e",
+    "dateDebut": "2026-01-26",
+    "dateFin": "2026-02-01",
+    "consoGasoilTotal": 6,
+    "consoEssenceTotal": 4
+  },
+  {
+    "id": "58c3098d-af40-4579-91ca-cb0639d75e63",
+    "dateDebut": "2025-03-31",
+    "dateFin": "2025-04-06",
+    "consoGasoilTotal": 19,
+    "consoEssenceTotal": 49
+  },
+  {
+    "id": "5b201938-c125-4636-b04f-837e5c23ab4a",
+    "dateDebut": "2025-05-19",
+    "dateFin": "2025-05-25",
+    "consoGasoilTotal": 2,
+    "consoEssenceTotal": 55
+  },
+  {
+    "id": "5b8a3936-96c1-43b4-bbdc-8e47bb8d920c",
+    "dateDebut": "2026-03-23",
+    "dateFin": "2026-03-29",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 4
+  },
+  {
+    "id": "5bee9e4b-0b0d-4c41-8f1c-16eeba96b5ba",
+    "dateDebut": "2026-09-21",
+    "dateFin": "2026-09-27",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "5d56fb6a-78df-4a28-9b0b-dd251d29ab36",
+    "dateDebut": "2025-11-24",
+    "dateFin": "2025-11-30",
+    "consoGasoilTotal": 7,
+    "consoEssenceTotal": 65
+  },
+  {
+    "id": "5e049f68-d9e5-489f-b534-1ae259a17db7",
+    "dateDebut": "2026-12-14",
+    "dateFin": "2026-12-20",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "63995712-fc61-4e7f-87bc-3f8475248e8e",
+    "dateDebut": "2026-04-13",
+    "dateFin": "2026-04-19",
+    "consoGasoilTotal": 21,
+    "consoEssenceTotal": 7
+  },
+  {
+    "id": "639a1c41-fb0a-497a-bec1-04a3d2be7956",
+    "dateDebut": "2026-12-07",
+    "dateFin": "2026-12-13",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "6b0ed7d0-6ae0-4abb-949c-9f81a0e4d96b",
+    "dateDebut": "2025-03-10",
+    "dateFin": "2025-03-16",
+    "consoGasoilTotal": 17,
+    "consoEssenceTotal": 30
+  },
+  {
+    "id": "6c842427-a8cd-48f3-892e-ec60d6be4a90",
+    "dateDebut": "2026-11-16",
+    "dateFin": "2026-11-22",
+    "consoGasoilTotal": 6,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "6fce03ab-1439-4077-aded-b263120e33a4",
+    "dateDebut": "2025-08-11",
+    "dateFin": "2025-08-17",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 18
+  },
+  {
+    "id": "7175c4b9-31c5-4cca-9113-976a0e37c67d",
+    "dateDebut": "2026-09-07",
+    "dateFin": "2026-09-13",
+    "consoGasoilTotal": 15,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "74090b9a-4a88-473e-b520-e00c0b0691c1",
+    "dateDebut": "2025-07-21",
+    "dateFin": "2025-07-27",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 46
+  },
+  {
+    "id": "75539a1e-aa31-43ab-b027-22e054ab6b98",
+    "dateDebut": "2025-10-13",
+    "dateFin": "2025-10-19",
+    "consoGasoilTotal": 15,
+    "consoEssenceTotal": 144
+  },
+  {
+    "id": "76d3dd8d-8088-4e8e-b797-88afa777786c",
+    "dateDebut": "2025-04-07",
+    "dateFin": "2025-04-13",
+    "consoGasoilTotal": 12,
+    "consoEssenceTotal": 79
+  },
+  {
+    "id": "7bf2d804-c48c-4f82-88fd-4a4752b75949",
+    "dateDebut": "2025-04-14",
+    "dateFin": "2025-04-20",
+    "consoGasoilTotal": 19,
+    "consoEssenceTotal": 87
+  },
+  {
+    "id": "7d198759-eeb1-4d1c-8c18-65b979cf7edc",
+    "dateDebut": "2025-11-17",
+    "dateFin": "2025-11-23",
+    "consoGasoilTotal": 17,
+    "consoEssenceTotal": 57
+  },
+  {
+    "id": "7db04fa6-d59e-4320-89ac-fe7844966b7a",
+    "dateDebut": "2026-06-15",
+    "dateFin": "2026-06-21",
+    "consoGasoilTotal": 26,
+    "consoEssenceTotal": 2
+  },
+  {
+    "id": "81846472-dcfe-45d5-8900-15d06700ada9",
+    "dateDebut": "2025-02-10",
+    "dateFin": "2025-02-16",
+    "consoGasoilTotal": 18,
+    "consoEssenceTotal": 42
+  },
+  {
+    "id": "8512eb6f-8e2c-42e8-89ae-56a20d7d9f8d",
+    "dateDebut": "2025-10-06",
+    "dateFin": "2025-10-12",
+    "consoGasoilTotal": 11,
+    "consoEssenceTotal": 45
+  },
+  {
+    "id": "85531c00-8440-4152-9d2e-9be4894f39b1",
+    "dateDebut": "2026-03-02",
+    "dateFin": "2026-03-08",
+    "consoGasoilTotal": 36,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "8baeed48-9d1f-439e-a33e-7f14347427ac",
+    "dateDebut": "2026-11-02",
+    "dateFin": "2026-11-08",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "92ab8220-6411-41c4-be1c-e69ec46d553c",
+    "dateDebut": "2026-06-08",
+    "dateFin": "2026-06-14",
+    "consoGasoilTotal": 26,
+    "consoEssenceTotal": 2
+  },
+  {
+    "id": "94ed15fa-2314-4f95-ba16-f55f235aba4d",
+    "dateDebut": "2025-07-07",
+    "dateFin": "2025-07-13",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 25
+  },
+  {
+    "id": "960d474c-788e-42dc-94a1-862676369071",
+    "dateDebut": "2025-06-16",
+    "dateFin": "2025-06-22",
+    "consoGasoilTotal": 5,
+    "consoEssenceTotal": 66
+  },
+  {
+    "id": "9806fd48-8dc0-44f1-9987-640bcb614f08",
+    "dateDebut": "2025-09-15",
+    "dateFin": "2025-09-21",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 49
+  },
+  {
+    "id": "98c586f6-b63b-4785-bacb-576a157d8330",
+    "dateDebut": "2026-11-30",
+    "dateFin": "2026-12-06",
+    "consoGasoilTotal": 4,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "a145a5f0-a1b8-49b0-9529-6fd219b32739",
+    "dateDebut": "2025-07-14",
+    "dateFin": "2025-07-20",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 32
+  },
+  {
+    "id": "a22a3bce-c155-4feb-812b-d5ea140333c8",
+    "dateDebut": "2025-12-01",
+    "dateFin": "2025-12-07",
+    "consoGasoilTotal": 19,
+    "consoEssenceTotal": 118
+  },
+  {
+    "id": "a85ab37a-14fb-40fa-bd7b-cdc65abb340d",
+    "dateDebut": "2026-02-23",
+    "dateFin": "2026-03-01",
+    "consoGasoilTotal": 9,
+    "consoEssenceTotal": 2
+  },
+  {
+    "id": "ab487382-0364-477a-a0d1-5a2f96ba11db",
+    "dateDebut": "2026-11-23",
+    "dateFin": "2026-11-29",
+    "consoGasoilTotal": 10,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "abc1bdd7-ba02-4b1c-a179-528829232344",
+    "dateDebut": "2026-03-16",
+    "dateFin": "2026-03-22",
+    "consoGasoilTotal": 13,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "afa86a20-ce37-4800-9824-15f623ebafb2",
+    "dateDebut": "2026-04-06",
+    "dateFin": "2026-04-12",
+    "consoGasoilTotal": 10,
+    "consoEssenceTotal": 6
+  },
+  {
+    "id": "b1449d18-b30e-4c4d-8654-50f681b07a22",
+    "dateDebut": "2026-02-16",
+    "dateFin": "2026-02-22",
+    "consoGasoilTotal": 11,
+    "consoEssenceTotal": 11
+  },
+  {
+    "id": "b1c9f25e-1559-405a-97ab-3830469480f7",
+    "dateDebut": "2025-12-08",
+    "dateFin": "2025-12-14",
+    "consoGasoilTotal": 9,
+    "consoEssenceTotal": 184
+  },
+  {
+    "id": "b4950f03-343f-470b-953f-7a7358e9dbad",
+    "dateDebut": "2025-09-22",
+    "dateFin": "2025-09-28",
+    "consoGasoilTotal": 6,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "b6e9f90b-81d1-46f7-8730-c099f9e39599",
+    "dateDebut": "2025-02-24",
+    "dateFin": "2025-03-02",
+    "consoGasoilTotal": 21,
+    "consoEssenceTotal": 36
+  },
+  {
+    "id": "b71b7085-1893-4ba2-b2ed-6fa77f88e90e",
+    "dateDebut": "2025-12-15",
+    "dateFin": "2025-12-21",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "b9e11c01-3bc2-4f8d-bf2e-bddca7925a7a",
+    "dateDebut": "2026-08-17",
+    "dateFin": "2026-08-23",
+    "consoGasoilTotal": 19,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "ba3cb2d4-6f32-4417-a1f8-bd8747f88bb7",
+    "dateDebut": "2026-08-10",
+    "dateFin": "2026-08-16",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "bbbfbf53-0a18-45d3-b115-32679090dc97",
+    "dateDebut": "2025-10-20",
+    "dateFin": "2025-10-26",
+    "consoGasoilTotal": 5,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "bfa7b4f5-32bf-411c-b78a-d2d1d0d48f9c",
+    "dateDebut": "2026-02-02",
+    "dateFin": "2026-02-08",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 5
+  },
+  {
+    "id": "bfd573cf-9953-48ea-a2e3-a0ef9868d4d1",
+    "dateDebut": "2026-01-05",
+    "dateFin": "2026-01-11",
+    "consoGasoilTotal": 16,
+    "consoEssenceTotal": 12
+  },
+  {
+    "id": "c497f61c-07c9-4381-8eed-0c85c8717f4d",
+    "dateDebut": "2025-08-25",
+    "dateFin": "2025-08-31",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 7
+  },
+  {
+    "id": "ce4ef541-3eac-4524-b8c4-0afc81ba3167",
+    "dateDebut": "2025-09-29",
+    "dateFin": "2025-10-05",
+    "consoGasoilTotal": 9,
+    "consoEssenceTotal": 15
+  },
+  {
+    "id": "ceb21b08-a8e9-4611-a99c-21a150607660",
+    "dateDebut": "2026-03-09",
+    "dateFin": "2026-03-15",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 5
+  },
+  {
+    "id": "d17e6224-7734-495c-8c1c-5772a4b09130",
+    "dateDebut": "2026-07-27",
+    "dateFin": "2026-08-02",
+    "consoGasoilTotal": 10,
+    "consoEssenceTotal": 5
+  },
+  {
+    "id": "d31ffa78-6857-4812-830a-e80e6a4cf90f",
+    "dateDebut": "2025-01-27",
+    "dateFin": "2025-02-02",
+    "consoGasoilTotal": 17,
+    "consoEssenceTotal": 30
+  },
+  {
+    "id": "d4099b7f-4a46-4f1c-845a-e91d34985a58",
+    "dateDebut": "2025-05-26",
+    "dateFin": "2025-06-01",
+    "consoGasoilTotal": 5,
+    "consoEssenceTotal": 23
+  },
+  {
+    "id": "d521992f-737f-495e-9367-24b786b2855e",
+    "dateDebut": "2025-10-27",
+    "dateFin": "2025-11-02",
+    "consoGasoilTotal": 7,
+    "consoEssenceTotal": 59
+  },
+  {
+    "id": "de3bbc93-7221-4197-9eba-00c0c2f945aa",
+    "dateDebut": "2026-05-25",
+    "dateFin": "2026-05-31",
+    "consoGasoilTotal": 9,
+    "consoEssenceTotal": 10
+  },
+  {
+    "id": "de62b8c3-d195-4865-8382-ffff77e7527a",
+    "dateDebut": "2025-09-01",
+    "dateFin": "2025-09-07",
+    "consoGasoilTotal": 6,
+    "consoEssenceTotal": 53
+  },
+  {
+    "id": "dfd064e6-ac4b-400d-b051-c3ede94fd004",
+    "dateDebut": "2026-04-27",
+    "dateFin": "2026-05-03",
+    "consoGasoilTotal": 18,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "e134bcd4-ab3a-4002-a04f-0bdc079b00c9",
+    "dateDebut": "2026-05-04",
+    "dateFin": "2026-05-10",
+    "consoGasoilTotal": 23,
+    "consoEssenceTotal": 5
+  },
+  {
+    "id": "e5589372-abf2-45d2-ae92-40bb48f2e70f",
+    "dateDebut": "2026-02-09",
+    "dateFin": "2026-02-15",
+    "consoGasoilTotal": 4,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "e56ab2df-e385-46ad-8f40-5cceaaa02196",
+    "dateDebut": "2026-06-22",
+    "dateFin": "2026-06-28",
+    "consoGasoilTotal": 22,
+    "consoEssenceTotal": 2
+  },
+  {
+    "id": "e59773ff-e26f-4601-bcc0-a0b74ec5cb5c",
+    "dateDebut": "2026-01-12",
+    "dateFin": "2026-01-18",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 9
+  },
+  {
+    "id": "e746b240-690c-40e1-977c-fe68810fd219",
+    "dateDebut": "2026-10-05",
+    "dateFin": "2026-10-11",
+    "consoGasoilTotal": 11,
+    "consoEssenceTotal": 0
+  },
+  {
+    "id": "ea187410-8a84-4930-ad41-b9802a28ded8",
+    "dateDebut": "2026-04-20",
+    "dateFin": "2026-04-26",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 3
+  },
+  {
+    "id": "eb44af36-3e7d-4176-9ac9-2a0c980b7dcf",
+    "dateDebut": "2025-11-10",
+    "dateFin": "2025-11-16",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 85
+  },
+  {
+    "id": "ec34f3a3-73c2-4c36-a996-105d3fba62e5",
+    "dateDebut": "2025-03-03",
+    "dateFin": "2025-03-09",
+    "consoGasoilTotal": 20,
+    "consoEssenceTotal": 47
+  },
+  {
+    "id": "f4bd226f-ab3f-440d-af84-a8cffe23945c",
+    "dateDebut": "2026-07-20",
+    "dateFin": "2026-07-26",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 6
+  },
+  {
+    "id": "f666be6c-826d-44e4-94e0-238c964c7045",
+    "dateDebut": "2025-11-03",
+    "dateFin": "2025-11-09",
+    "consoGasoilTotal": 14,
+    "consoEssenceTotal": 58
+  },
+  {
+    "id": "f6e4e4c4-db35-44c1-8a3e-74e9823d5bcf",
+    "dateDebut": "2026-05-18",
+    "dateFin": "2026-05-24",
+    "consoGasoilTotal": 17,
+    "consoEssenceTotal": 2
+  },
+  {
+    "id": "fc83fdb7-db5d-4e15-b583-e2aecc7d3427",
+    "dateDebut": "2026-05-11",
+    "dateFin": "2026-05-17",
+    "consoGasoilTotal": 19,
+    "consoEssenceTotal": 6
+  },
+  {
+    "id": "fd324498-5922-4def-8211-65823328e771",
+    "dateDebut": "2026-09-28",
+    "dateFin": "2026-10-04",
+    "consoGasoilTotal": 0,
+    "consoEssenceTotal": 0
+  }
+]

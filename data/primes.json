@@ -1,0 +1,317 @@
+[
+  {
+    "id": "072b5321-9dff-430b-a1bc-85c3390fb0b8",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 8,
+    "montant": 31376,
+    "libelle": "Prime Comptabilité",
+    "payee": false
+  },
+  {
+    "id": "14738268-e568-4fc9-884f-05f8b45fe717",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 4,
+    "montant": 14632,
+    "libelle": "Prime Vente",
+    "payee": false
+  },
+  {
+    "id": "1afe32b7-6430-41fa-89d8-0568b47890b8",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 12,
+    "montant": 37779,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "24aa4587-aa5a-4b2b-ab2e-5e3fdc667690",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 5,
+    "montant": 18300,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "36dfb9ec-fb69-40fb-96f9-4df6b1f7fbf5",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 7,
+    "montant": 22341,
+    "libelle": "Prime Logistique",
+    "payee": true
+  },
+  {
+    "id": "3b9d06f5-6f6b-41fc-8ef9-2163498f84a6",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 10,
+    "montant": 19439,
+    "libelle": "Prime Production",
+    "payee": true
+  },
+  {
+    "id": "3e0d44fe-0fa6-42d2-b2a3-f16deb5ade67",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 5,
+    "montant": 10063,
+    "libelle": "Prime Logistique",
+    "payee": false
+  },
+  {
+    "id": "4dfb10f5-5b88-4b51-93f4-f2fb88a97994",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 4,
+    "montant": 10631,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "514dabdb-6c19-498a-8940-f8b1cb736517",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 10,
+    "montant": 13645,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "6b107eb1-2a4c-4da3-95c3-aebf9e0b67ab",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 9,
+    "montant": 24600,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "71c498ad-08fd-49ee-8c77-ec2c66908f0a",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 11,
+    "montant": 12623,
+    "libelle": "Prime Comptabilité",
+    "payee": true
+  },
+  {
+    "id": "72a0a761-2650-4da1-b8d9-036dfcb299ab",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 3,
+    "montant": 30622,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "7b9e37ac-9ab2-46de-a271-a43f6bb436de",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 8,
+    "montant": 22928,
+    "libelle": "Prime Vente",
+    "payee": false
+  },
+  {
+    "id": "7c5f4c7a-1e9e-45e9-9c1f-b4c8fa1e975c",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 6,
+    "montant": 27268,
+    "libelle": "Prime Production",
+    "payee": true
+  },
+  {
+    "id": "7f781d45-f8f5-4728-817c-5037b365d712",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 4,
+    "montant": 21011,
+    "libelle": "Prime Logistique",
+    "payee": true
+  },
+  {
+    "id": "841b6590-dd3c-49f3-bfc8-ba5bb4d8b497",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 6,
+    "montant": 30759,
+    "libelle": "Prime Comptabilité",
+    "payee": true
+  },
+  {
+    "id": "8d469f13-cf46-4c1e-940b-1f2e3a2a9958",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 1,
+    "montant": 15194,
+    "libelle": "Prime Production",
+    "payee": true
+  },
+  {
+    "id": "8d4ff2a0-88c5-4de4-be89-b91487d83712",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 9,
+    "montant": 28756,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "8e444f0d-e28f-47a7-85a3-29d1bb5b4991",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 1,
+    "montant": 14583,
+    "libelle": "Prime Vente",
+    "payee": true
+  },
+  {
+    "id": "8f9b6004-d672-449f-8970-be0fa1c861bc",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 10,
+    "montant": 24170,
+    "libelle": "Prime Comptabilité",
+    "payee": false
+  },
+  {
+    "id": "9de51bb0-5ab2-4fe4-92ce-8a082922d4b0",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 10,
+    "montant": 32097,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "ad99bc09-a768-421f-8e75-14c0e9cee200",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 9,
+    "montant": 25524,
+    "libelle": "Prime Logistique",
+    "payee": true
+  },
+  {
+    "id": "ae03a1b0-fe24-4f9a-a421-eb6bf17b89dc",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 11,
+    "montant": 13902,
+    "libelle": "Prime Logistique",
+    "payee": false
+  },
+  {
+    "id": "af2e646a-54c8-483c-9c09-15e9df86d741",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 4,
+    "montant": 18306,
+    "libelle": "Prime Logistique",
+    "payee": false
+  },
+  {
+    "id": "b1f6db53-e855-4cc7-b7fe-2dd0372cfba8",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 7,
+    "montant": 37410,
+    "libelle": "Prime Production",
+    "payee": true
+  },
+  {
+    "id": "b2510f06-05e5-40ea-93f2-5284ce859e62",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 9,
+    "montant": 9815,
+    "libelle": "Prime Vente",
+    "payee": false
+  },
+  {
+    "id": "b8edd134-66ca-468e-98c6-2511c3c23316",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 2,
+    "montant": 16323,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "bc8b99ec-4349-4894-a66e-fc9bdfed34f2",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 10,
+    "montant": 21916,
+    "libelle": "Prime Logistique",
+    "payee": false
+  },
+  {
+    "id": "c05f8298-c839-4250-8f2f-b4c6b2cf1695",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 5,
+    "montant": 39210,
+    "libelle": "Prime Comptabilité",
+    "payee": true
+  },
+  {
+    "id": "c5ff32a8-cedc-4075-9934-cc598c60c857",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 10,
+    "montant": 14336,
+    "libelle": "Prime Logistique",
+    "payee": true
+  },
+  {
+    "id": "c7ec3cd0-ca7c-49c8-847f-0d568efa243e",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 12,
+    "montant": 32338,
+    "libelle": "Prime Production",
+    "payee": false
+  },
+  {
+    "id": "c8900027-fd12-46c5-bcd2-9458767f97c7",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 4,
+    "montant": 13683,
+    "libelle": "Prime Vente",
+    "payee": false
+  },
+  {
+    "id": "e6844cab-1659-4fd4-b629-1c2ce7e990ce",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 3,
+    "montant": 11868,
+    "libelle": "Prime Vente",
+    "payee": false
+  },
+  {
+    "id": "ee78c119-525f-40d1-9499-466cf08ddd03",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 5,
+    "montant": 21657,
+    "libelle": "Prime Vente",
+    "payee": false
+  },
+  {
+    "id": "fd132b1a-7a06-4e78-9868-e4b459ab39b0",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 5,
+    "montant": 33679,
+    "libelle": "Prime Logistique",
+    "payee": false
+  }
+]

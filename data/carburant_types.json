@@ -1,0 +1,14 @@
+[
+  {
+    "id": "3f327736-7548-42da-9e3a-f43240d221ad",
+    "nom": "Gasoil",
+    "unite": "L",
+    "facteur_co2": 2.68
+  },
+  {
+    "id": "b25e6357-3b52-485e-98ff-de3da1369032",
+    "nom": "Essence",
+    "unite": "L",
+    "facteur_co2": 2.31
+  }
+]

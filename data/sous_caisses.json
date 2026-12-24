@@ -1,0 +1,20 @@
+[
+  {
+    "id": "398bb509-2994-45b2-9542-57988ddda250",
+    "caisseId": "b37958f3-a2c6-459c-9c5a-be452575b62b",
+    "nom": "Espèces CDF",
+    "devise": "CDF",
+    "solde_initial": 2000000,
+    "typePaiement": "1",
+    "actif": true
+  },
+  {
+    "id": "a5d0f636-4d93-44aa-8fec-d26f1dea9cfd",
+    "caisseId": "b37958f3-a2c6-459c-9c5a-be452575b62b",
+    "nom": "Espèces USD",
+    "devise": "USD",
+    "solde_initial": 5000,
+    "typePaiement": "1",
+    "actif": true
+  }
+]

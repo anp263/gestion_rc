@@ -1,0 +1,24 @@
+[
+  {
+    "id": "6f0a3096-c498-465e-9477-35ca9e3bfa08",
+    "compte_id": "16388971-c755-4f11-92ff-49557db27a67",
+    "semaine_id": null,
+    "date_import": "2025-01-04T23:00:00.000Z",
+    "nom_fichier": "releve_2025.csv",
+    "statut": "valide"
+  },
+  {
+    "id": "abe43033-d30e-4341-b3cd-d476ea6a3021",
+    "compte_id": "16388971-c755-4f11-92ff-49557db27a67",
+    "semaine_id": null,
+    "date_import": "2026-01-04T23:00:00.000Z",
+    "nom_fichier": "releve_2026.csv",
+    "statut": "valide"
+  },
+  {
+    "statut": "valide",
+    "date_modification": "2026-12-22T22:00:57.861042",
+    "id": "d1603ec4-55e2-4e41-8d71-5e1f3a24dd4e",
+    "updatedAt": "2026-12-22T22:00:57.861042"
+  }
+]

@@ -26,7 +26,6 @@ env/
 
 # Fichiers temporaires
 *.odt
-data/
 demarrer.sh
 redemarrer.sh
 

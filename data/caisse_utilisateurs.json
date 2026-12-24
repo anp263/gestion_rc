@@ -1,0 +1,14 @@
+[
+  {
+    "id": "6a53119f-7091-4615-9baf-25a1c7e41c2d",
+    "caisseId": "b37958f3-a2c6-459c-9c5a-be452575b62b",
+    "utilisateurId": "a86f662a-8059-4403-8209-3365755c8666",
+    "peutCloturer": true
+  },
+  {
+    "id": "8e12e563-e30a-4191-9c4f-8deeba72ed16",
+    "caisseId": "b37958f3-a2c6-459c-9c5a-be452575b62b",
+    "utilisateurId": "9b3e2311-6065-4667-9594-ffdf7dc1c942",
+    "peutCloturer": false
+  }
+]

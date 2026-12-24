@@ -1,0 +1,104 @@
+[
+  {
+    "transfertId": "6d0ce9af-76e6-4178-8da5-7f3754ae5904",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 100,
+    "quantiteRecue": 0,
+    "id": "3a5eb2a1-2dbd-4a2b-a620-391f0c486b4e",
+    "dateCreation": "2026-12-17T11:42:09.816Z",
+    "updatedAt": "2026-12-17T11:42:09.816Z"
+  },
+  {
+    "transfertId": "6e758bcb-b133-4d36-a26a-bef2bdf55bf0",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 100,
+    "quantiteRecue": 0,
+    "id": "e1b96d18-c8e3-45b5-91e0-0339543dc1b6",
+    "dateCreation": "2026-12-17T11:46:55.435Z",
+    "updatedAt": "2026-12-17T11:46:55.435Z"
+  },
+  {
+    "transfertId": "9b3c3feb-254c-4493-88f1-c2239fac2277",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 500,
+    "quantiteRecue": 0,
+    "id": "ac85050b-dead-4de2-b9eb-23f676a86afe",
+    "dateCreation": "2026-12-17T11:47:59.140Z",
+    "updatedAt": "2026-12-17T11:47:59.140Z"
+  },
+  {
+    "transfertId": "76aae408-c046-46dd-aea0-451cced804cb",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 100,
+    "quantiteRecue": 0,
+    "id": "58e70b43-36d2-4690-a9fb-1a2433a15b89",
+    "dateCreation": "2026-12-17T11:51:29.829Z",
+    "updatedAt": "2026-12-17T11:51:29.829Z"
+  },
+  {
+    "transfertId": "7e122a7e-5272-4a23-b702-b024950d71f1",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 123,
+    "quantiteRecue": 0,
+    "id": "e7e08af3-10eb-4cbe-8a04-ea35e4757192",
+    "dateCreation": "2026-12-17T11:53:14.702Z",
+    "updatedAt": "2026-12-17T11:53:14.702Z"
+  },
+  {
+    "transfertId": "9f7944bc-7429-4bb8-97a1-d7ed95269e78",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 100,
+    "quantiteRecue": 0,
+    "id": "dd082d3b-4d7d-4dd0-9572-f141038d4d25",
+    "dateCreation": "2026-12-17T13:03:41.578Z",
+    "updatedAt": "2026-12-17T13:03:41.578Z"
+  },
+  {
+    "transfertId": "18ba70ef-7d8e-4a44-849a-3b3dc8f449fa",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 11,
+    "quantiteRecue": 0,
+    "id": "2b2bd51b-e39f-46ef-a6a2-d23e68ccf5c0",
+    "dateCreation": "2026-12-17T13:20:21.645Z",
+    "updatedAt": "2026-12-17T13:20:21.645Z"
+  },
+  {
+    "transfertId": "1c18a84c-49b2-438b-b8b3-58ec6623a0c2",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 111,
+    "quantiteRecue": 0,
+    "id": "e6da3666-2fbf-4004-8294-2611512500aa",
+    "dateCreation": "2026-12-17T13:21:46.628Z",
+    "updatedAt": "2026-12-17T13:21:46.628Z"
+  },
+  {
+    "transfertId": "d8db38d8-6169-4330-af61-d1ce3bb1d991",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 13,
+    "quantiteRecue": 13,
+    "id": "07314302-985b-4d38-bb0c-973cb9d655e5",
+    "dateCreation": "2026-12-17T13:30:15.532Z",
+    "updatedAt": "2026-12-17T14:30:27.585239",
+    "date_modification": "2026-12-17T14:30:27.585239"
+  },
+  {
+    "transfertId": "f439e704-5b47-4c5d-93ec-373254e7130d",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 100,
+    "quantiteRecue": 98,
+    "id": "081d1419-3c96-4b29-a6b7-7fcf5509555b",
+    "dateCreation": "2026-12-17T13:31:28.618Z",
+    "updatedAt": "2026-12-17T14:31:45.952326",
+    "date_modification": "2026-12-17T14:31:45.952326"
+  },
+  {
+    "transfertId": "6fc76d40-7c8e-4906-bd4b-a1301b58d8e6",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 100,
+    "quantiteRecue": 97,
+    "id": "735b8bea-ec75-49d2-917e-6bf4662e4fd0",
+    "dateCreation": "2026-12-17T13:38:49.483Z",
+    "updatedAt": "2026-12-17T14:39:09.759771",
+    "date_modification": "2026-12-17T14:39:09.759771"
+  }
+]

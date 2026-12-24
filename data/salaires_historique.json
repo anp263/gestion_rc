@@ -1,0 +1,44 @@
+[
+  {
+    "id": "04a65953-474b-4aa1-b454-a2aeb66e7b16",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "date_effet": "2023-04-01",
+    "montant": 250000,
+    "motif": "Salaire initial"
+  },
+  {
+    "id": "28498934-aa28-4cec-965d-ca51f3e114a5",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "date_effet": "2024-03-01",
+    "montant": 180000,
+    "motif": "Salaire initial"
+  },
+  {
+    "id": "332cd7b9-b4ea-45ca-b01c-3f20fcfbb379",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "date_effet": "2024-01-01",
+    "montant": 150000,
+    "motif": "Salaire initial"
+  },
+  {
+    "id": "482157dd-e1d5-4fab-9b78-1bdf45458a50",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "date_effet": "2024-06-01",
+    "montant": 300000,
+    "motif": "Salaire initial"
+  },
+  {
+    "id": "9842d1ce-ee4d-42a6-989d-b85c5f969433",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "date_effet": "2026-05-31",
+    "montant": 195000,
+    "motif": "Augmentation annuelle"
+  },
+  {
+    "id": "c4ddee53-703f-41a7-9189-161c443d041f",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "date_effet": "2024-02-01",
+    "montant": 200000,
+    "motif": "Salaire initial"
+  }
+]

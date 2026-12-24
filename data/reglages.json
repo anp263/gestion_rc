@@ -1,0 +1,121 @@
+{
+  "roles": [
+    {
+      "nom": "superviseur",
+      "permissions": {
+        "recolte": "ecriture",
+        "production": "ecriture",
+        "stocks": "ecriture",
+        "clients": "ecriture",
+        "caisses": "ecriture",
+        "budgets": "ecriture",
+        "reglages": "ecriture",
+        "factures": "ecriture",
+        "travailleurs": "ecriture",
+        "banque": "ecriture"
+      },
+      "groupes": [
+        "admin",
+        "production",
+        "ventes",
+        "caisse_banque",
+        "finance"
+      ]
+    },
+    {
+      "nom": "superviseur_huilerie",
+      "permissions": {
+        "recolte": "lecture",
+        "production": "ecriture",
+        "stocks": "ecriture",
+        "clients": "lecture",
+        "caisses": "lecture",
+        "budgets": "lecture",
+        "reglages": "lecture",
+        "factures": "lecture",
+        "travailleurs": "aucun",
+        "banque": "aucun"
+      },
+      "groupes": [
+        "production"
+      ]
+    },
+    {
+      "nom": "superviseur_vente",
+      "permissions": {
+        "recolte": "lecture",
+        "production": "lecture",
+        "stocks": "ecriture",
+        "clients": "ecriture",
+        "caisses": "lecture",
+        "budgets": "lecture",
+        "reglages": "lecture",
+        "factures": "ecriture",
+        "travailleurs": "aucun",
+        "banque": "aucun"
+      },
+      "groupes": [
+        "ventes",
+        "caisse_banque"
+      ]
+    },
+    {
+      "nom": "vendeur",
+      "permissions": {
+        "recolte": "aucun",
+        "production": "aucun",
+        "stocks": "lecture",
+        "clients": "ecriture",
+        "caisses": "aucun",
+        "budgets": "aucun",
+        "reglages": "aucun",
+        "factures": "lecture",
+        "travailleurs": "aucun",
+        "banque": "aucun"
+      },
+      "groupes": []
+    },
+    {
+      "nom": "caissier",
+      "permissions": {
+        "recolte": "aucun",
+        "production": "aucun",
+        "stocks": "lecture",
+        "clients": "lecture",
+        "caisses": "ecriture",
+        "budgets": "lecture",
+        "reglages": "aucun",
+        "factures": "lecture",
+        "travailleurs": "aucun",
+        "banque": "aucun"
+      },
+      "groupes": [
+        "caisse_banque"
+      ]
+    }
+  ],
+  "taux_conversion": {
+    "huile_l_kg": 0.9,
+    "fruits_l_kg": 0.8333333333333334
+  },
+  "facteurs_emission": {
+    "gasoil_kg_co2_par_l": 2.68,
+    "essence_kg_co2_par_l": 2.31
+  },
+  "parcelles": [
+    "Parcelle A",
+    "Parcelle B",
+    "Parcelle C"
+  ],
+  "coordonnees": {
+    "nom": "",
+    "adresse": "",
+    "telephone": "",
+    "email": "",
+    "logo": "",
+    "legalInfo": ""
+  },
+  "taux_change": {
+    "USD_CDF": 2500
+  }
+}

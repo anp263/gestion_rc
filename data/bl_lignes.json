@@ -1,0 +1,702 @@
+[
+  {
+    "id": "031a24a1-63a7-45f6-9a69-f90e5e535700",
+    "blId": "ab71bd32-620a-440c-a7d5-bfb4d43d0307",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "0592121f-06d1-4ef8-9333-b675e2035821",
+    "blId": "daf2f4b7-319f-49fd-b8dd-fc278f78d19a",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "0a1a8823-6e0d-4832-b1b5-96e11efe54ff",
+    "blId": "0edcdec7-e937-4e77-888d-7359d620944d",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 5
+  },
+  {
+    "id": "0af8392c-a1db-4991-b04f-386864c19567",
+    "blId": "a9b14826-7d8c-4cff-8d8e-d60f54cd4d85",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "11551fa5-5b56-4358-bed2-f9fd167c2371",
+    "blId": "9ea589e0-b629-4283-9f96-d5b809e8c6a0",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 8
+  },
+  {
+    "id": "13560c7f-462e-4c5f-9133-c9d4fe1a0467",
+    "blId": "1777b116-2271-4bbf-8daa-ebe1b2ac04c5",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "16379ba1-6e2e-4f12-accb-7bdcb1a4d487",
+    "blId": "32c10b46-639d-4418-bf57-1267b08b1ced",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "173a44bd-e48c-4b90-9ffe-3866fd74c55c",
+    "blId": "e67ab08f-3916-432d-b83a-8737e00a6fa7",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "1b127fb4-3eab-4ed1-9feb-7624b6c2b1a4",
+    "blId": "db41a482-b401-4b26-bf4f-b0931ae2fba3",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 14
+  },
+  {
+    "id": "1ffcdeeb-7283-4ccd-9703-1b80a02cd268",
+    "blId": "3a8cfd12-fd38-48bf-b609-57307049a69d",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 14
+  },
+  {
+    "id": "2086ac53-9124-4e71-83a8-40633aa9e338",
+    "blId": "52665c1c-b3a1-4aca-a23a-4c68c8a70f5c",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "2336bf3c-9d2c-4408-b877-f3dbb3522588",
+    "blId": "22206da1-db9b-4478-901e-68bafabc07ed",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "23c583d8-6845-4df6-94c8-c3695f9b56bd",
+    "blId": "9ea589e0-b629-4283-9f96-d5b809e8c6a0",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "24e53b3a-360a-48e3-bb63-ef18551b28b5",
+    "blId": "4a9cc852-9c2f-4a10-9ebf-f68bca0a5ec9",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "270d69df-8c27-473a-99f5-e9d699d613be",
+    "blId": "4298e205-1652-4546-8287-9b0de666d70f",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "2842f88f-55b3-41e5-a55b-18c94fbe79f3",
+    "blId": "4a9cc852-9c2f-4a10-9ebf-f68bca0a5ec9",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 17
+  },
+  {
+    "id": "2a6575e5-e2f8-42ab-99e4-a6da5b4ac970",
+    "blId": "42c0c27a-316e-4596-8df4-e4231e524d74",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 19
+  },
+  {
+    "id": "2ac235e1-4de5-4511-afad-5dc12debcb1c",
+    "blId": "a7320019-e896-4cac-a72a-373dd1b247c8",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 17
+  },
+  {
+    "id": "2cec578b-af0d-487c-8247-394504c278f0",
+    "blId": "2f62fbd8-ae6a-40a2-9f7f-0df2e5c51b74",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "2ec4506d-ee8f-4a29-b182-ec9b3db51cb2",
+    "blId": "cd448829-579c-4f66-bb40-baf916759131",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "2f9ba9ca-3eb7-4b6e-bebe-b7226f810c84",
+    "blId": "fe34fd92-54d1-46d6-9476-1730c57651e2",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "32f32509-101f-453f-bd36-c83cb55778d7",
+    "blId": "5ec7b19b-0f03-491b-b2fd-b576efc2e870",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 19
+  },
+  {
+    "id": "349632a9-2b01-454c-a1fc-37caa231f158",
+    "blId": "7314967c-ca90-45a8-8b40-c475eda7231a",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 5
+  },
+  {
+    "id": "36fae9c8-4349-4fd2-9528-613214181856",
+    "blId": "e68e9d88-ee3e-44d8-9dcd-25de2791d5d1",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "37e89f22-55f9-4d88-af49-738316ae326f",
+    "blId": "66353516-6ba7-423d-a4cb-3d8677893148",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 8
+  },
+  {
+    "id": "38d752b5-82f0-49f1-838c-6df6e9dd4c30",
+    "blId": "28e1db24-1996-4a71-9fce-0b513e4ac2e9",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 18
+  },
+  {
+    "id": "39075987-8cc3-455c-ba95-1f58d261328c",
+    "blId": "43c7d82e-1f05-4053-943f-d988c0bb4e02",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 18
+  },
+  {
+    "id": "3a2a1a05-a2be-40a1-9c3a-da55f40e57f4",
+    "blId": "0edcdec7-e937-4e77-888d-7359d620944d",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "3b68aeb2-a0d6-47cf-be1d-ab1f996dde8d",
+    "blId": "43c7d82e-1f05-4053-943f-d988c0bb4e02",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 19
+  },
+  {
+    "id": "3bd5ee0a-fc6e-4556-b9b4-972cc7a88797",
+    "blId": "52665c1c-b3a1-4aca-a23a-4c68c8a70f5c",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 6
+  },
+  {
+    "id": "3e8a9624-ee87-4978-831a-11c5af33d3b7",
+    "blId": "753a6452-9249-4201-a39a-4c1d1cddbdfc",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "42287132-2239-4f21-8b66-909efb38c403",
+    "blId": "825cec49-209b-4dac-8b57-980b789d5bd2",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "46f9d149-f999-44a0-85a4-c2650c3f311c",
+    "blId": "64ca0e7f-4406-406f-ab0f-e953c38b864c",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "4ace181b-c4e7-4a44-a8fe-6f0319a1cb56",
+    "blId": "58874db4-dfad-47fc-8c71-de075f34e989",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 15
+  },
+  {
+    "id": "4ad800e9-bd9f-4ea0-aa82-14d210c6861c",
+    "blId": "1dc13bd1-5265-402c-9857-8b3771c2b100",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 18
+  },
+  {
+    "id": "539c3c76-3987-4a95-bef1-5c1e779bd6a6",
+    "blId": "892a5e41-9599-4c15-8fc0-c96a198f0e89",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "560f5bdd-2748-40ed-938e-8a9460db72bd",
+    "blId": "ed5882a2-14b4-4935-8dba-61f6a85cbcaf",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 5
+  },
+  {
+    "id": "5a14515a-4bec-4714-8e19-26f775e0cc08",
+    "blId": "9675854c-bff6-4c6c-bfa9-25fc72ee27b0",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 15
+  },
+  {
+    "id": "5a4d67c1-3dc7-477a-84d1-fcf794b4dea1",
+    "blId": "5ec7b19b-0f03-491b-b2fd-b576efc2e870",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 19
+  },
+  {
+    "id": "5b374267-a0ab-450b-a67d-4696d2e0d2c2",
+    "blId": "7314967c-ca90-45a8-8b40-c475eda7231a",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "5ed5947c-12a9-4d3b-bf0d-84455a962e0f",
+    "blId": "4298e205-1652-4546-8287-9b0de666d70f",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 17
+  },
+  {
+    "id": "6012f5b8-59df-444a-975a-30157cb76002",
+    "blId": "d545ceda-f3c1-4034-98a4-6d567c886db5",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "62a6028c-7c17-4139-b62e-75a1bc779117",
+    "blId": "b4d6bab3-8b10-4c86-a638-92f43f502189",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "6478b35a-0f0d-40aa-8879-c11460a8ae63",
+    "blId": "107c88d2-ad09-41dd-a708-6bc59499aa33",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 8
+  },
+  {
+    "id": "6505611c-9952-44f9-9d01-970277cb4323",
+    "blId": "32c10b46-639d-4418-bf57-1267b08b1ced",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "676dc885-54ed-49f7-bf11-33122adca33d",
+    "blId": "753a6452-9249-4201-a39a-4c1d1cddbdfc",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 18
+  },
+  {
+    "id": "68404dad-cbba-48b4-b861-6113b972e648",
+    "blId": "42c0c27a-316e-4596-8df4-e4231e524d74",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "69c29f7d-8983-4146-b7e4-e1fa95b51331",
+    "blId": "379f0502-f18b-4e3b-b02b-5f1ed684032d",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 9
+  },
+  {
+    "id": "6a945d22-4e5f-4147-8831-604bd7414366",
+    "blId": "825cec49-209b-4dac-8b57-980b789d5bd2",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 5
+  },
+  {
+    "id": "6d6e0d99-344d-45e3-8330-77dbf4445546",
+    "blId": "8f206ad0-c4c2-4446-9b63-a6f256ca9671",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "6eaacc1d-f6d7-4b9f-8e7f-678d3256a02b",
+    "blId": "7d3ac7c0-cb6f-44e5-a843-4d324fd732b3",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 9
+  },
+  {
+    "id": "74ea4c83-5cb4-4a9c-b14d-8fdea9ee73c4",
+    "blId": "a7320019-e896-4cac-a72a-373dd1b247c8",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 6
+  },
+  {
+    "id": "759adb7d-4f30-40b6-95bf-f53dcf5d6674",
+    "blId": "b4d6bab3-8b10-4c86-a638-92f43f502189",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 5
+  },
+  {
+    "id": "764b5ee3-7953-4039-9792-12abcf70503e",
+    "blId": "dcde257c-ca61-4872-997f-79a45f635390",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "786789a8-93c3-46ed-bec3-2257e84b7471",
+    "blId": "107c88d2-ad09-41dd-a708-6bc59499aa33",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 17
+  },
+  {
+    "id": "7ae5b3c3-e280-4f2d-b018-ded07366a5d1",
+    "blId": "203aa0f9-cc91-437d-a28c-e28594ccd810",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "7edac32b-d97f-4b2d-954c-018261c1ac52",
+    "blId": "83c486cd-192c-4912-9005-fe53a5fcb4f3",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "80e50803-1125-48fc-bdec-6a04a4537051",
+    "blId": "22206da1-db9b-4478-901e-68bafabc07ed",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 17
+  },
+  {
+    "id": "883ed32d-6c9b-46a7-8b5f-19ebbf1c4f70",
+    "blId": "dcde257c-ca61-4872-997f-79a45f635390",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 8
+  },
+  {
+    "id": "8c7c6f56-534c-477e-81bc-a3e1c55e5d9f",
+    "blId": "203aa0f9-cc91-437d-a28c-e28594ccd810",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 14
+  },
+  {
+    "id": "8ca36722-1d4e-4413-aa37-f1fa938d51df",
+    "blId": "2f62fbd8-ae6a-40a2-9f7f-0df2e5c51b74",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "90ddf993-0671-4c79-82ea-6d3115ae8cf4",
+    "blId": "7d3ac7c0-cb6f-44e5-a843-4d324fd732b3",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "924be583-17f3-4c9b-a556-7e0a697868da",
+    "blId": "a9b14826-7d8c-4cff-8d8e-d60f54cd4d85",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "9aa1f440-a4b7-41ab-a789-4c1c785347ee",
+    "blId": "6d25245e-240b-4cab-b7a0-798159a193d4",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "a4d18012-10fa-412c-9404-880a6b662607",
+    "blId": "e67ab08f-3916-432d-b83a-8737e00a6fa7",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 9
+  },
+  {
+    "id": "a66e0ab3-8069-4b16-9285-9dd289f1d753",
+    "blId": "7bc7403a-005f-41be-b204-a529ef3306fe",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "a6ec36cd-4da1-48b9-b3fb-a27abf092f7f",
+    "blId": "e68e9d88-ee3e-44d8-9dcd-25de2791d5d1",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 14
+  },
+  {
+    "id": "a9c95b3e-52b6-4f02-aa93-f0dba0ee9b39",
+    "blId": "3a8cfd12-fd38-48bf-b609-57307049a69d",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 6
+  },
+  {
+    "id": "aaaeb61c-c9b5-4fdc-9352-f38f11eabcf2",
+    "blId": "daf2f4b7-319f-49fd-b8dd-fc278f78d19a",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "ac769133-0d06-4c18-8ab8-9a91fd353532",
+    "blId": "7bc7403a-005f-41be-b204-a529ef3306fe",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "acf4cfa7-bca3-4f8a-8b9a-97ef32631eb2",
+    "blId": "6d25245e-240b-4cab-b7a0-798159a193d4",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 18
+  },
+  {
+    "id": "ad73f126-0954-4be4-b70d-a39026517ee1",
+    "blId": "66353516-6ba7-423d-a4cb-3d8677893148",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 19
+  },
+  {
+    "id": "b12111c8-c70b-4ec4-9346-a54bd6b56abf",
+    "blId": "379f0502-f18b-4e3b-b02b-5f1ed684032d",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "b32e4861-a076-48b6-8519-2e0a68499e83",
+    "blId": "8551ae7a-2829-41f5-b4d5-08358b4cfc7f",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 19
+  },
+  {
+    "id": "b3c46242-c8f9-4aae-ad7c-02d93ce72621",
+    "blId": "db41a482-b401-4b26-bf4f-b0931ae2fba3",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "b463127e-c659-4f9a-b4e3-76142a14b8e7",
+    "blId": "b5fe06a2-de90-4f30-ab65-8242cd05ed4b",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "bbd4fd4e-962b-4d05-a68d-f3ea3e853adb",
+    "blId": "6f7f1c0d-cac1-45e1-a0b0-82360d6180c4",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 17
+  },
+  {
+    "id": "bf65f026-b992-45a1-b486-d671470ed72f",
+    "blId": "b5fe06a2-de90-4f30-ab65-8242cd05ed4b",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 17
+  },
+  {
+    "id": "c1a8c762-c02f-4327-8434-0e2ac1eed5eb",
+    "blId": "7a1c99fd-e575-45da-b909-e956e26ddbde",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "c59c6092-d424-486f-921c-7dc5ebbdc2f7",
+    "blId": "8551ae7a-2829-41f5-b4d5-08358b4cfc7f",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 15
+  },
+  {
+    "id": "c59f6676-792d-4fe0-bfbd-cdd20fff230e",
+    "blId": "6f7f1c0d-cac1-45e1-a0b0-82360d6180c4",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 10
+  },
+  {
+    "id": "cc0e2d3a-994b-458e-a5f3-a641b60befa3",
+    "blId": "fe34fd92-54d1-46d6-9476-1730c57651e2",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "cdfc52c7-b780-4d93-b566-f91086aaf457",
+    "blId": "892a5e41-9599-4c15-8fc0-c96a198f0e89",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "d01af0f6-a802-4f1d-80f6-cf1dc0e6012e",
+    "blId": "8754482d-7f85-4147-8b74-c1d24adf47e7",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 5
+  },
+  {
+    "id": "d0639b1b-1e53-44e2-b048-0e3e5e7dc654",
+    "blId": "ed5882a2-14b4-4935-8dba-61f6a85cbcaf",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 8
+  },
+  {
+    "id": "d3f0e87c-50a3-436c-afab-55605c103304",
+    "blId": "ab71bd32-620a-440c-a7d5-bfb4d43d0307",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "d9d841b7-f300-4954-a094-977ed6831040",
+    "blId": "8754482d-7f85-4147-8b74-c1d24adf47e7",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 15
+  },
+  {
+    "id": "dbedf279-d442-401e-93a7-5fb606f378a7",
+    "blId": "1dc13bd1-5265-402c-9857-8b3771c2b100",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 12
+  },
+  {
+    "id": "de095b1e-68f3-4182-993a-f5827e40476b",
+    "blId": "28e1db24-1996-4a71-9fce-0b513e4ac2e9",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 19
+  },
+  {
+    "id": "e4c29af9-b1f2-4186-866e-94fea36013ab",
+    "blId": "1777b116-2271-4bbf-8daa-ebe1b2ac04c5",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 8
+  },
+  {
+    "id": "e5aa0bd6-f41d-436c-aaac-e9ba8419eb73",
+    "blId": "9675854c-bff6-4c6c-bfa9-25fc72ee27b0",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "ed84ae90-4ff4-4d4f-8f0f-131dd688f429",
+    "blId": "83c486cd-192c-4912-9005-fe53a5fcb4f3",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "f2725635-1c4e-45ab-af29-003c860d1520",
+    "blId": "5ff95ce0-c1ab-42e6-be52-3f228133148b",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "f3f7dfbc-c147-42b2-acf5-e80c2a6bb66a",
+    "blId": "58874db4-dfad-47fc-8c71-de075f34e989",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 13
+  },
+  {
+    "id": "f59632d8-9a41-4c41-a707-62f983478089",
+    "blId": "cd448829-579c-4f66-bb40-baf916759131",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 16
+  },
+  {
+    "id": "f5efc1ac-e102-430b-bd3e-a6f3a1cd2eeb",
+    "blId": "5ff95ce0-c1ab-42e6-be52-3f228133148b",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 11
+  },
+  {
+    "id": "f97ec0fa-45bf-442f-9dd5-16f57468cbb1",
+    "blId": "d545ceda-f3c1-4034-98a4-6d567c886db5",
+    "lotId": "35cf21cc-ea6b-4802-94f5-d6481690704a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 7
+  },
+  {
+    "id": "fad49624-2acc-44ed-bd60-271c7805ec71",
+    "blId": "7a1c99fd-e575-45da-b909-e956e26ddbde",
+    "lotId": "a38b7f8f-55c6-4ed1-ae61-eb11ef7a023b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 5
+  },
+  {
+    "id": "fbba6014-1009-4672-a5b6-196ca58a31ef",
+    "blId": "8f206ad0-c4c2-4446-9b63-a6f256ca9671",
+    "lotId": "756311f4-6813-4553-9817-0ff41c08d9d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantiteLivree": 6
+  },
+  {
+    "id": "fd8b2806-c9b8-49ce-a5f4-d4fb0c289c9e",
+    "blId": "64ca0e7f-4406-406f-ab0f-e953c38b864c",
+    "lotId": "0d0319df-ae44-45f3-b983-62ed3d5a0699",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantiteLivree": 10
+  }
+]

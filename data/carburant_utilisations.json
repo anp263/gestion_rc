@@ -1,0 +1,22 @@
+[
+  {
+    "id": "2bf33b41-8364-4f24-8bd8-bb2ac75a7270",
+    "nom": "Transport régimes",
+    "departement": "Logistique"
+  },
+  {
+    "id": "735035ff-9bdf-42a1-ac46-53cbbd6a5241",
+    "nom": "Tronçonneuses",
+    "departement": "Production"
+  },
+  {
+    "id": "7aab6a9f-a26c-4186-a537-630be67a05d6",
+    "nom": "Groupes électrogènes",
+    "departement": "Production"
+  },
+  {
+    "id": "9556dbb8-718a-48c3-8188-e8a4a72fdbeb",
+    "nom": "Véhicules de service",
+    "departement": "Administration"
+  }
+]

@@ -1,0 +1,1397 @@
+[
+  {
+    "id": "008ba4f6-edd8-4d78-b390-d32b492fc1ca",
+    "type": "livraison",
+    "date": "2026-05-30T00:00:00.000Z",
+    "description": "Livraison facture F26044",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Grossiste Matadi"
+  },
+  {
+    "id": "01dee9dd-7af7-4203-acca-e4fc719493bd",
+    "type": "livraison",
+    "date": "2026-03-29T00:00:00.000Z",
+    "description": "Livraison facture F26024",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Boutique Mama Jeanne"
+  },
+  {
+    "id": "027d447c-4120-4d3d-8fd1-ca610e18a1a2",
+    "type": "production",
+    "date": "2025-08-11T00:00:00.000Z",
+    "description": "Production semaine du 2025-08-11",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "6fce03ab-1439-4077-aded-b263120e33a4"
+  },
+  {
+    "id": "0387bace-376f-4897-91fe-074d95491f14",
+    "type": "production",
+    "date": "2026-04-13T00:00:00.000Z",
+    "description": "Production semaine du 2026-04-13",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "63995712-fc61-4e7f-87bc-3f8475248e8e"
+  },
+  {
+    "id": "043ed462-6255-469d-80ec-e2fb63cdf3e1",
+    "type": "livraison",
+    "date": "2025-01-21T00:00:00.000Z",
+    "description": "Livraison facture F25001",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Client Privé M. Kabila"
+  },
+  {
+    "id": "050ddf1d-f345-406c-9116-44cfc9b7cef0",
+    "type": "production",
+    "date": "2026-03-09T00:00:00.000Z",
+    "description": "Production semaine du 2026-03-09",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "ceb21b08-a8e9-4611-a99c-21a150607660"
+  },
+  {
+    "id": "0938816a-4902-4743-ac94-75462b870a01",
+    "type": "production",
+    "date": "2026-02-23T00:00:00.000Z",
+    "description": "Production semaine du 2026-02-23",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "a85ab37a-14fb-40fa-bd7b-cdc65abb340d"
+  },
+  {
+    "id": "09843146-081c-4ef6-8a36-a1d40127bb1f",
+    "type": "production",
+    "date": "2026-10-19T00:00:00.000Z",
+    "description": "Production semaine du 2026-10-19",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3cd1f6f6-82b4-4b18-b887-54653f080d61"
+  },
+  {
+    "id": "0990412e-e10c-4b74-b62b-8ee700cf7931",
+    "type": "livraison",
+    "date": "2025-05-19T00:00:00.000Z",
+    "description": "Livraison facture F25045",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Client Privé M. Kabila"
+  },
+  {
+    "id": "0b3bce3f-5581-47c5-a311-e806971ed692",
+    "type": "production",
+    "date": "2025-06-09T00:00:00.000Z",
+    "description": "Production semaine du 2025-06-09",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3c404c7c-c1e4-49c8-97fe-315f12a7ebf2"
+  },
+  {
+    "id": "0b65d2bf-29ef-4989-b849-434849e82f4f",
+    "type": "livraison",
+    "date": "2026-03-18T00:00:00.000Z",
+    "description": "Livraison facture F26022",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Client Privé M. Kabila"
+  },
+  {
+    "id": "0c5e1f03-45f5-428d-bd95-1a9f89d48df1",
+    "type": "livraison",
+    "date": "2025-07-09T00:00:00.000Z",
+    "description": "Livraison facture F25066",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "0c786337-991c-46fc-92d8-e8d8df07f3a1",
+    "type": "livraison",
+    "date": "2026-08-11T00:00:00.000Z",
+    "description": "Livraison facture F26071",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "0d2929a4-2c6a-4ca4-b48e-4f8225ae7296",
+    "type": "production",
+    "date": "2025-12-22T00:00:00.000Z",
+    "description": "Production semaine du 2025-12-22",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "0a44d3b7-8bb2-4d82-ab9a-f0cfd02d1199"
+  },
+  {
+    "id": "0ed85d58-244b-4e13-bf51-b644b648b071",
+    "type": "production",
+    "date": "2025-08-04T00:00:00.000Z",
+    "description": "Production semaine du 2025-08-04",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "4625a516-d3f7-471a-9bd1-57de9c9be5e7"
+  },
+  {
+    "id": "0fb87ce9-c25b-4d00-8d8f-784cf5d7911f",
+    "type": "production",
+    "date": "2025-05-26T00:00:00.000Z",
+    "description": "Production semaine du 2025-05-26",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "d4099b7f-4a46-4f1c-845a-e91d34985a58"
+  },
+  {
+    "id": "13bc9916-9cf3-4edf-b12e-bf3bef3b3440",
+    "type": "production",
+    "date": "2025-11-03T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-03",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "f666be6c-826d-44e4-94e0-238c964c7045"
+  },
+  {
+    "id": "15044377-8433-4619-8fe5-b091243f2974",
+    "type": "production",
+    "date": "2025-05-12T00:00:00.000Z",
+    "description": "Production semaine du 2025-05-12",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "2b0361c3-81e7-4f2a-8e79-f900bbf3a968"
+  },
+  {
+    "id": "15c5d201-248d-4253-91fd-f0453243126f",
+    "type": "livraison",
+    "date": "2026-03-26T00:00:00.000Z",
+    "description": "Livraison facture F26021",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Distributeur Saphir"
+  },
+  {
+    "id": "15e93a03-8896-4f50-a1e2-d39d7f75d37d",
+    "type": "production",
+    "date": "2026-02-02T00:00:00.000Z",
+    "description": "Production semaine du 2026-02-02",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "bfa7b4f5-32bf-411c-b78a-d2d1d0d48f9c"
+  },
+  {
+    "id": "175c3d89-b99d-40dc-864f-e61e1b64f2bf",
+    "type": "livraison",
+    "date": "2026-02-24T00:00:00.000Z",
+    "description": "Livraison facture F26014",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "19098ba2-0a41-44ce-9d94-1e1833bc415b",
+    "type": "production",
+    "date": "2026-03-30T00:00:00.000Z",
+    "description": "Production semaine du 2026-03-30",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3562a223-e1c9-4eaa-9f77-a490a99811ad"
+  },
+  {
+    "id": "1b5c4ebf-37f8-4a13-bcce-15140655e7e9",
+    "type": "livraison",
+    "date": "2025-03-05T00:00:00.000Z",
+    "description": "Livraison facture F25026",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Boutique Mama Jeanne"
+  },
+  {
+    "id": "1da16d16-d550-45a9-8ca3-922cbfcd7ebe",
+    "type": "livraison",
+    "date": "2025-12-21T00:00:00.000Z",
+    "description": "Livraison facture F25116",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Boutique Mama Jeanne"
+  },
+  {
+    "id": "22ec33a5-d8d0-4982-8f29-9b4eaf3da27d",
+    "type": "livraison",
+    "date": "2026-06-21T00:00:00.000Z",
+    "description": "Livraison facture F26051",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "230ff1c4-0e17-4491-a09d-d944c593b509",
+    "type": "production",
+    "date": "2025-06-16T00:00:00.000Z",
+    "description": "Production semaine du 2025-06-16",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "960d474c-788e-42dc-94a1-862676369071"
+  },
+  {
+    "id": "23b5cba1-6ad4-40cf-a627-8850e6da90d5",
+    "type": "production",
+    "date": "2025-09-15T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-15",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "9806fd48-8dc0-44f1-9987-640bcb614f08"
+  },
+  {
+    "id": "252c5d9f-8527-4cea-900b-11d26f204efb",
+    "type": "livraison",
+    "date": "2026-05-17T00:00:00.000Z",
+    "description": "Livraison facture F26041",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "25742680-c074-4f31-aabb-e931a11ae4ea",
+    "type": "production",
+    "date": "2025-07-28T00:00:00.000Z",
+    "description": "Production semaine du 2025-07-28",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "43377373-9f21-41aa-aaf7-5041ecea39c2"
+  },
+  {
+    "id": "265e2146-9bb8-4a40-9538-01aa7d6b7f8a",
+    "type": "production",
+    "date": "2025-09-22T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-22",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "b4950f03-343f-470b-953f-7a7358e9dbad"
+  },
+  {
+    "id": "2712c788-9820-4ad4-aa45-0f24ddd0e2ca",
+    "type": "production",
+    "date": "2025-10-20T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-20",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "bbbfbf53-0a18-45d3-b115-32679090dc97"
+  },
+  {
+    "id": "28c6c49b-1f6d-4807-b2f2-549bfffe444c",
+    "type": "production",
+    "date": "2026-05-04T00:00:00.000Z",
+    "description": "Production semaine du 2026-05-04",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "e134bcd4-ab3a-4002-a04f-0bdc079b00c9"
+  },
+  {
+    "id": "2a24a0e2-3b59-411c-b77f-525975550e1f",
+    "type": "production",
+    "date": "2025-11-17T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-17",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "7d198759-eeb1-4d1c-8c18-65b979cf7edc"
+  },
+  {
+    "id": "2cc1dc7c-5bf2-408a-9acc-ba412a0a6a82",
+    "type": "production",
+    "date": "2026-03-16T00:00:00.000Z",
+    "description": "Production semaine du 2026-03-16",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "abc1bdd7-ba02-4b1c-a179-528829232344"
+  },
+  {
+    "id": "2d016bc2-4d68-4733-948f-3b7350608a3f",
+    "type": "production",
+    "date": "2025-06-09T00:00:00.000Z",
+    "description": "Production semaine du 2025-06-09",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3c404c7c-c1e4-49c8-97fe-315f12a7ebf2"
+  },
+  {
+    "id": "31d1c3c8-500e-4877-9267-2e27c6055e39",
+    "type": "production",
+    "date": "2025-11-24T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-24",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "5d56fb6a-78df-4a28-9b0b-dd251d29ab36"
+  },
+  {
+    "id": "32b25f5c-163e-4043-884f-33d768648050",
+    "type": "livraison",
+    "date": "2025-02-08T00:00:00.000Z",
+    "description": "Livraison facture F25011",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "3535c4b0-2779-407e-aa83-264537ee1a2f",
+    "type": "production",
+    "date": "2026-01-26T00:00:00.000Z",
+    "description": "Production semaine du 2026-01-26",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "58663b99-6bf1-4eba-8c05-d46ce308c13e"
+  },
+  {
+    "id": "357893df-ddf0-4ad2-8fb7-7352b3cfdff8",
+    "type": "production",
+    "date": "2025-02-03T00:00:00.000Z",
+    "description": "Production semaine du 2025-02-03",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "050df71f-113f-4f05-a71d-eb4adcccdaf7"
+  },
+  {
+    "id": "380079ce-13bd-40ba-82e8-0ec8cc84f56f",
+    "type": "production",
+    "date": "2026-09-21T00:00:00.000Z",
+    "description": "Production semaine du 2026-09-21",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "5bee9e4b-0b0d-4c41-8f1c-16eeba96b5ba"
+  },
+  {
+    "id": "38051aed-e37e-49fc-8e10-b8007c05c106",
+    "type": "production",
+    "date": "2025-12-22T00:00:00.000Z",
+    "description": "Production semaine du 2025-12-22",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "0a44d3b7-8bb2-4d82-ab9a-f0cfd02d1199"
+  },
+  {
+    "id": "39421911-d5bd-47a2-8aeb-556a2a04151e",
+    "type": "production",
+    "date": "2026-08-24T00:00:00.000Z",
+    "description": "Production semaine du 2026-08-24",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "2653c5a8-63a6-41ea-9e9a-f240c5bd3f18"
+  },
+  {
+    "id": "3960c401-0c8f-4558-b7da-4deae3c70a18",
+    "type": "production",
+    "date": "2026-05-25T00:00:00.000Z",
+    "description": "Production semaine du 2026-05-25",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "de3bbc93-7221-4197-9eba-00c0c2f945aa"
+  },
+  {
+    "id": "39920fcd-bdfa-4afb-a351-0cf0ab1d3910",
+    "type": "production",
+    "date": "2026-10-12T00:00:00.000Z",
+    "description": "Production semaine du 2026-10-12",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "16bb2d30-cae0-4fe6-900d-54c53529ff5b"
+  },
+  {
+    "id": "39d015ba-9b19-4bc3-a8bf-9fee99e50fa0",
+    "type": "production",
+    "date": "2026-03-02T00:00:00.000Z",
+    "description": "Production semaine du 2026-03-02",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "85531c00-8440-4152-9d2e-9be4894f39b1"
+  },
+  {
+    "id": "3a836679-afa2-4d61-9828-a7be6d08506f",
+    "type": "production",
+    "date": "2025-10-27T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-27",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "d521992f-737f-495e-9367-24b786b2855e"
+  },
+  {
+    "id": "3bbf285c-c84c-4405-9965-44bda20c45ad",
+    "type": "production",
+    "date": "2026-01-19T00:00:00.000Z",
+    "description": "Production semaine du 2026-01-19",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "50d3ea8c-d3f2-47c6-86f7-149345079192"
+  },
+  {
+    "id": "3d8dd9eb-cb29-4a63-8ab7-5329a6afb836",
+    "type": "production",
+    "date": "2025-11-03T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-03",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "f666be6c-826d-44e4-94e0-238c964c7045"
+  },
+  {
+    "id": "3dd430ea-1b71-40a6-b907-0fab40d95e00",
+    "type": "production",
+    "date": "2025-03-03T00:00:00.000Z",
+    "description": "Production semaine du 2025-03-03",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "ec34f3a3-73c2-4c36-a996-105d3fba62e5"
+  },
+  {
+    "id": "3e53f275-47c2-40dd-9241-959579b7144a",
+    "type": "production",
+    "date": "2025-04-21T00:00:00.000Z",
+    "description": "Production semaine du 2025-04-21",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "53ee704b-8184-44a4-91db-0cc7c5ef38bd"
+  },
+  {
+    "id": "3ee1368b-36b9-4b71-9e3e-e07fc4ab5d48",
+    "type": "production",
+    "date": "2025-10-06T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-06",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "8512eb6f-8e2c-42e8-89ae-56a20d7d9f8d"
+  },
+  {
+    "id": "4015c4dc-3801-403a-bac8-0bd6fbd9af14",
+    "type": "production",
+    "date": "2025-11-17T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-17",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "7d198759-eeb1-4d1c-8c18-65b979cf7edc"
+  },
+  {
+    "id": "4096be7c-dd36-4f6a-bade-ae3632d19bb0",
+    "type": "livraison",
+    "date": "2025-12-11T00:00:00.000Z",
+    "description": "Livraison facture F25113",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Distributeur Saphir"
+  },
+  {
+    "id": "40c7fa16-4910-4747-9faa-65cca8b2c431",
+    "type": "livraison",
+    "date": "2025-10-12T00:00:00.000Z",
+    "description": "Livraison facture F25097",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Distributeur Saphir"
+  },
+  {
+    "id": "411aedc9-81e3-45bf-859b-52342e56024c",
+    "type": "production",
+    "date": "2025-09-01T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-01",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "de62b8c3-d195-4865-8382-ffff77e7527a"
+  },
+  {
+    "id": "41dafd99-4bd2-4e0f-a198-2b2a316ebabe",
+    "type": "production",
+    "date": "2025-05-05T00:00:00.000Z",
+    "description": "Production semaine du 2025-05-05",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3db45af5-047d-4c68-b04a-a75b03619bba"
+  },
+  {
+    "id": "4201b56c-d994-44a2-bb40-78f4b765a82c",
+    "type": "production",
+    "date": "2026-06-01T00:00:00.000Z",
+    "description": "Production semaine du 2026-06-01",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "0ee506d1-022f-4bc4-8f0e-25d5364ce78d"
+  },
+  {
+    "id": "457838d2-86fe-4e13-9065-77ba93725d6e",
+    "type": "production",
+    "date": "2025-03-24T00:00:00.000Z",
+    "description": "Production semaine du 2025-03-24",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3fe1eb8e-04cc-44d3-87d4-74d568984410"
+  },
+  {
+    "id": "458194bd-9a9b-4631-aa1b-261aec466af6",
+    "type": "production",
+    "date": "2026-01-12T00:00:00.000Z",
+    "description": "Production semaine du 2026-01-12",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "e59773ff-e26f-4601-bcc0-a0b74ec5cb5c"
+  },
+  {
+    "id": "45e20b8f-b9a7-4a03-a344-b26ab03a11d8",
+    "type": "production",
+    "date": "2025-02-10T00:00:00.000Z",
+    "description": "Production semaine du 2025-02-10",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "81846472-dcfe-45d5-8900-15d06700ada9"
+  },
+  {
+    "id": "4618b2b9-aa91-470d-9224-4589b9d39e40",
+    "type": "production",
+    "date": "2026-04-27T00:00:00.000Z",
+    "description": "Production semaine du 2026-04-27",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "dfd064e6-ac4b-400d-b051-c3ede94fd004"
+  },
+  {
+    "id": "46de1e46-aeaa-40f4-bfa3-98d026eefe8f",
+    "type": "production",
+    "date": "2025-03-17T00:00:00.000Z",
+    "description": "Production semaine du 2025-03-17",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "1aed06ee-8cdf-43ac-be36-b591b5760c02"
+  },
+  {
+    "id": "4809136f-5235-4540-8e72-1a9e4f931d49",
+    "type": "production",
+    "date": "2025-07-07T00:00:00.000Z",
+    "description": "Production semaine du 2025-07-07",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "94ed15fa-2314-4f95-ba16-f55f235aba4d"
+  },
+  {
+    "id": "4850b1b5-45e3-4fa1-8923-4b7eca86f6cc",
+    "type": "livraison",
+    "date": "2025-09-25T00:00:00.000Z",
+    "description": "Livraison facture F25083",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "49d8870d-ac96-4bbd-9f16-076599f01319",
+    "type": "production",
+    "date": "2025-04-07T00:00:00.000Z",
+    "description": "Production semaine du 2025-04-07",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "76d3dd8d-8088-4e8e-b797-88afa777786c"
+  },
+  {
+    "id": "4b25ee5d-3ea2-44b3-9650-e7b2fe9c7db3",
+    "type": "production",
+    "date": "2025-06-30T00:00:00.000Z",
+    "description": "Production semaine du 2025-06-30",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "1979b9e3-e400-422d-820f-d40457a90ac0"
+  },
+  {
+    "id": "4c0d4bee-441e-4869-bbde-6749c03f9edf",
+    "type": "production",
+    "date": "2026-05-18T00:00:00.000Z",
+    "description": "Production semaine du 2026-05-18",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "f6e4e4c4-db35-44c1-8a3e-74e9823d5bcf"
+  },
+  {
+    "id": "4ddd0919-c1bd-48fc-8ab4-fc57cc253a7b",
+    "type": "livraison",
+    "date": "2025-02-27T00:00:00.000Z",
+    "description": "Livraison facture F25012",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "4f0d1360-4dcc-4736-9405-8dd8c9adc072",
+    "type": "livraison",
+    "date": "2026-01-29T00:00:00.000Z",
+    "description": "Livraison facture F26001",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Épicerie du Coin"
+  },
+  {
+    "id": "4faeae35-a3bf-4463-ada0-10405ac32d76",
+    "type": "livraison",
+    "date": "2026-07-16T00:00:00.000Z",
+    "description": "Livraison facture F26064",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "4fde6a78-28cf-4bdd-9248-774db5e2c045",
+    "type": "production",
+    "date": "2025-09-08T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-08",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "09304022-658f-418f-a368-2f3b6fe70766"
+  },
+  {
+    "id": "51c98346-ee9b-4e2f-bd6d-bd3a70b940e7",
+    "type": "production",
+    "date": "2025-12-01T00:00:00.000Z",
+    "description": "Production semaine du 2025-12-01",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "a22a3bce-c155-4feb-812b-d5ea140333c8"
+  },
+  {
+    "id": "5386cb17-7334-43b1-876d-5fe513a92841",
+    "type": "production",
+    "date": "2026-11-09T00:00:00.000Z",
+    "description": "Production semaine du 2026-11-09",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "098467d3-f837-462d-b191-f592a968cc45"
+  },
+  {
+    "id": "57feda48-bb4b-478c-9364-0b29c5b802a9",
+    "type": "production",
+    "date": "2025-04-28T00:00:00.000Z",
+    "description": "Production semaine du 2025-04-28",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3a93f7b6-8928-424c-9b3b-6bc608c42a21"
+  },
+  {
+    "id": "58ac2213-0523-4756-ace4-9c488b5e793d",
+    "type": "livraison",
+    "date": "2026-06-02T00:00:00.000Z",
+    "description": "Livraison facture F26054",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "5a697e22-c070-45b2-840c-a664204d41af",
+    "type": "production",
+    "date": "2025-09-08T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-08",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "09304022-658f-418f-a368-2f3b6fe70766"
+  },
+  {
+    "id": "634216a0-a60b-440d-8357-1853117ae098",
+    "type": "livraison",
+    "date": "2026-04-13T00:00:00.000Z",
+    "description": "Livraison facture F26033",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "6374f475-c8f1-4874-93c8-47c4c117db2d",
+    "type": "production",
+    "date": "2025-11-10T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-10",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "eb44af36-3e7d-4176-9ac9-2a0c980b7dcf"
+  },
+  {
+    "id": "66632470-6a81-458a-8871-5834c4cbf585",
+    "type": "production",
+    "date": "2025-02-17T00:00:00.000Z",
+    "description": "Production semaine du 2025-02-17",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "39b923ff-8ca6-44aa-8ad4-c4eaea171e3b"
+  },
+  {
+    "id": "6c1a1e11-9021-441e-914d-a55cd1dfec11",
+    "type": "production",
+    "date": "2026-06-22T00:00:00.000Z",
+    "description": "Production semaine du 2026-06-22",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "e56ab2df-e385-46ad-8f40-5cceaaa02196"
+  },
+  {
+    "id": "6d68d7d6-a257-4c97-9fd2-abe881a7902b",
+    "type": "livraison",
+    "date": "2025-08-26T00:00:00.000Z",
+    "description": "Livraison facture F25071",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Boutique Mama Jeanne"
+  },
+  {
+    "id": "6e670300-1552-4e8b-ade7-567937301141",
+    "type": "production",
+    "date": "2026-11-23T00:00:00.000Z",
+    "description": "Production semaine du 2026-11-23",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "ab487382-0364-477a-a0d1-5a2f96ba11db"
+  },
+  {
+    "id": "71db86c9-ad7c-4df0-add5-9ebc3acf54c6",
+    "type": "production",
+    "date": "2025-08-18T00:00:00.000Z",
+    "description": "Production semaine du 2025-08-18",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "1978da51-1c77-4261-8784-2e827a9b0238"
+  },
+  {
+    "id": "735adf19-1a92-459b-9abe-6812ba280648",
+    "type": "production",
+    "date": "2025-03-10T00:00:00.000Z",
+    "description": "Production semaine du 2025-03-10",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "6b0ed7d0-6ae0-4abb-949c-9f81a0e4d96b"
+  },
+  {
+    "id": "7394bfd7-bc6b-4f10-aadd-9b97d360a659",
+    "type": "production",
+    "date": "2025-06-02T00:00:00.000Z",
+    "description": "Production semaine du 2025-06-02",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "4b9d7de1-e3be-498c-8bdb-bc9ac6947bd1"
+  },
+  {
+    "id": "76355e31-cfd8-4358-aa76-fbe0c21230e7",
+    "type": "livraison",
+    "date": "2026-09-21T00:00:00.000Z",
+    "description": "Livraison facture F26085",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "766531f9-fa1d-498c-aef3-698c74f21195",
+    "type": "livraison",
+    "date": "2026-02-27T00:00:00.000Z",
+    "description": "Livraison facture F26012",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Épicerie du Coin"
+  },
+  {
+    "id": "767d8926-288e-412a-ab21-322fb204dd3b",
+    "type": "livraison",
+    "date": "2026-10-12T00:00:00.000Z",
+    "description": "Livraison facture F26092",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Épicerie du Coin"
+  },
+  {
+    "id": "769afa77-875c-4255-a8df-6f6aa96ffb50",
+    "type": "production",
+    "date": "2025-06-23T00:00:00.000Z",
+    "description": "Production semaine du 2025-06-23",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "2f1900ce-3214-4a71-a3c2-6cc392139273"
+  },
+  {
+    "id": "77fd2fb3-7aba-4f67-8e31-59b782f03443",
+    "type": "production",
+    "date": "2026-06-29T00:00:00.000Z",
+    "description": "Production semaine du 2026-06-29",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "022d4c89-f1a2-4826-87bd-47e74215dc48"
+  },
+  {
+    "id": "7820bfc6-d5b7-4e25-834c-7c6a06553349",
+    "type": "production",
+    "date": "2026-10-26T00:00:00.000Z",
+    "description": "Production semaine du 2026-10-26",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "07cfc791-a4c9-46b5-a389-7a719ec98d6b"
+  },
+  {
+    "id": "78756e99-54f4-4f45-ac0b-c084f735a329",
+    "type": "production",
+    "date": "2025-10-27T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-27",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "d521992f-737f-495e-9367-24b786b2855e"
+  },
+  {
+    "id": "7b6a2e71-93d7-4b58-ae11-a620f3eacf7c",
+    "type": "livraison",
+    "date": "2025-02-19T00:00:00.000Z",
+    "description": "Livraison facture F25016",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Grossiste Matadi"
+  },
+  {
+    "id": "7cb2f267-32f0-4813-88a5-c2e4d8c5b9c0",
+    "type": "livraison",
+    "date": "2025-07-28T00:00:00.000Z",
+    "description": "Livraison facture F25061",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Épicerie du Coin"
+  },
+  {
+    "id": "7f70518f-7a0e-4c1c-8a06-598d4fcb7163",
+    "type": "production",
+    "date": "2026-05-11T00:00:00.000Z",
+    "description": "Production semaine du 2026-05-11",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "fc83fdb7-db5d-4e15-b583-e2aecc7d3427"
+  },
+  {
+    "id": "80a048a4-e58e-4898-85b1-ced275ffddea",
+    "type": "livraison",
+    "date": "2025-09-25T00:00:00.000Z",
+    "description": "Livraison facture F25086",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Grossiste Matadi"
+  },
+  {
+    "id": "8229a458-c2f6-480e-8309-c9c6c098c7d5",
+    "type": "livraison",
+    "date": "2025-03-21T00:00:00.000Z",
+    "description": "Livraison facture F25023",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Distributeur Saphir"
+  },
+  {
+    "id": "84208f5a-c9ab-4c7a-b63b-042726329a38",
+    "type": "livraison",
+    "date": "2025-04-11T00:00:00.000Z",
+    "description": "Livraison facture F25034",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Épicerie du Coin"
+  },
+  {
+    "id": "8bdbf71b-be0d-4d13-8aee-6054e4755dcf",
+    "type": "production",
+    "date": "2025-07-14T00:00:00.000Z",
+    "description": "Production semaine du 2025-07-14",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "a145a5f0-a1b8-49b0-9529-6fd219b32739"
+  },
+  {
+    "id": "8d454a4c-e168-4ccb-a986-1c0af4d78e98",
+    "type": "production",
+    "date": "2025-09-22T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-22",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "b4950f03-343f-470b-953f-7a7358e9dbad"
+  },
+  {
+    "id": "919797f6-e01b-49d3-ad97-6a9c0265993d",
+    "type": "livraison",
+    "date": "2025-11-24T00:00:00.000Z",
+    "description": "Livraison facture F25104",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Boutique Mama Jeanne"
+  },
+  {
+    "id": "92e5f042-f005-407d-92c8-153b7d04e12c",
+    "type": "production",
+    "date": "2025-10-20T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-20",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "bbbfbf53-0a18-45d3-b115-32679090dc97"
+  },
+  {
+    "id": "9388111b-b55b-450b-bb8c-1d0995f9661d",
+    "type": "production",
+    "date": "2025-07-21T00:00:00.000Z",
+    "description": "Production semaine du 2025-07-21",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "74090b9a-4a88-473e-b520-e00c0b0691c1"
+  },
+  {
+    "id": "93c3c1ad-3585-4373-91d5-75d3b300e027",
+    "type": "production",
+    "date": "2026-06-15T00:00:00.000Z",
+    "description": "Production semaine du 2026-06-15",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "7db04fa6-d59e-4320-89ac-fe7844966b7a"
+  },
+  {
+    "id": "9d2afa3a-a14e-422c-9034-68d440c14f0d",
+    "type": "livraison",
+    "date": "2026-06-14T00:00:00.000Z",
+    "description": "Livraison facture F26055",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "9e80e594-bf2d-4f02-8167-b6ce3647b226",
+    "type": "livraison",
+    "date": "2025-04-20T00:00:00.000Z",
+    "description": "Livraison facture F25031",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "9ec12618-540e-4be7-b9bc-bb9a2682a7f9",
+    "type": "production",
+    "date": "2026-03-23T00:00:00.000Z",
+    "description": "Production semaine du 2026-03-23",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "5b8a3936-96c1-43b4-bbdc-8e47bb8d920c"
+  },
+  {
+    "id": "a18e1382-e49b-4f5d-9641-2e5e9048394e",
+    "type": "production",
+    "date": "2025-05-19T00:00:00.000Z",
+    "description": "Production semaine du 2025-05-19",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "5b201938-c125-4636-b04f-837e5c23ab4a"
+  },
+  {
+    "id": "a3274cf8-8a5d-43cc-9be7-56b2912eed43",
+    "type": "livraison",
+    "date": "2025-07-15T00:00:00.000Z",
+    "description": "Livraison facture F25062",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Supermarché Kin Marché"
+  },
+  {
+    "id": "a47d68f2-143c-4071-ba0c-bfaa56fbc570",
+    "type": "production",
+    "date": "2025-04-14T00:00:00.000Z",
+    "description": "Production semaine du 2025-04-14",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "7bf2d804-c48c-4f82-88fd-4a4752b75949"
+  },
+  {
+    "id": "a7053d27-b60a-40fb-88cb-6c34098e7e5e",
+    "type": "livraison",
+    "date": "2025-08-01T00:00:00.000Z",
+    "description": "Livraison facture F25077",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Grossiste Matadi"
+  },
+  {
+    "id": "a88d9c23-c932-41e4-9572-db17c6635a1d",
+    "type": "production",
+    "date": "2026-04-20T00:00:00.000Z",
+    "description": "Production semaine du 2026-04-20",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "ea187410-8a84-4930-ad41-b9802a28ded8"
+  },
+  {
+    "id": "ab9fb333-8342-494f-be81-fe41a298467f",
+    "type": "livraison",
+    "date": "2025-05-04T00:00:00.000Z",
+    "description": "Livraison facture F25042",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "abfcb9ec-34c9-4401-b12a-8af2747c30f4",
+    "type": "production",
+    "date": "2025-02-24T00:00:00.000Z",
+    "description": "Production semaine du 2025-02-24",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "b6e9f90b-81d1-46f7-8730-c099f9e39599"
+  },
+  {
+    "id": "ad4614c1-420e-4b49-b861-8da05c189ec8",
+    "type": "livraison",
+    "date": "2025-06-20T00:00:00.000Z",
+    "description": "Livraison facture F25053",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Boutique Mama Jeanne"
+  },
+  {
+    "id": "ad4e6cc7-7b2f-4323-b965-ea309dec6ca6",
+    "type": "livraison",
+    "date": "2025-08-07T00:00:00.000Z",
+    "description": "Livraison facture F25074",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Épicerie du Coin"
+  },
+  {
+    "id": "b03301fd-b0d0-48f6-be5c-25f574b2a414",
+    "type": "production",
+    "date": "2025-11-24T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-24",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "5d56fb6a-78df-4a28-9b0b-dd251d29ab36"
+  },
+  {
+    "id": "b0d5403d-eadb-45f2-955d-0e2e04b4ed9b",
+    "type": "production",
+    "date": "2025-12-08T00:00:00.000Z",
+    "description": "Production semaine du 2025-12-08",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "b1c9f25e-1559-405a-97ab-3830469480f7"
+  },
+  {
+    "id": "b4b0e214-ac60-4f02-a957-017ed11e618d",
+    "type": "production",
+    "date": "2026-07-06T00:00:00.000Z",
+    "description": "Production semaine du 2026-07-06",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "18588a0a-9c48-4aad-bb7f-62d5e3c3178c"
+  },
+  {
+    "id": "b4f99609-c4b9-4ee4-b734-4baa18094376",
+    "type": "production",
+    "date": "2025-11-10T00:00:00.000Z",
+    "description": "Production semaine du 2025-11-10",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "eb44af36-3e7d-4176-9ac9-2a0c980b7dcf"
+  },
+  {
+    "id": "b55d0512-c61f-43b4-b1d5-a9e9cf9faec1",
+    "type": "production",
+    "date": "2025-12-01T00:00:00.000Z",
+    "description": "Production semaine du 2025-12-01",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "a22a3bce-c155-4feb-812b-d5ea140333c8"
+  },
+  {
+    "id": "b5d7c4d7-69a5-4a04-beed-5747e3edd4a1",
+    "type": "livraison",
+    "date": "2026-01-01T00:00:00.000Z",
+    "description": "Livraison facture F26003",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Épicerie du Coin"
+  },
+  {
+    "id": "b93b00f4-4f68-4aa8-9c91-18be7c8bf36b",
+    "type": "production",
+    "date": "2025-02-03T00:00:00.000Z",
+    "description": "Production semaine du 2025-02-03",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "050df71f-113f-4f05-a71d-eb4adcccdaf7"
+  },
+  {
+    "id": "b98909a6-b60b-4257-b5de-7db8f7fdfde1",
+    "type": "production",
+    "date": "2026-08-03T00:00:00.000Z",
+    "description": "Production semaine du 2026-08-03",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "38a67661-822e-43b1-88b2-b4f001a4970f"
+  },
+  {
+    "id": "bacfad80-582f-420e-ad42-28aeae9c8422",
+    "type": "livraison",
+    "date": "2026-07-16T00:00:00.000Z",
+    "description": "Livraison facture F26063",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Grossiste Matadi"
+  },
+  {
+    "id": "bb141f2b-8e56-4edd-adcf-c3d38a6aed93",
+    "type": "production",
+    "date": "2025-06-02T00:00:00.000Z",
+    "description": "Production semaine du 2025-06-02",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "4b9d7de1-e3be-498c-8bdb-bc9ac6947bd1"
+  },
+  {
+    "id": "bc1aaa21-8d69-44ea-9bcb-a1de60d9fdde",
+    "type": "production",
+    "date": "2025-09-29T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-29",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "ce4ef541-3eac-4524-b8c4-0afc81ba3167"
+  },
+  {
+    "id": "c173adb6-915e-479a-a205-778cb4458d54",
+    "type": "production",
+    "date": "2026-01-26T00:00:00.000Z",
+    "description": "Production semaine du 2026-01-26",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "58663b99-6bf1-4eba-8c05-d46ce308c13e"
+  },
+  {
+    "id": "c497075d-c701-4b25-85dc-8b4f675b5b0c",
+    "type": "production",
+    "date": "2025-01-27T00:00:00.000Z",
+    "description": "Production semaine du 2025-01-27",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "d31ffa78-6857-4812-830a-e80e6a4cf90f"
+  },
+  {
+    "id": "c4f68a27-db24-4c3f-881a-c491a2b834a4",
+    "type": "production",
+    "date": "2026-02-16T00:00:00.000Z",
+    "description": "Production semaine du 2026-02-16",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "b1449d18-b30e-4c4d-8654-50f681b07a22"
+  },
+  {
+    "id": "c854a5b8-8840-4afd-9d8f-2fb747f73da2",
+    "type": "production",
+    "date": "2026-02-09T00:00:00.000Z",
+    "description": "Production semaine du 2026-02-09",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "e5589372-abf2-45d2-ae92-40bb48f2e70f"
+  },
+  {
+    "id": "c895e1db-2ee5-4fd0-a55a-dfe2d3a9da60",
+    "type": "production",
+    "date": "2025-12-08T00:00:00.000Z",
+    "description": "Production semaine du 2025-12-08",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "b1c9f25e-1559-405a-97ab-3830469480f7"
+  },
+  {
+    "id": "cb13603f-6063-4e2b-a964-b6c0eed3f89b",
+    "type": "production",
+    "date": "2025-08-04T00:00:00.000Z",
+    "description": "Production semaine du 2025-08-04",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "4625a516-d3f7-471a-9bd1-57de9c9be5e7"
+  },
+  {
+    "id": "cf57694e-2f19-4ba8-ba8a-c0721cc4fc74",
+    "type": "livraison",
+    "date": "2026-02-03T00:00:00.000Z",
+    "description": "Livraison facture F26015",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "cf86ccc4-ac40-4ada-92da-4f84af7a4b48",
+    "type": "livraison",
+    "date": "2026-01-21T00:00:00.000Z",
+    "description": "Livraison facture F26005",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "d144ad57-faca-4c81-b065-2c8733f69008",
+    "type": "livraison",
+    "date": "2025-10-19T00:00:00.000Z",
+    "description": "Livraison facture F25094",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Marché Central SARL"
+  },
+  {
+    "id": "d79b21f7-9720-49f1-8465-3ac485cf5457",
+    "type": "livraison",
+    "date": "2025-11-17T00:00:00.000Z",
+    "description": "Livraison facture F25107",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Client Privé M. Kabila"
+  },
+  {
+    "id": "ddd3fef2-f08f-415c-a3a5-421f7e0c158c",
+    "type": "production",
+    "date": "2026-09-14T00:00:00.000Z",
+    "description": "Production semaine du 2026-09-14",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "3b60582f-6fee-409f-a94b-f6065bb1e1bd"
+  },
+  {
+    "id": "de9aca74-8688-455a-b34b-2a2251be3237",
+    "type": "production",
+    "date": "2025-10-13T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-13",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "75539a1e-aa31-43ab-b027-22e054ab6b98"
+  },
+  {
+    "id": "deaac153-afa1-45aa-82b2-bb34fcb6a8bb",
+    "type": "production",
+    "date": "2025-12-15T00:00:00.000Z",
+    "description": "Production semaine du 2025-12-15",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "b71b7085-1893-4ba2-b2ed-6fa77f88e90e"
+  },
+  {
+    "id": "e05a65b8-925d-47e6-9759-b6089b16f494",
+    "type": "production",
+    "date": "2026-07-27T00:00:00.000Z",
+    "description": "Production semaine du 2026-07-27",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "d17e6224-7734-495c-8c1c-5772a4b09130"
+  },
+  {
+    "id": "e2fe095d-32e2-44bd-89ff-803ef5db3d86",
+    "type": "production",
+    "date": "2025-03-31T00:00:00.000Z",
+    "description": "Production semaine du 2025-03-31",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "58c3098d-af40-4579-91ca-cb0639d75e63"
+  },
+  {
+    "id": "e3f3a93b-271b-425c-9309-f51f86872bc5",
+    "type": "production",
+    "date": "2025-09-29T00:00:00.000Z",
+    "description": "Production semaine du 2025-09-29",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "ce4ef541-3eac-4524-b8c4-0afc81ba3167"
+  },
+  {
+    "id": "e4d3e179-81bc-40ed-b315-2fc682390954",
+    "type": "production",
+    "date": "2026-11-30T00:00:00.000Z",
+    "description": "Production semaine du 2026-11-30",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "98c586f6-b63b-4785-bacb-576a157d8330"
+  },
+  {
+    "id": "e731bfef-0afb-48cc-8891-ddbd1d2d3382",
+    "type": "production",
+    "date": "2026-07-20T00:00:00.000Z",
+    "description": "Production semaine du 2026-07-20",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "f4bd226f-ab3f-440d-af84-a8cffe23945c"
+  },
+  {
+    "id": "ed0fcf4f-e0e9-4f2e-91bb-5c879c7ef120",
+    "type": "livraison",
+    "date": "2026-04-17T00:00:00.000Z",
+    "description": "Livraison facture F26031",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Distributeur Saphir"
+  },
+  {
+    "id": "edd57989-3f2d-4400-9d7f-58e70d57a3db",
+    "type": "livraison",
+    "date": "2026-08-01T00:00:00.000Z",
+    "description": "Livraison facture F26073",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Boutique Mama Jeanne"
+  },
+  {
+    "id": "edee098c-1b57-4490-9bb4-d8b0f760f1ef",
+    "type": "livraison",
+    "date": "2026-09-11T00:00:00.000Z",
+    "description": "Livraison facture F26082",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Client Privé M. Kabila"
+  },
+  {
+    "id": "ee4d64d4-3424-47b8-8f6b-d93deeb40363",
+    "type": "livraison",
+    "date": "2026-08-31T00:00:00.000Z",
+    "description": "Livraison facture F26075",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Distributeur Saphir"
+  },
+  {
+    "id": "f3a90d2a-eb14-46c4-9662-db7873576436",
+    "type": "production",
+    "date": "2026-07-13T00:00:00.000Z",
+    "description": "Production semaine du 2026-07-13",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "0dd72ec0-01f1-4a1a-9b97-c6dddcbb08cf"
+  },
+  {
+    "id": "f9281e3f-7858-4561-8133-123ce14b39d3",
+    "type": "production",
+    "date": "2026-04-06T00:00:00.000Z",
+    "description": "Production semaine du 2026-04-06",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "afa86a20-ce37-4800-9824-15f623ebafb2"
+  },
+  {
+    "id": "f9f873e9-6d7f-4fa7-9b35-b053bcf860a1",
+    "type": "production",
+    "date": "2025-10-06T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-06",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "8512eb6f-8e2c-42e8-89ae-56a20d7d9f8d"
+  },
+  {
+    "id": "fa7d4c60-ccec-40b7-aac7-306ab2757512",
+    "type": "livraison",
+    "date": "2026-05-24T00:00:00.000Z",
+    "description": "Livraison facture F26043",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "notes": "Client : Client Privé M. Kabila"
+  },
+  {
+    "id": "fb8548cd-223a-4bf9-bf7d-e82efac6e0ce",
+    "type": "production",
+    "date": "2026-06-08T00:00:00.000Z",
+    "description": "Production semaine du 2026-06-08",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "92ab8220-6411-41c4-be1c-e69ec46d553c"
+  },
+  {
+    "id": "fbedb4d6-5422-449a-be8b-45077601bd0c",
+    "type": "production",
+    "date": "2025-10-06T00:00:00.000Z",
+    "description": "Production semaine du 2025-10-06",
+    "statut": "validé",
+    "siteId": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "semaineId": "8512eb6f-8e2c-42e8-89ae-56a20d7d9f8d"
+  }
+]

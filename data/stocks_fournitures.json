@@ -1,0 +1,128 @@
+[
+  {
+    "id": "16a8f3a5-33d4-4f5d-844b-57fe824e6169",
+    "site_id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "article_id": "d39c84d7-1bbe-4061-afd2-5e1c3fd0dbe4",
+    "quantite": 971
+  },
+  {
+    "id": "1b4bcf8e-1760-422e-913a-eb652daaf15d",
+    "site_id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "article_id": "22deadf7-84b1-4d68-bafb-98fad62faaeb",
+    "quantite": 697
+  },
+  {
+    "id": "209f96de-0ec9-40d5-8d47-289dd6088976",
+    "site_id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "article_id": "4584b067-326e-4674-8ac4-6b7060b593eb",
+    "quantite": 503
+  },
+  {
+    "id": "260e0a88-3207-4b61-bd27-ce384cb2df48",
+    "site_id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "article_id": "d39c84d7-1bbe-4061-afd2-5e1c3fd0dbe4",
+    "quantite": 899
+  },
+  {
+    "id": "31df66d2-470c-488d-8114-3e5cdcc26832",
+    "site_id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "article_id": "3bc6d69a-fb4b-4193-8c9a-d184c99c2481",
+    "quantite": 919
+  },
+  {
+    "id": "5119c757-546a-4128-938d-f7fb96ffdf53",
+    "site_id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "article_id": "91ec8888-1181-425d-89d6-06f9dbcd3c16",
+    "quantite": 863
+  },
+  {
+    "id": "690c0097-3f3a-4513-8130-e5c894f23efa",
+    "site_id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "article_id": "d59a231c-d08e-45df-b5c9-d263db984980",
+    "quantite": 909
+  },
+  {
+    "id": "6a1c9313-a0c3-4e5f-bfb7-8e75287ffba2",
+    "site_id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "article_id": "0ee56689-f2cf-4a1b-962a-56c5dd57abe4",
+    "quantite": 736
+  },
+  {
+    "id": "77342c46-ffd6-4cce-9b05-9c481d7317bb",
+    "site_id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "article_id": "91ec8888-1181-425d-89d6-06f9dbcd3c16",
+    "quantite": 787
+  },
+  {
+    "id": "874bcee8-3da2-47ac-993a-122f68b0b433",
+    "site_id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "article_id": "4584b067-326e-4674-8ac4-6b7060b593eb",
+    "quantite": 537
+  },
+  {
+    "id": "87be9d82-dbcf-4712-9322-79eb47909649",
+    "site_id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "article_id": "0ee56689-f2cf-4a1b-962a-56c5dd57abe4",
+    "quantite": 823
+  },
+  {
+    "id": "8fca6cfc-d50b-4cdf-aff7-f214540cf397",
+    "site_id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "article_id": "d59a231c-d08e-45df-b5c9-d263db984980",
+    "quantite": 917
+  },
+  {
+    "id": "b0263aed-68b7-47c6-9726-86a456fcd42b",
+    "site_id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "article_id": "d39c84d7-1bbe-4061-afd2-5e1c3fd0dbe4",
+    "quantite": 690
+  },
+  {
+    "id": "b0457c54-e63d-4a23-bdf8-0e253c90dfd8",
+    "site_id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "article_id": "4584b067-326e-4674-8ac4-6b7060b593eb",
+    "quantite": 877
+  },
+  {
+    "id": "b403ab3f-ab0f-4be2-a97f-de5a4441661f",
+    "site_id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "article_id": "3bc6d69a-fb4b-4193-8c9a-d184c99c2481",
+    "quantite": 659
+  },
+  {
+    "id": "c5a4e0d0-4370-49fc-8234-5da347c1dd37",
+    "site_id": "4189d0cf-2d68-48b7-9e1a-7c8c46bad350",
+    "article_id": "22deadf7-84b1-4d68-bafb-98fad62faaeb",
+    "quantite": 651
+  },
+  {
+    "id": "cfca2e17-8eb7-4f1a-8753-9f275191742b",
+    "site_id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "article_id": "91ec8888-1181-425d-89d6-06f9dbcd3c16",
+    "quantite": 965
+  },
+  {
+    "id": "d2759b6c-07c1-418e-a3d4-49b916b05c29",
+    "site_id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "article_id": "22deadf7-84b1-4d68-bafb-98fad62faaeb",
+    "quantite": 801
+  },
+  {
+    "id": "d4e50c61-ff5f-47af-85bf-ab99d7163460",
+    "site_id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "article_id": "0ee56689-f2cf-4a1b-962a-56c5dd57abe4",
+    "quantite": 720
+  },
+  {
+    "id": "dca070e0-9830-467f-9fb3-2397a900dffe",
+    "site_id": "194a0ae9-b96e-4e27-8ef6-d36611e9125f",
+    "article_id": "3bc6d69a-fb4b-4193-8c9a-d184c99c2481",
+    "quantite": 808
+  },
+  {
+    "id": "e00ac7c2-3cc4-4dbf-8b25-20ee8ed3ba0f",
+    "site_id": "ff7fe1d7-a844-44a9-9ced-7f15d6aaeb28",
+    "article_id": "d59a231c-d08e-45df-b5c9-d263db984980",
+    "quantite": 824
+  }
+]

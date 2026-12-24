@@ -1,0 +1,26 @@
+[
+  {
+    "id": "3b8d70f9-7d41-456d-888c-751664c60cff",
+    "numero_compte": "701501",
+    "intitule": "Ventes huile",
+    "type": "produit"
+  },
+  {
+    "id": "815c04c7-2d46-4ad7-a3cf-53728f96ebec",
+    "numero_compte": "624201",
+    "intitule": "Carburant",
+    "type": "charge"
+  },
+  {
+    "id": "bf844bd1-80ac-4d93-91e4-b6a7d9e3db51",
+    "numero_compte": "624101",
+    "intitule": "Transport régimes",
+    "type": "charge"
+  },
+  {
+    "id": "ceaa8ef1-8b5a-4de8-a886-4ca7d96eebe1",
+    "numero_compte": "641101",
+    "intitule": "Salaires Production",
+    "type": "charge"
+  }
+]

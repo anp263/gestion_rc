@@ -1,0 +1,10 @@
+[
+  {
+    "id": "16388971-c755-4f11-92ff-49557db27a67",
+    "nom": "Rawbank USD",
+    "titulaire": "Huilerie du Congo SARL",
+    "numero": "00123456789",
+    "devise": "USD",
+    "solde_initial": 10000
+  }
+]

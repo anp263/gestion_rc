@@ -1,0 +1,407 @@
+[
+  {
+    "id": "accueil",
+    "parent_id": null,
+    "categorie": "accueil",
+    "ordre": 0,
+    "titre": "Manuel de l'utilisateur",
+    "contenu_markdown": "# Bienvenue dans le manuel RougeCongo\n\nCe manuel décrit chaque écran de l'application.\n\n## Comment l'utiliser\n\nCliquez sur l'icône **?** à côté d'un titre de page, d'un titre de section ou d'un champ pour ouvrir l'article correspondant.\n\nVous pouvez aussi :\n- Cliquer sur l'icône **📖** en bas de la barre latérale pour ouvrir ce manuel\n- Naviguer par catégorie ci-dessous\n\n## Sommaire\n\n### Production\n- [Récolte](#recolte) — saisir et suivre les récoltes\n- [Production](#production) — transformer les fruits en huile\n\n### Ventes\n- [Clients](#clients)\n- [Factures](#factures)\n- [Ventes](#ventes)\n\n### Finance\n- [Caisses](#caisses)\n- [Banque](#banque)\n- [Budgets](#budgets)\n- [Analyse des coûts](#analyse_couts)\n\n### Travailleurs\n- [Travailleurs](#travailleurs)\n\n### Réglages\n- [Réglages](#reglages)\n\n## Autres pages\n- [Tableau de bord](#dashboard)\n- [Profil](#profil)\n- [Messagerie](#messages)\n\n> *V1 — les articles détaillés sont en cours de rédaction.*",
+    "actif": true
+  },
+  {
+    "id": "analyse_couts",
+    "parent_id": "cat-finance",
+    "categorie": "finance",
+    "ordre": 40,
+    "titre": "Analyse des coûts",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "banque",
+    "parent_id": "cat-finance",
+    "categorie": "finance",
+    "ordre": 20,
+    "titre": "Banque",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "budgets",
+    "parent_id": "cat-finance",
+    "categorie": "finance",
+    "ordre": 30,
+    "titre": "Budgets",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "caisses",
+    "parent_id": "cat-finance",
+    "categorie": "finance",
+    "ordre": 10,
+    "titre": "Caisses",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "cat-finance",
+    "parent_id": null,
+    "categorie": "finance",
+    "ordre": 40,
+    "titre": "Finance",
+    "contenu_markdown": "# Finance\n\n> *Sommaire à compléter.*",
+    "actif": true
+  },
+  {
+    "id": "cat-production",
+    "parent_id": null,
+    "categorie": "production",
+    "ordre": 10,
+    "titre": "Production",
+    "contenu_markdown": "# Production\n\n> *Sommaire à compléter.*",
+    "actif": true
+  },
+  {
+    "id": "cat-reglages",
+    "parent_id": null,
+    "categorie": "reglages",
+    "ordre": 60,
+    "titre": "Réglages",
+    "contenu_markdown": "# Réglages\n\n> *Sommaire à compléter.*",
+    "actif": true
+  },
+  {
+    "id": "cat-stock",
+    "parent_id": null,
+    "categorie": "stock",
+    "ordre": 20,
+    "titre": "Stock",
+    "contenu_markdown": "# Stock\n\n> *Sommaire à compléter.*",
+    "actif": true
+  },
+  {
+    "id": "cat-travailleurs",
+    "parent_id": null,
+    "categorie": "travailleurs",
+    "ordre": 50,
+    "titre": "Travailleurs",
+    "contenu_markdown": "# Travailleurs\n\n> *Sommaire à compléter.*",
+    "actif": true
+  },
+  {
+    "id": "cat-ventes",
+    "parent_id": null,
+    "categorie": "ventes",
+    "ordre": 30,
+    "titre": "Ventes",
+    "contenu_markdown": "# Ventes\n\n> *Sommaire à compléter.*",
+    "actif": true
+  },
+  {
+    "id": "clients",
+    "parent_id": "cat-ventes",
+    "categorie": "ventes",
+    "ordre": 10,
+    "titre": "Clients",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "dashboard",
+    "parent_id": null,
+    "categorie": "general",
+    "ordre": 70,
+    "titre": "Tableau de bord",
+    "contenu_markdown": "# Le tableau de bord\n\n## À quoi sert cette page ?\n\nLe tableau de bord est la **page d'accueil** après connexion. Il donne une **vue d'ensemble** de l'activité :\n\n- Production d'huile\n- Ventes (chiffre d'affaires)\n- Dépenses\n- Émissions de CO₂\n\nEn un coup d'œil, vous voyez si l'entreprise atteint ses objectifs.\n\n## Les commandes en haut de page\n\n### Vue Mois / Cumul / Année\n\nTrois boutons pour choisir la période d'analyse :\n\n| Mode | Signification |\n|---|---|\n| **Mois** | Données du mois sélectionné uniquement |\n| **Cumul** | Données depuis janvier jusqu'au mois sélectionné |\n| **Année** | Total de l'année entière |\n\n### Sélecteur de mois\n\nVisible uniquement en mode Mois ou Cumul. Détermine le mois de référence pour les KPI.\n\n### Sélecteur d'année\n\nDétermine l'année de référence pour les KPI et les graphiques.\n\n### Devise (CDF / USD)\n\nBascule l'affichage entre **Francs Congolais** et **Dollars US**. La conversion utilise le **taux de change mensuel** (défini dans Réglages → Finance → Taux de change).\n\n## Les 4 cartes KPI (indicateurs clés)\n\nEn haut de la page, 4 cartes colorées donnent les chiffres clés.\n\n### 🛢️ Production huile\n\n- **Valeur** : volume d'huile produite (en L)\n- **Objectif** : issu des objectifs mensuels (Réglages → Production → Objectifs)\n- **Barre colorée** : % de l'objectif atteint\n  - 🟢 Vert : ≥ 100 %\n  - 🟡 Jaune : 75 – 99 %\n  - 🔴 Rouge : < 75 %\n\n### 🛒 Ventes (CA)\n\nChiffre d'affaires HT facturé sur la période. Même logique de couleurs.\n\n### 💰 Dépenses\n\nSomme des dépenses réelles (mouvements de caisse + banque + écritures manuelles). La barre devient :\n- 🟢 Vert : ≤ 100 % du budget\n- 🟡 Jaune : 101 – 110 %\n- 🔴 Rouge : > 110 %\n\n### ☁️ Émissions CO₂\n\nÉmissions totales de CO₂ en kg :\n- **Directes** : carburant (gasoil, essence) × facteur CO₂\n- **Indirectes** : règles paramétrées dans Réglages → Production → Émissions indirectes\n\nLa barre suit la même logique que les dépenses (🟢 si ≤ objectif).\n\n## Les 4 onglets (partie basse)\n\n### 🌳 Production\n8 graphiques : Régimes récoltés, Huile produite, Taux global, Taux de fruits, Taux d'extraction huilerie, Consommation carburant, Qualité moyenne, Taux d'acidité.\n\nChaque graphique a un bouton **📥** pour l'exporter en **PNG**.\n\n### 🛒 Ventes\n6 graphiques : CA, Volume vendu, Prix moyen par contenant, Débiteurs (encours), Clients actifs, Top 5 clients.\n\n### 💰 Finances\n3 sections :\n- **Suivi budget** : prévu vs réalisé par poste budgétaire\n- **Suivi trésorerie** : solde début → encaissements/décaissements → solde fin\n- **Analyse financière** : marges, coût de revient, seuil de rentabilité\n\nChaque section a des boutons d'export **📥 PNG** et **📊 CSV**.\n\n### 🌍 Environnement & Stocks\n- Stock d'huile par site (L)\n- Émissions CO₂ par département (kg)\n\n## Comparer plusieurs années\n\nAu-dessus des graphiques, des **cases à cocher** permettent de sélectionner plusieurs années (jusqu'à 5).\n\nDeux modes d'affichage :\n- **Superposition** : une ligne colorée par année sur le même axe (idéal pour comparer)\n- **À la suite** : les années bout à bout (janvier N, ..., décembre N, janvier N+1, ..., décembre N+1) — idéal pour voir les tendances sur plusieurs années\n\n## Bon à savoir\n\n- **Objectifs** : issus de Réglages → Production → Objectifs de production (et Objectifs commerciaux pour les ventes)\n- **Taux globaux** : cohérents avec les pages Récolte et Production (répartition proportionnelle de l'huile)\n- **Trésorerie** : utilise le solde d'ouverture calculé ou le solde initial paramétré (Réglages → Finance)\n- **Analyse financière** : nécessite que les postes budgétaires soient **mappés** dans Réglages → Finance → Analyse analytique (sinon coûts à 0)\n\n## Voir aussi\n\n- [Récolte](#recolte)\n- [Production](#production)\n- [Budgets](#budgets)",
+    "actif": true
+  },
+  {
+    "id": "factures",
+    "parent_id": "cat-ventes",
+    "categorie": "ventes",
+    "ordre": 20,
+    "titre": "Factures",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "factures.bl",
+    "parent_id": "factures",
+    "categorie": "ventes",
+    "ordre": 21,
+    "titre": "Bons de livraison",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "messages",
+    "parent_id": null,
+    "categorie": "general",
+    "ordre": 72,
+    "titre": "Messagerie interne",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "production",
+    "parent_id": "cat-production",
+    "categorie": "production",
+    "ordre": 20,
+    "titre": "Production — vue d'ensemble",
+    "contenu_markdown": "# La page Production — vue d'ensemble\n\n## À quoi sert cette page ?\n\nCette page gère la **transformation des fruits en huile**. Chaque semaine, vous enregistrez :\n\n- la **consommation de fruits** par jour (et de quelle semaine de récolte ils viennent),\n- la **consommation de carburant** (gasoil, essence) par jour,\n- les **lots d'huile** produits (volume, conditionnement, qualité).\n\nL'application calcule alors le **taux d'extraction**, la **productivité**, le **taux global**.\n\n## Les 4 onglets\n\n| Onglet | Rôle |\n|---|---|\n| **Saisie** | Entrer la semaine (fruits, carburant, lots) |\n| **Historique** | Voir et modifier les semaines enregistrées |\n| **Taux global** | Voir le taux global par semaine de récolte |\n| **Récap mensuel** | Synthèse mensuelle de la production |\n\n## La chaîne de production\n\n<pre><code>Récolte (régimes → fruits)\n    ↓\nProduction (vous êtes ici : fruits → huile)\n    ↓\nLots (huile → conditionnements)\n    ↓\nStock (bidons/fûts prêts à vendre)</code></pre>\n\nChaque étape utilise la précédente. **Une erreur dans la récolte se propage à la production.**\n\n## Ce que vous devez savoir avant de commencer\n\n> ⚠️ **Les semaines de récolte disponibles** dans les menus déroulants sont limitées aux **3 dernières** avec un poids > 0. Vous devez donc saisir la récolte **avant** la production qui la consomme.\n\n> 💡 **Un lot d'huile = un groupe de conditionnements identiques**. Vous pouvez créer plusieurs lots par semaine (ex : 100 bidons de 5L + 50 bidons de 1L).\n\n## Voir aussi\n\n- [Saisie de la production](#production.saisie)\n- [Historique de la production](#production.historique)\n- [Taux global par récolte](#production.taux-global)\n- [Récap mensuel de production](#production.recap-mensuel)",
+    "actif": true
+  },
+  {
+    "id": "production.historique",
+    "parent_id": "production",
+    "categorie": "production",
+    "ordre": 22,
+    "titre": "Historique de la production",
+    "contenu_markdown": "# Historique de la production\n\n## À quoi sert cet onglet ?\n\nAfficher **toutes les semaines de production** de l'année choisie, avec leurs indicateurs clés. Vous pouvez consulter, modifier ou supprimer une semaine.\n\n## Les colonnes\n\n| Colonne | Signification |\n|---|---|\n| **Semaine** | Date du lundi |\n| **Poids fruit transformé (kg)** | Total des fruits transformés dans la semaine |\n| **Volume huile produit (L)** | Total des lots de la semaine |\n| **Conso. [carburant] (L)** | Une colonne par type de carburant utilisé |\n| **Taux extract. (%)** | <code>(huile L × 0,9 ÷ fruits kg) × 100</code> |\n| **Productivité (L/hj)** | <code>huile L ÷ hommes-jours</code> |\n\n> 💡 **Cliquez sur un en-tête** pour trier.\n\n## Modifier une semaine\n\nCliquez sur **✏️** → vous basculez sur l'onglet **Saisie**, formulaire pré-rempli.\n\n## Supprimer une semaine\n\nCliquez sur **🗑️**. Confirmation demandée. À la suppression, l'application **remet en stock** :\n\n- L'huile produite (mouvement inverse sur les stocks)\n- Le carburant consommé\n- Les fournitures utilisées (bidons, étiquettes, bouchons)\n\nUn **mouvement de traçabilité** <code>production_annulee</code> est créé pour garder une trace dans l'historique des stocks.\n\n> ⚠️ **Les semaines de récolte associées ne sont PAS supprimées** — elles restent dans l'historique Récolte. Seule la production est annulée.\n\n## Filtre par année\n\nEn haut à droite, un sélecteur d'**année** filtre le tableau.",
+    "actif": true
+  },
+  {
+    "id": "production.recap-mensuel",
+    "parent_id": "production",
+    "categorie": "production",
+    "ordre": 24,
+    "titre": "Récap mensuel de production",
+    "contenu_markdown": "# Récapitulatif mensuel de production\n\n## À quoi sert cet onglet ?\n\nRegrouper les **semaines de production par mois** pour l'année choisie, avec les indicateurs clés. Outil de pilotage mensuel.\n\n## Les colonnes\n\n| Colonne | Signification |\n|---|---|\n| **Mois** | Janvier à Décembre |\n| **Huile produite (L)** | Somme des lots dont la date est dans le mois |\n| **Fruits transformés (kg)** | Somme des fruits des semaines de production du mois |\n| **Taux extraction (%)** | <code>(huile × 0,9 ÷ fruits) × 100</code> |\n| **Régimes récolte associés (kg)** | Régimes des semaines de récolte liées |\n| **Taux global récolte (%)** | <code>(huile attribuée × 0,9 ÷ régimes) × 100</code> |\n\n## Déplier un mois\n\nCliquez sur une ligne pour voir le **détail par semaine** : chaque semaine de production du mois avec huile, fruits, taux.\n\n## Ligne « Total annuel »\n\nEn bas du tableau, une ligne récapitule l'année entière.\n\n## Comprendre les différences entre les colonnes\n\n### 🛢️ Huile produite (L)\n- **Source** : les lots de production (page Production → Saisie → Lots)\n- **Règle** : on compte les lots dont la **date du lundi de la semaine** est dans le mois\n\n### 🍊 Fruits transformés (kg)\n- **Source** : les consommations de fruits\n- **Règle** : on compte les consommations des **semaines de production dont le lundi est dans le mois**\n\n### 🌴 Régimes récolte associés (kg)\n- **Source** : les semaines de récolte liées aux semaines de production du mois\n- Attention : ce ne sont **pas** les régimes du mois calendaire — ce sont les régimes des **semaines de récolte** qui ont alimenté les productions du mois\n- D'où la possibilité d'un décalage avec le Récap mensuel des récoltes\n\n> 💡 **Pour comparer avec les objectifs** : utilisez plutôt le Récap mensuel des récoltes (côté Récolte) qui est aligné sur les semaines de récolte du mois.\n\n## Utilisation pratique\n\n- 📈 **Suivre** la production mensuelle (comparer les mois)\n- 🎯 **Objectifs** — comparer avec les objectifs mensuels (Réglages → Production → Objectifs)\n- 📋 **Rapport mensuel** — noter les totaux\n\n## Filtre par année\n\nEn haut à droite, choisissez l'année.",
+    "actif": true
+  },
+  {
+    "id": "production.saisie",
+    "parent_id": "production",
+    "categorie": "production",
+    "ordre": 21,
+    "titre": "Saisie de la production",
+    "contenu_markdown": "# Saisie de la production\n\n## À quoi sert cet onglet ?\n\nEnregistrer la semaine de production : **fruits transformés**, **carburant consommé**, **lots d'huile produits**.\n\n## Structure du formulaire\n\nLe formulaire a **3 sections** :\n\n1. **7 jours repliables** — chaque jour contient :\n   - Nb travailleurs\n   - Fruits transformés (plusieurs lignes possibles)\n   - Carburant (plusieurs lignes possibles)\n2. **Production de la semaine** — liste des lots (chacun avec ses conditionnements + qualité)\n3. **Bouton ✅ Enregistrer la semaine**\n\n## Étape 1 — Choisir la semaine\n\nEn haut, sélectionnez la semaine dans le menu déroulant (11 dernières semaines).\n\n## Étape 2 — Remplir les jours\n\n### 2.a — Nb travailleurs\n\nDans chaque jour ouvert, le champ **Nb travailleurs** est **obligatoire dès qu'il y a des fruits ou du carburant** sur ce jour.\n\n### 2.b — Fruits transformés\n\nCliquez sur **➕ Ajouter** dans la sous-section « Fruits transformés », puis :\n\n| Champ | Description |\n|---|---|\n| **Quantité (kg)** | Poids de fruits transformés ce jour |\n| **Semaine de récolte** | De quelle semaine viennent ces fruits ? |\n\n> ⚠️ **Le menu déroulant n'affiche que les 3 dernières semaines de récolte** avec un poids > 0. Vous devez donc saisir la récolte avant la production.\n\n> 💡 **Plusieurs lignes possibles** : si lundi vous avez transformé des fruits de la semaine A (2000 kg) et de la semaine B (800 kg), créez 2 lignes. Cela permet à l'application de calculer les taux par récolte source.\n\n### 2.c — Carburant\n\nCliquez sur **➕ Ajouter** dans « Carburant », puis :\n\n| Champ | Description |\n|---|---|\n| **Type** | Gasoil, Essence… (définis dans Réglages → Production → Carburant) |\n| **Quantité (L)** | Litres consommés |\n| **Utilisation** | Transport régimes, Groupes électrogènes… (définis dans Réglages) |\n\n**L'application décrémente automatiquement** le stock de carburant à l'enregistrement.\n\n## Étape 3 — Créer les lots d'huile\n\nDans la carte **Production de la semaine** :\n\n### 3.a — Créer un lot\n\nCliquez sur **➕ Nouveau lot**. Le numéro est généré automatiquement (<code>LOT - JJMMAA - N</code>, N = ordre incrémental).\n\n### 3.b — Ajouter les conditionnements\n\nDans le lot ouvert, cliquez sur **➕ Ajouter** dans « Conditionnements », puis :\n\n| Champ | Description |\n|---|---|\n| **Conditionnement** | Bidon 1L, 5L, 25L, Fût 200L… |\n| **Quantité** | Nombre de bidons/fûts remplis |\n\n> 💡 **Le sélecteur n'affiche que les conditionnements disponibles** selon les stocks de fournitures (bidons vides, étiquettes, bouchons). Si un conditionnement n'apparaît pas, c'est que les fournitures manquent (voir Réglages → Stock → Articles de fourniture).\n\n### 3.c — Qualité (optionnel)\n\nVous pouvez noter :\n- **Taux d'acidité** (ex : 0,5) — plus bas = meilleure qualité\n- **Note goût** (1 à 10)\n- **Note odeur** (1 à 10)\n- **Note couleur** (1 à 10)\n\nCes notes servent au contrôle qualité. Non obligatoires.\n\n## Étape 4 — Enregistrer\n\nCliquez sur **✅ Enregistrer la semaine**.\n\n### Ce qui se passe à l'enregistrement\n\n1. **Lignes de fruits** → créées dans <code>production_consommation</code>\n2. **Carburant** → décrémenté du stock (mouvement <code>sortie</code>)\n3. **Chaque conditionnement** crée :\n   - Une ligne de lot (<code>production_lot</code>) avec le volume calculé (<code>quantité × capacitéL</code>)\n   - Un mouvement d'**entrée en stock** pour les bidons prêts à vendre\n   - Un mouvement de **sortie sur les fournitures** (bidons vides, étiquettes, bouchons)\n4. **Un mouvement de production** global est créé pour la traçabilité\n\n## Erreurs courantes\n\n| Message | Cause | Solution |\n|---|---|---|\n| *jour : nombre de travailleurs obligatoire* | Ligne de fruits/carburant sans travailleurs | Remplir « Nb travailleurs » |\n| *jour : semaine de récolte obligatoire* | Ligne de fruits sans semaine source | Sélectionner une semaine de récolte |\n| *jour : type de carburant obligatoire* | Ligne de carburant sans type | Sélectionner un type |\n| *jour : utilisation du carburant obligatoire* | Ligne de carburant sans utilisation | Sélectionner une utilisation |\n\n## Indicateurs calculés\n\n| Indicateur | Formule |\n|---|---|\n| **Volume du lot (L)** | Somme de <code>quantité × capacité conditionnement</code> |\n| **Taux d'extraction (%)** | <code>(huile L × 0,9 ÷ fruits kg) × 100</code> |\n| **Productivité (L/hj)** | <code>huile L ÷ hommes-jours</code> |\n\n## Bonnes pratiques\n\n- 🕐 **Saisir chaque semaine** dès la fin du dimanche\n- ⚖️ **Peser les fruits** avant transformation (pas d'estimation)\n- 🔢 **Vérifier le volume total des lots** (doit correspondre approximativement à l'huile obtenue)\n- 📦 **Créer un lot par type de bidon** si possible (plus facile à tracer)\n- 🧪 **Noter la qualité** pour les gros lots\n\n## Piège à éviter\n\n> ❌ **Ne pas saisir deux fois la même semaine**. Si vous réenregistrez une semaine existante, l'application **remplace** les données (pas de doublon). C'est volontaire.\n\n> ✅ **Pour corriger** : sélectionnez la semaine dans l'onglet **Historique** puis cliquez sur ✏️ Modifier. Le formulaire se recharge avec les données existantes.",
+    "actif": true
+  },
+  {
+    "id": "production.taux-global",
+    "parent_id": "production",
+    "categorie": "production",
+    "ordre": 23,
+    "titre": "Taux global par récolte",
+    "contenu_markdown": "# Taux global par semaine de récolte\n\n## À quoi sert cet onglet ?\n\nVoir, pour **chaque semaine de récolte** de l'année, **combien d'huile** elle a produit et son **taux global**. C'est la vue qui relie Récolte → Production.\n\n## Les colonnes\n\n| Colonne | Signification |\n|---|---|\n| **Semaine de récolte** | Date du lundi |\n| **Poids récolté (kg)** | Poids des régimes de cette récolte |\n| **Huile obtenue (L)** | Huile produite à partir de cette récolte |\n| **Taux global (%)** | <code>(huile en kg ÷ poids régimes) × 100</code> |\n| **Répartition par semaine de production** | Détail : quelle(s) semaine(s) de production ont utilisé cette récolte |\n\n## Le taux global — la formule complète\n\n<pre><code>Taux global (%) = (huile attribuée en kg) ÷ (poids des régimes en kg) × 100\n                = (huile attribuée en L × 0,9) ÷ (poids des régimes) × 100</code></pre>\n\n### Pourquoi « attribuée » ?\n\nUne semaine de récolte peut alimenter **plusieurs semaines de production** (décalage dans le temps). À l'inverse, une semaine de production peut consommer des fruits de **plusieurs semaines de récolte**.\n\nL'application **répartit proportionnellement** l'huile produite par une semaine de production entre ses récoltes sources, au prorata des fruits transformés.\n\n### Exemple concret\n\n- **Semaine de récolte A** : 1000 kg de régimes\n- **Semaine de production P** : transforme 600 kg de fruits de A + 400 kg de fruits de B (= 1000 kg au total), et produit **200 L d'huile**\n\nRépartition de l'huile de P :\n- **A** reçoit 200 × (600/1000) = **120 L**\n- **B** reçoit 200 × (400/1000) = **80 L**\n\nTaux global de A = (120 × 0,9) ÷ 1000 × 100 = **10,8 %**\n\n## Interpréter le taux global\n\n> 💡 **Référence industrielle** : le taux global (huile ÷ régimes × 100) correspond à l'**Oil Extraction Rate (OER)** de l'industrie du palmier à huile. Les normes internationales (SNI 2901:2021, pratiques Malaisie/Indonésie) situent le **bon niveau autour de 22 %**, avec une plage normale de **20 – 24 %**.\n\n| Plage | Interprétation |\n|---|---|\n| **22 – 24 %** | **Excellent** — niveau standard industriel (SNI 2901:2021) |\n| **20 – 22 %** | **Bon** — performance normale, marge d'amélioration possible |\n| **17 – 20 %** | **Acceptable** — fruits mûrs mais extraction non optimale (vérifier stérilisation, maturité) |\n| **15 – 17 %** | **Faible** — probablement fruits pas assez mûrs ou problèmes d'huilerie |\n| **< 15 %** | **Anormal** — vérifier en priorité : maturité des fruits, saisies de récolte/production, fonctionnement de l'huilerie |\n| **> 24 %** | **Très élevé** — possible mais vérifier les saisies (poids récolte, consommation fruits, volumes d'huile) |\n\n> ⚠️ **Facteurs qui font baisser le taux** : fruits récoltés trop tôt (immatures), délai trop long entre récolte et transformation, stérilisation insuffisante, pertes en huilerie.\n\n> 🌴 **Pourquoi ces valeurs ?** Un régime de palme contient environ 25 % de fruits, et les fruits contiennent environ 45–50 % d'huile en pulpe. Après pertes en huilerie, le rendement réel est autour de **22 %** du poids total des régimes.\n\n## Colonne « Répartition »\n\nAffiche pour chaque récolte la liste des semaines de production qui l'ont utilisée avec la part d'huile correspondante. Utile pour comprendre un taux anormal.\n\n## Filtre par année\n\nEn haut à droite, choisissez l'année.",
+    "actif": true
+  },
+  {
+    "id": "profil",
+    "parent_id": null,
+    "categorie": "general",
+    "ordre": 71,
+    "titre": "Profil utilisateur",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "recolte",
+    "parent_id": "cat-production",
+    "categorie": "production",
+    "ordre": 10,
+    "titre": "Récolte — vue d'ensemble",
+    "contenu_markdown": "# La page Récolte — vue d'ensemble\n\n## À quoi sert cette page ?\n\nCette page permet de **saisir et consulter la récolte des fruits de palme** sur vos parcelles. Chaque semaine, vous enregistrez :\n\n- le **poids total des régimes** récoltés (en kg),\n- le **nombre de palmiers récoltés** et **entretenus**,\n- le **nombre de travailleurs** mobilisés (hj = hommes-jours).\n\nÀ partir de ces données, l'application calcule automatiquement le poids moyen d'un régime, la productivité, la surface récoltée et le taux de fruit.\n\n## Les 4 onglets\n\n| Onglet | Rôle |\n|---|---|\n| **Saisie** | Entrer les données de la semaine en cours |\n| **Historique** | Voir et modifier les semaines déjà enregistrées |\n| **Parcelles** | Suivi cumulé par parcelle (tonnage, passages) |\n| **Récap mensuel** | Synthèse mois par mois |\n\n## Ce que vous devez savoir avant de commencer\n\n> ⚠️ **La récolte est la donnée source** de toute la chaîne. Les taux de production (taux fruit, taux global) en dépendent. Modifier le poids d'une semaine **déjà utilisée** par la production recalcule tous les taux liés.\n\n## Enchaînement logique\n\n<pre><code>1. Récolte (vous êtes ici)\n2. ↓ Production (transformation fruits → huile)\n3. ↓ Stock (bidons prêts à vendre)\n4. ↓ Ventes (factures)</code></pre>\n\n**Ordre de saisie obligatoire** : Récolte → Production → Ventes. Vous ne pouvez pas saisir une production si la récolte n'existe pas.\n\n## Voir aussi\n\n- [Saisie de la récolte](#recolte.saisie)\n- [Historique des récoltes](#recolte.historique)\n- [Suivi des parcelles](#recolte.parcelles)\n- [Récap mensuel des récoltes](#recolte.recap-mensuel)",
+    "actif": true
+  },
+  {
+    "id": "recolte.historique",
+    "parent_id": "recolte",
+    "categorie": "production",
+    "ordre": 12,
+    "titre": "Historique des récoltes",
+    "contenu_markdown": "# Historique des récoltes\n\n## À quoi sert cet onglet ?\n\nAfficher **toutes les semaines de récolte déjà enregistrées** pour l'année choisie, avec leurs indicateurs clés. Vous pouvez consulter, modifier ou supprimer une semaine.\n\n## Les colonnes\n\n| Colonne | Signification |\n|---|---|\n| **Semaine** | Date du lundi de la semaine |\n| **Poids total (kg)** | Poids des régimes récoltés |\n| **Surf. récoltée (ha)** | Palmiers récoltés ÷ 143 |\n| **Surf. entretenue (ha)** | Palmiers entretenus ÷ 143 |\n| **Nb régimes** | Total des régimes |\n| **Poids moyen (kg)** | Poids total ÷ nb régimes |\n| **Productivité (hj/t)** | Hommes-jours ÷ tonnes récoltées |\n| **Productivité (rég/hj)** | Régimes ÷ hommes-jours |\n| **Taux fruit (%)** | Fruits transformés ÷ poids régimes × 100 |\n\n> 💡 **Cliquez sur un en-tête de colonne** pour trier (croissant / décroissant).\n\n> 💬 **Pourquoi 143 ?** C'est la densité moyenne de plantation : 1 hectare contient environ 143 palmiers. Donc 143 palmiers récoltés ≈ 1 hectare récolté.\n\n## Modifier une semaine\n\n1. Cliquez sur l'icône **✏️** (crayon) à droite de la ligne.\n2. Vous êtes redirigé vers l'onglet **Saisie**, sur la semaine choisie.\n3. Modifiez les valeurs.\n4. Cliquez sur **✅ Enregistrer la semaine**.\n\n> ⚠️ Si vous modifiez le **poids total**, un avertissement vous prévient que tous les taux dérivés seront recalculés.\n\n## Supprimer une semaine\n\nCliquez sur **🗑️** (poubelle). Deux cas :\n\n### Cas 1 — La semaine n'est **pas utilisée** par la production\n👉 Confirmation simple. La semaine est supprimée.\n\n### Cas 2 — La semaine **est utilisée** par la production\n👉 ⛔ **Suppression bloquée**. Un message vous explique combien de semaines de production dépendent de cette récolte.\n\n**Pourquoi ce blocage ?** Parce que la production calcule le **taux de fruit** et **l'huile attribuée** à partir de cette récolte. Supprimer la récolte casserait ces calculs.\n\n**Solution** : d'abord détacher la production (modifier ou supprimer les semaines de production concernées), puis supprimer la récolte.\n\n## Filtre par année\n\nEn haut à droite, un sélecteur d'**année** filtre le tableau. Utile pour consulter les années précédentes.",
+    "actif": true
+  },
+  {
+    "id": "recolte.parcelles",
+    "parent_id": "recolte",
+    "categorie": "production",
+    "ordre": 13,
+    "titre": "Suivi des parcelles",
+    "contenu_markdown": "# Suivi des parcelles\n\n## À quoi sert cet onglet ?\n\nVue **annuelle par parcelle** : tonnage récolté, nombre de passages, rendement, surface entretenue. C'est l'outil pour **comparer les parcelles** entre elles et repérer celles qui sous-performent.\n\n## Les colonnes\n\n| Colonne | Signification | Formule |\n|---|---|---|\n| **Parcelle** | Nom de la parcelle | — |\n| **Surface (ha)** | Surface totale | <code>surface_m2 ÷ 10 000</code> (défini dans Réglages → Parcelles) |\n| **Récolte totale (t)** | Tonnage récolté dans l'année | Voir ci-dessous |\n| **Nb passages** | Nombre de semaines où la parcelle a été récoltée | — |\n| **Rendement (t/ha)** | Tonnes par hectare | <code>Récolte totale ÷ Surface</code> |\n| **Surface entretenue (ha/an)** | Surface entretenue cumulée | <code>Palmiers entretenus ÷ 143</code> |\n\n## Comment est calculée la « Récolte totale » par parcelle ?\n\n> 💡 **Répartition proportionnelle** : l'application ne pèse pas chaque parcelle séparément (trop lourd). Elle suppose que **tous les régimes pèsent le même poids moyen**. Elle répartit donc le poids total de la semaine au prorata du nombre de régimes de chaque parcelle.\n\n### Exemple concret\n\nUne semaine, vous récoltez 30 régimes sur la Parcelle Nord et 70 régimes sur la Parcelle Sud (total 100 régimes). Le poids total de la semaine est 2500 kg.\n\n- **Parcelle Nord** → 2500 × (30/100) = **750 kg**\n- **Parcelle Sud** → 2500 × (70/100) = **1750 kg**\n\n## Utilisation pratique\n\n- 📊 **Comparer** deux parcelles de même surface pour voir laquelle produit le plus\n- 🌱 **Repérer** les parcelles avec peu de passages (sous-exploitées)\n- 🔧 **Planifier** l'entretien (colonne « surface entretenue »)\n\n## Filtre par année\n\nEn haut à droite, sélectionnez l'**année** pour voir les statistiques correspondantes.",
+    "actif": true
+  },
+  {
+    "id": "recolte.recap-mensuel",
+    "parent_id": "recolte",
+    "categorie": "production",
+    "ordre": 14,
+    "titre": "Récap mensuel des récoltes",
+    "contenu_markdown": "# Récapitulatif mensuel des récoltes\n\n## À quoi sert cet onglet ?\n\nIl **regroupe les récoltes par mois** (janvier à décembre) pour l'année choisie, avec les principaux indicateurs. C'est l'outil de **pilotage mensuel** — idéal pour un rapport de direction.\n\n## Les colonnes\n\n| Colonne | Signification |\n|---|---|\n| **Mois** | Janvier à Décembre |\n| **Régimes (kg)** | Total des poids de régimes du mois |\n| **Fruits transformés (kg)** | Fruits passés à l'huilerie et liés à ces récoltes |\n| **Taux fruit (%)** | <code>Fruits ÷ Régimes × 100</code> |\n| **Surface récoltée (ha)** | Palmiers récoltés ÷ 143 |\n| **Nb régimes** | Total régimes |\n| **Huile attribuée (L)** | Part d'huile produite imputée à ces récoltes |\n| **Taux global (%)** | <code>(Huile × 0,9) ÷ Régimes × 100</code> |\n\n## Déplier un mois\n\nCliquez sur une ligne pour voir le **détail par semaine** : chaque semaine du mois avec ses propres taux.\n\n## Ligne « Total annuel »\n\nEn bas du tableau, une ligne récapitule **l'année entière** avec les taux globaux recalculés.\n\n## D'où viennent « Fruits transformés » et « Huile attribuée » ?\n\nC'est le point le plus subtil de cette page :\n\n### 🍊 Fruits transformés (kg)\n- Viennent de la **page Production** (semaines de production).\n- Chaque semaine de production peut consommer des fruits de **plusieurs semaines de récolte**.\n- L'application **répartit proportionnellement** la consommation de fruits vers chaque récolte source.\n- Pour le mois M, on ne compte que les **semaines de récolte dont le lundi est dans le mois M**.\n\n### 🛢️ Huile attribuée (L)\n- Même principe : l'huile produite par une semaine de production est **répartie** entre les récoltes qui l'ont alimentée, au prorata des fruits.\n- **Taux global** = <code>(huile attribuée × 0,9) ÷ régimes × 100</code>.\n\n> 💡 **Pourquoi × 0,9 ?** 1 litre d'huile pèse environ 0,9 kg. Donc pour comparer huile (litres) et régimes (kg), on convertit l'huile en kg en multipliant par 0,9.\n\n> 🎯 **Repère industriel** : le taux global (OER) se situe normalement entre **20 et 24 %** (standard SNI 2901:2021). Un taux autour de **22 %** est considéré comme **bon**. En dessous de 17 %, vérifie la maturité des fruits et les paramètres de l'huilerie.\n\n## Utilisation pratique\n\n- 📈 **Suivre** l'évolution mensuelle (comparer les mois)\n- 🎯 **Objectifs** — comparer avec les objectifs mensuels (Réglages → Production → Objectifs)\n- 📋 **Rapport mensuel** — noter les totaux pour la direction\n\n## Filtre par année\n\nEn haut à droite, choisissez l'année.",
+    "actif": true
+  },
+  {
+    "id": "recolte.saisie",
+    "parent_id": "recolte",
+    "categorie": "production",
+    "ordre": 11,
+    "titre": "Saisie de la récolte",
+    "contenu_markdown": "# Saisie de la récolte\n\n## À quoi sert cet onglet ?\n\nEnregistrer la récolte de la semaine : jour par jour, parcelle par parcelle.\n\n## Étape 1 — Choisir la semaine\n\nEn haut de la page, un menu déroulant liste les **11 dernières semaines** (du lundi au dimanche). La semaine en cours est présélectionnée. Pour saisir une semaine ancienne : sélectionnez-la dans la liste.\n\n## Étape 2 — Remplir les jours\n\nLa semaine est présentée comme 7 blocs (un par jour), **repliés par défaut**. Cliquez sur un jour pour l'**ouvrir**.\n\n### Ajouter une ligne\n\nCliquez sur **➕ Ajouter une ligne** dans le jour ouvert, puis renseignez :\n\n| Champ | Ce que c'est | Exemple |\n|---|---|---|\n| **Parcelle** | Nom de la parcelle (défini dans Réglages → Production → Parcelles) | Parcelle Nord |\n| **Nb travailleurs** | Personnes ayant travaillé ce jour (**hj** = hommes-jours) | 5 |\n| **Palmiers récoltés** | Nombre de palmiers dont les régimes ont été coupés | 120 |\n| **Palmiers entretenus** | Palmiers nettoyés/taillés | 40 |\n| **Nb régimes** | Nombre total de régimes coupés ce jour | 45 |\n\n> 💡 **Une ligne = une parcelle pour un jour**. Si vous avez travaillé sur 2 parcelles lundi, faites 2 lignes.\n\n> 💬 **Vocabulaire** : un « régime » est un bouquet de fruits de palme (25 kg en moyenne). Un « hj » (homme-jour) = 1 personne × 1 journée de travail.\n\n## Étape 3 — Le poids total (obligatoire)\n\nEn bas de page, dans la carte **Récapitulatif de la semaine** :\n\n> 🔴 **Champ obligatoire** — Le **poids total des régimes** (en kg) doit être renseigné. Sans lui, impossible d'enregistrer la semaine.\n\nC'est le seul poids que vous devez saisir « à la main » — les autres totaux sont calculés automatiquement à partir des lignes.\n\n## Étape 4 — Enregistrer\n\nCliquez sur **✅ Enregistrer la semaine**.\n\n### Ce qui se passe\n\n- **Nouvelle semaine** → créée dans l'historique.\n- **Semaine existante modifiée** → si le poids total change, un message d'avertissement vous prévient que tous les taux dérivés seront recalculés. Cliquez **OK** si vous êtes sûr.\n\n## Indicateurs calculés (affichés en direct)\n\n| Indicateur | Formule |\n|---|---|\n| **Régimes** | Somme de tous les <code>nb régimes</code> |\n| **Palmiers récoltés** | Somme des palmiers coupés |\n| **Palmiers entretenus** | Somme des palmiers entretenus |\n| **hj** | Somme des <code>nb travailleurs</code> |\n| **kg / régime** | Poids total ÷ nb de régimes |\n\n## Erreurs courantes\n\n| Message | Cause | Solution |\n|---|---|---|\n| *Le poids total des régimes est obligatoire* | Champ poids non rempli | Remplir avant d'enregistrer |\n| *Le poids total des régimes change…* | Modification d'une semaine avec un poids différent | Cliquer OK pour confirmer (les taux seront recalculés) |\n\n## Bonnes pratiques\n\n- 🕐 Saisir **chaque semaine**, idéalement le lundi matin pour la semaine précédente\n- ⚖️ **Vérifier le poids** avec le pèse avant de saisir (pas d'estimation)\n- ✏️ **Corriger immédiatement** une erreur via l'onglet Historique",
+    "actif": true
+  },
+  {
+    "id": "reglages",
+    "parent_id": "cat-reglages",
+    "categorie": "reglages",
+    "ordre": 10,
+    "titre": "Réglages — vue d'ensemble",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "reglages.admin",
+    "parent_id": "reglages",
+    "categorie": "reglages",
+    "ordre": 11,
+    "titre": "Administration",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "reglages.finance",
+    "parent_id": "reglages",
+    "categorie": "reglages",
+    "ordre": 15,
+    "titre": "Réglages finance",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "reglages.production",
+    "parent_id": "reglages",
+    "categorie": "reglages",
+    "ordre": 12,
+    "titre": "Réglages production",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "reglages.stock",
+    "parent_id": "reglages",
+    "categorie": "reglages",
+    "ordre": 13,
+    "titre": "Réglages stock",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "reglages.travailleurs",
+    "parent_id": "reglages",
+    "categorie": "reglages",
+    "ordre": 16,
+    "titre": "Réglages travailleurs",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "reglages.ventes",
+    "parent_id": "reglages",
+    "categorie": "reglages",
+    "ordre": 14,
+    "titre": "Réglages ventes",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "stocks",
+    "parent_id": "cat-stock",
+    "categorie": "stock",
+    "ordre": 10,
+    "titre": "Stocks — vue d'ensemble",
+    "contenu_markdown": "# La page Stocks — vue d'ensemble\n\n## À quoi sert cette page ?\n\nCette page suit les **quantités en stock sur chaque site** :\n- **Huile** (par lot × conditionnement)\n- **Carburant** (gasoil, essence…)\n- **Emballages** (bidons vides, étiquettes, bouchons)\n\nElle regroupe aussi tous les **mouvements** qui font varier le stock : productions, livraisons, transferts, inventaires, reconditionnements.\n\n## Les 4 onglets principaux\n\n| Onglet | Rôle |\n|---|---|\n| **Résumé** | Vue d'ensemble : stock total par site, toutes catégories |\n| **Huile** | Stocks, mouvements, transferts, inventaires, reconditionnements |\n| **Carburant** | Stocks et mouvements du carburant |\n| **Emballage** | Stocks et mouvements des fournitures (bidons, étiquettes…) |\n\n## Le sélecteur de site\n\nEn haut de chaque onglet, un **menu déroulant « Site »** permet de choisir le site à consulter. La plupart des données affichées dépendent du site sélectionné.\n\n> ⚠️ **Vous ne voyez que les sites auxquels vous avez accès.** Si un site manque, demandez à l'administrateur de vous ajouter dans les permissions (Réglages → Profils d'accès).\n\n> 💡 **Certains boutons disparaissent** si vous n'avez que le droit de **lecture** sur le site → vérifiez la clé « Écriture » dans vos permissions <code>stocks</code>.\n\n## L'onglet Huile — les 6 sous-onglets\n\n| Sous-onglet | Rôle |\n|---|---|\n| **État des stocks** | Stock actuel par lot et par conditionnement + évolution 12 mois |\n| **Mouvements** | Tous les mouvements (production, livraison, transfert, inventaire…) avec le solde après chaque mouvement |\n| **Transferts** | Déplacer de l'huile d'un site à un autre |\n| **Inventaires** | Compter physiquement et ajuster le stock |\n| **Reconditionnements** | Transvaser d'un conditionnement vers un autre |\n| **Rapports** | Écarts, manquants, pertes |\n\n## L'onglet Rapports\n\nRegroupe les anomalies détectées :\n- **Écarts d'inventaire** (théorique vs réel)\n- **Manquants lors des transferts** (quantité reçue < quantité envoyée)\n- **Pertes lors des reconditionnements** (volume source > volume destination)\n- **Lots créés hors production** (via inventaire)\n\n## Vocabulaire\n\n- **Conditionnement** : type d'emballage (bidon 1 L, 5 L, 25 L, fût 200 L…)\n- **Lot** : groupe d'huile issu d'une même production\n- **Stock théorique** : quantité supposée en base, calculée à partir des mouvements\n- **Stock réel** : quantité comptée physiquement\n\n## La chaîne logique du stock d'huile\n\n<pre><code>Production (fait entrer l'huile)\n    ↓\nStock (vous êtes ici)\n    ↓\nLivraison client (fait sortir l'huile)\n    ↓\nFacture</code></pre>\n\nTrois autres opérations **ne changent pas le volume total** mais le **répartissent** :\n- **Transfert** → déplace d'un site à l'autre\n- **Reconditionnement** → change de type de bidon\n- **Inventaire** → corrige l'écart entre stock théorique et stock réel\n\n## Voir aussi\n\n- [Transferts](#stocks.transferts)\n- [Inventaires](#stocks.inventaires)\n- [Reconditionnements](#stocks.reconditionnements)",
+    "actif": true
+  },
+  {
+    "id": "stocks.inventaires",
+    "parent_id": "stocks",
+    "categorie": "stock",
+    "ordre": 12,
+    "titre": "Inventaires",
+    "contenu_markdown": "# Inventaires\n\n## À quoi sert cet onglet ?\n\nUn **inventaire** consiste à **compter physiquement** les stocks et à **ajuster** le stock théorique (calculé par l'application) en fonction du stock réel compté.\n\n- Si vous comptez **plus** que le stock théorique → **entrée** (gain)\n- Si vous comptez **moins** que le stock théorique → **sortie** (perte)\n\n> 💡 **Un inventaire ne crée pas d'huile.** Il corrige un écart (erreur de saisie, casse, vol, évaporation…). L'écart est conservé dans les Rapports.\n\n## Créer un inventaire\n\nCliquez sur **Nouvel inventaire** (bouton visible si droit Écriture sur le site actif).\n\n### En-tête\n\n| Champ | Description |\n|---|---|\n| **Site** | Site à inventorier (par défaut : site actif) |\n| **Date** | Date du comptage |\n\n### Lignes d'inventaire\n\nÀ la sélection du site, l'application **pré-remplit automatiquement** les lignes avec le stock actuel :\n\n| Champ | Description |\n|---|---|\n| **Lot** | Lot à compter (pré-rempli) |\n| **Conditionnement** | Bidon 1 L, 5 L, 25 L, fût 200 L… (pré-rempli) |\n| **Quantité théorique** | Stock calculé par l'application (lecture seule) |\n| **Quantité réelle** | **Ce que vous avez compté physiquement** |\n| **Justification** | Obligatoire si écart ≠ 0 |\n\nVous pouvez aussi ajouter une ligne **« Nouveau lot »** pour les lots découverts physiquement mais **absents de la base** (par exemple un lot créé manuellement et non tracé par production).\n\n### Validation des lignes\n\n- 🔴 **Écart ≠ 0 sans justification** → validation bloquée\n- ✅ **Écart = 0** → pas de justification nécessaire\n\nCliquez sur **Valider l'inventaire**.\n\n## Ce qui se passe à la validation\n\n1. Un enregistrement d'**inventaire** est créé\n2. Un **mouvement** de type <code>inventaire</code> est créé\n3. Pour chaque ligne avec écart :\n   - **Stock ajusté** : <code>stock += écart</code> (positif → entrée, négatif → sortie)\n   - **Ligne de mouvement** créée pour la traçabilité\n4. Les **nouveaux lots** sont créés dans la table <code>lots</code>\n\n## Consulter un inventaire\n\nCliquez sur **Détails** à côté d'un inventaire dans la liste. Vous voyez :\n- Date, site, statut\n- Toutes les lignes (théorique / réel / écart / justification)\n\n## Les écarts d'inventaire\n\nTous les écarts apparaissent dans l'onglet **Rapports** :\n- **Total** des écarts en litres\n- **Liste détaillée** (date, site, lot, conditionnement, théorique, réel, écart, justification)\n\n> 💡 **Un gros écart n'est pas normal.** Si vous voyez 100 L de moins que prévu, vérifiez :\n> - Y a-t-il eu des livraisons non enregistrées ?\n> - Y a-t-il eu des pertes en huilerie ?\n> - Y a-t-il eu des erreurs de saisie dans les mouvements ?\n\n## Bonnes pratiques\n\n- 📅 **Inventaire mensuel** minimum, idéalement en fin de mois\n- 👥 **2 personnes minimum** pour compter (4 yeux)\n- 📸 **Photo des bidons** si écart important (preuve)\n- ✏️ **Justification précise** : « Casse lors du transport », « Perte huilerie »…\n\n## Voir aussi\n\n- [Stocks — vue d'ensemble](#stocks)\n- [Transferts](#stocks.transferts)\n- [Reconditionnements](#stocks.reconditionnements)",
+    "actif": true
+  },
+  {
+    "id": "stocks.reconditionnements",
+    "parent_id": "stocks",
+    "categorie": "stock",
+    "ordre": 13,
+    "titre": "Reconditionnements",
+    "contenu_markdown": "# Reconditionnements\n\n## À quoi sert cet onglet ?\n\nUn **reconditionnement** consiste à **transvaser de l'huile d'un type de bidon vers un autre** sur le même site. Exemple : transvaser 5 bidons de 25 L (= 125 L) en 125 bidons de 1 L.\n\n> 💡 **Le volume d'huile ne change pas** (à une petite perte près). Seul le **conditionnement** change — d'où le nom « reconditionnement ».\n\n## Créer un reconditionnement\n\nCliquez sur **Nouveau reconditionnement** (bouton visible si droit Écriture sur le site actif).\n\n### En-tête\n\n| Champ | Description |\n|---|---|\n| **Site** | Site où se passe le reconditionnement |\n| **Date** | Date de l'opération |\n\n### Source (à vider)\n\n| Champ | Description |\n|---|---|\n| **Lot** | Lot d'huile à reconditionner (limité aux lots avec stock > 0) |\n| **Conditionnement source** | Bidon d'origine (affiche <code>restant : N</code> pour indiquer le max) |\n| **Quantité source** | Nombre de bidons à vider (max = stock actuel) |\n\n### Destination (à remplir)\n\n| Champ | Description |\n|---|---|\n| **Conditionnement destination** | Nouveau bidon (limité aux capacités ≤ capacité source) |\n| **Quantité destination** | Nombre de bidons remplis |\n\n> 🔴 **Règle d'équivalence** : les **volumes totaux** doivent être égaux :\n> - Volume source = <code>quantité source × capacité source</code>\n> - Volume destination = <code>quantité destination × capacité destination</code>\n> - Si **volumes différents** → **remarque obligatoire** (expliquer la perte/le gain)\n\n**Exemple** : vider 5 bidons de 25 L (= 125 L) → remplir 125 bidons de 1 L. Les volumes sont égaux → pas de remarque nécessaire.\n\nSi vous ne remplissez que 122 bidons de 1 L (122 L → 3 L perdus), indiquez la perte dans **Remarques** : « 3 L perdus lors du transvasement ».\n\nCliquez sur **Enregistrer**.\n\n## Ce qui se passe à l'enregistrement\n\n1. **Stock d'huile source** : diminué de <code>quantité source</code>\n2. **Stock d'huile destination** : augmenté de <code>quantité destination</code>\n3. **Mouvement** de type <code>reconditionnement</code> créé\n4. **Retour des bidons vides source** :\n   - Les bidons vides de la source sont **remis en stock** (les emballages se réutilisent)\n   - Traçable dans les mouvements **Emballage** (<code>source: reconditionnement_source</code>)\n5. **Consommation des emballages destination** :\n   - Les bidons vides, étiquettes, bouchons de la destination sont **déduits**\n   - Traçable (<code>source: reconditionnement_destination</code>)\n\n## Les pertes\n\nLes pertes (volume source − volume destination > 0,01 L) sont calculées et visibles dans les **Rapports** sous **« Pertes lors des reconditionnements »**.\n\n## Erreurs courantes\n\n| Message | Cause | Solution |\n|---|---|---|\n| *Stock source insuffisant* | Quantité source > stock disponible | Réduire ou vérifier le stock |\n| *Volumes source et destination ne correspondent pas* | Pas de remarque | Ajouter une remarque |\n| *Le stock des bidons vides source augmente* — ce n'est pas une erreur | Les bidons vides sont remis en stock | Comportement normal |\n\n## Cas d'usage typiques\n\n- 🛢️ **Vendre en petits formats** : transvaser un fût 200 L en 200 bidons 1 L\n- 🧴 **Rebranding** : mettre en nouveaux bidons (étiquettes, marque)\n- 🔧 **Réparation** : récupérer l'huile d'un bidon abîmé\n\n## Bonnes pratiques\n\n- 📅 **Créer le reconditionnement immédiatement** (avant/après l'opération)\n- ⚖️ **Peser les bidons destination** — l'équivalence des volumes n'est jamais parfaite\n- 📝 **Toujours noter la perte** dans les remarques (transparence)\n- 🔢 **Vérifier les emballages** : si les bidons source ne sont pas remis en stock, c'est qu'il y a eu une perte\n\n## Voir aussi\n\n- [Stocks — vue d'ensemble](#stocks)\n- [Inventaires](#stocks.inventaires)\n- [Transferts](#stocks.transferts)",
+    "actif": true
+  },
+  {
+    "id": "stocks.transferts",
+    "parent_id": "stocks",
+    "categorie": "stock",
+    "ordre": 11,
+    "titre": "Transferts de stock",
+    "contenu_markdown": "# Transferts de stock\n\n## À quoi sert cet onglet ?\n\nUn **transfert** déplace de l'huile d'un **site source** vers un **site destination**. Il se passe en 2 temps :\n\n1. **Création** (par le site source) → le transfert est en statut **en cours**\n2. **Confirmation de réception** (par le site destination) → le stock est réellement ajusté\n\n> 💡 **Le stock n'est modifié qu'à la confirmation.** Tant que le transfert est « en cours », les bidons sont considérés « en transit » — ni sur le site source, ni sur le site destination.\n\n## Créer un transfert\n\nCliquez sur **Nouveau transfert** (bouton visible si vous avez le droit Écriture sur le site actif).\n\n### En-tête\n\n| Champ | Description |\n|---|---|\n| **Site d'origine** | Site qui envoie l'huile (par défaut : site actif) |\n| **Site destination** | Site qui reçoit (doit être différent) |\n| **Date** | Date du transfert |\n\n### Lignes de transfert\n\nCliquez sur **Ajouter une ligne**, puis :\n\n| Champ | Description |\n|---|---|\n| **Lot** | Lot d'huile à transférer (limité aux lots présents sur le site source) |\n| **Conditionnement** | Type de bidon (limité aux lots avec stock > 0) |\n| **Quantité** | Nombre de bidons (**max** = stock disponible, affiché dans le menu) |\n\n> 🔴 **Validation** : le stock doit être suffisant pour chaque ligne. Sinon, la création est bloquée.\n\nCliquez sur **Enregistrer**. Un numéro est généré automatiquement : <code>TR + YYYYMMDD + 4 chiffres aléatoires</code> (ex : <code>TR20241115-0427</code>).\n## Le statut du transfert\n\n| Statut | Signification |\n|---|---|\n| **en cours** | Créé, en attente de confirmation par le site destination |\n| **confirmé** | Réception confirmée → **stocks ajustés** |\n| **annulé** | Annulé avant confirmation → aucun mouvement |\n\n## Confirmer la réception\n\nSeul un utilisateur du **site destination** avec le droit **Écriture** peut confirmer.\n\n1. Dans la liste, trouvez la ligne avec statut « en cours »\n2. Cliquez sur **Confirmer réception**\n3. Pour chaque ligne, saisissez la **quantité reçue** (par défaut : quantité envoyée)\n4. Si une quantité est **inférieure** à l'envoyée :\n   - Le champ **« Raison de l'écart »** devient obligatoire\n   - Expliquez la cause (casse, perte, vol, erreur…)\n5. Cliquez sur **Confirmer**\n\n### Ce qui se passe à la confirmation\n\n- **Stock source** : diminué de la **quantité envoyée**\n- **Stock destination** : augmenté de la **quantité reçue**\n- **Mouvement** de type <code>transfert</code> créé (traçabilité)\n- **Les manquants** sont enregistrés dans les **Rapports**\n\n## Annuler un transfert\n\nCliquez sur **Annuler** à côté d'un transfert **en cours**.\n- Statut passe à **annulé**\n- **Aucun mouvement de stock** n'est créé (normal, rien n'avait bougé)\n\n## Erreurs courantes\n\n| Message | Cause | Solution |\n|---|---|---|\n| *Stock insuffisant pour le lot…* | Quantité demandée > stock disponible | Réduire la quantité ou vérifier le stock actuel |\n| *Quantité reçue dépasse l'envoyé…* | Saisie > quantité envoyée | Corriger la quantité reçue |\n| *Veuillez indiquer une raison pour l'écart* | Quantité reçue < envoyée sans justification | Remplir le champ raison |\n\n## Bonnes pratiques\n\n- ✅ **Créer le transfert le jour du départ** des bidons\n- ✅ **Confirmer le jour de l'arrivée** — pas d'attente\n- ✅ **Raison d'écart précise** — utile pour l'audit et la comptabilité\n- ⚠️ **Ne jamais annuler un transfert déjà physiquement parti** (créer un transfert inverse à la place)\n\n## Voir aussi\n\n- [Stocks — vue d'ensemble](#stocks)\n- [Inventaires](#stocks.inventaires)\n- [Reconditionnements](#stocks.reconditionnements)",
+    "actif": true
+  },
+  {
+    "id": "travailleurs",
+    "parent_id": "cat-travailleurs",
+    "categorie": "travailleurs",
+    "ordre": 10,
+    "titre": "Travailleurs — vue d'ensemble",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "travailleurs.avances",
+    "parent_id": "travailleurs",
+    "categorie": "travailleurs",
+    "ordre": 13,
+    "titre": "Avances",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "travailleurs.paie",
+    "parent_id": "travailleurs",
+    "categorie": "travailleurs",
+    "ordre": 12,
+    "titre": "Paie mensuelle",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "travailleurs.presences",
+    "parent_id": "travailleurs",
+    "categorie": "travailleurs",
+    "ordre": 15,
+    "titre": "Présences et suspensions",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "travailleurs.primes",
+    "parent_id": "travailleurs",
+    "categorie": "travailleurs",
+    "ordre": 14,
+    "titre": "Primes",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "travailleurs.salaires",
+    "parent_id": "travailleurs",
+    "categorie": "travailleurs",
+    "ordre": 11,
+    "titre": "Salaires",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  },
+  {
+    "id": "ventes",
+    "parent_id": "cat-ventes",
+    "categorie": "ventes",
+    "ordre": 30,
+    "titre": "Ventes — vue d'ensemble",
+    "contenu_markdown": "> *À rédiger.*",
+    "actif": true
+  }
+]

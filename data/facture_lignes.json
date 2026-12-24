@@ -1,0 +1,2522 @@
+[
+  {
+    "id": "01201bc3-41bf-499a-90d9-07df512c6c56",
+    "factureId": "a0938033-eee9-40f0-b6b2-ab911778427d",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 27500,
+    "prixTotal": 467500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "01dd3411-c7ed-4b6c-b1ad-563fed91d8a3",
+    "factureId": "a805cfb3-0dce-4df3-845e-7371f13f7cae",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 11,
+    "prixTotal": 99,
+    "remiseLigne": 0
+  },
+  {
+    "id": "03708805-dc99-4923-9afb-62f32c1b1b60",
+    "factureId": "3bc50c3b-dd0f-4439-9ace-b91bc89a430e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 27500,
+    "prixTotal": 357500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "03fbfa35-bb09-4d2c-a8d5-056cb21720fe",
+    "factureId": "67c2f531-651f-43c9-acdf-1624caa4d4a0",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 6000,
+    "prixTotal": 48000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "049adfe7-b678-4054-8014-e7dc5644dd96",
+    "factureId": "2bdcb792-bf91-45ac-8009-6e94f4d8ecd0",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 11,
+    "prixTotal": 132,
+    "remiseLigne": 0
+  },
+  {
+    "id": "049f49c9-a5c8-433d-ab3c-0a7df35f6d28",
+    "factureId": "d1d3dfde-1921-4046-82ee-a3ba78b9ea5d",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0513853e-b52d-4cd7-af87-543350aa2c39",
+    "factureId": "c5ce66c3-f550-4dc0-bec4-5f22f17e4968",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 2.5,
+    "prixTotal": 30,
+    "remiseLigne": 0
+  },
+  {
+    "id": "05b82345-01cc-4929-ab4f-f7ca5896117f",
+    "factureId": "4137f0ac-b89e-486b-90b8-de9c9812e0f8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0770fc38-627b-4003-8141-ca8d969a0e7b",
+    "factureId": "90111970-6d18-4c97-b7ea-53f565cf34c2",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 27500,
+    "prixTotal": 330000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "07a33e7a-26ad-482c-8a58-7e0824680791",
+    "factureId": "2441391b-c997-4a29-9395-f83567cb0cfc",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 11,
+    "prixTotal": 132,
+    "remiseLigne": 0
+  },
+  {
+    "id": "07da3c9a-dfb0-46e7-9d09-00241d4800fd",
+    "factureId": "cd0e044c-47d9-46d2-bf1a-97b940fa0941",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 2.5,
+    "prixTotal": 12.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "088c54b6-cac7-4366-a5d8-535569d1a85a",
+    "factureId": "5e5db7c2-6656-4058-a988-d3e6fb966cd4",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 7,
+    "prixUnitaire": 11,
+    "prixTotal": 77,
+    "remiseLigne": 0
+  },
+  {
+    "id": "09fa6c9e-512b-4263-b765-61a6721ca669",
+    "factureId": "1b3404ae-ecb0-4c21-9c8b-88e6de704dd3",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0ad4a013-cd10-443e-84fe-519f9e8cdb8e",
+    "factureId": "f25bf2b6-fc23-4919-b15f-64876f82a858",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 6000,
+    "prixTotal": 72000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0b369476-2ddd-4934-a05f-f309edb37e7e",
+    "factureId": "a805cfb3-0dce-4df3-845e-7371f13f7cae",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 2.5,
+    "prixTotal": 15,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0b39eba3-b1bd-4de4-be4e-57dc29c246fc",
+    "factureId": "e3830f06-b0b2-4e86-b59d-4c15121ba7a5",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 15,
+    "prixUnitaire": 27500,
+    "prixTotal": 412500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0c049f8b-ebb4-4cbc-8be1-71b3a4f714db",
+    "factureId": "ade3fad7-9fef-459d-ba27-d5dd8e96b5e0",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 27500,
+    "prixTotal": 357500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0c47f329-e41e-437f-ae43-d322700df7db",
+    "factureId": "e57e5ee4-044f-4942-8302-e0171d2467b4",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 27500,
+    "prixTotal": 440000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0c517df5-fd59-4aaf-bd37-e1a1c957432d",
+    "factureId": "8731e560-24c8-4444-ba22-63240cd07e7a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 15,
+    "prixUnitaire": 6000,
+    "prixTotal": 90000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0c647f2c-e06e-4294-8efc-fb197b6bb15b",
+    "factureId": "de8da7d6-2603-46c4-8e67-e9c8cbdda633",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 7,
+    "prixUnitaire": 27500,
+    "prixTotal": 192500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0ed8ab7f-3662-449c-ab5c-64e95a225718",
+    "factureId": "de8da7d6-2603-46c4-8e67-e9c8cbdda633",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 6000,
+    "prixTotal": 60000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "0eea1100-b8eb-4aad-b9d9-a3f074ae20ff",
+    "factureId": "28df9c93-ca3d-472d-8e53-029285acd013",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 11,
+    "prixTotal": 99,
+    "remiseLigne": 0
+  },
+  {
+    "id": "106fd5f1-9da6-4a8c-be09-264deb45eddc",
+    "factureId": "04fbff9b-4fec-4996-85dd-38597a54bc00",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 6000,
+    "prixTotal": 78000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1308112f-4eff-4079-a708-8463270eb93e",
+    "factureId": "dfae3a4b-5fad-41e4-a2d8-39ea09be22fd",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 6000,
+    "prixTotal": 114000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "13308c39-440c-422f-81cb-07d600cd8ed5",
+    "factureId": "e9bde88c-4e92-4f90-8037-3c5bbea3caf2",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 6000,
+    "prixTotal": 78000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "14b4971f-6cc1-4616-a07a-d4687ce18e19",
+    "factureId": "be00d2af-bc59-4e11-9f8d-78179696df34",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 27500,
+    "prixTotal": 440000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "155fee3c-6a81-4ee5-a9af-472be60d720a",
+    "factureId": "7f721991-32c1-4a17-8504-4aa3d46d431c",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 11,
+    "prixTotal": 110,
+    "remiseLigne": 0
+  },
+  {
+    "id": "158e2589-5a77-4c6b-b641-6469a921cdfa",
+    "factureId": "c5ce66c3-f550-4dc0-bec4-5f22f17e4968",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 11,
+    "prixTotal": 99,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1677f919-1c3d-4d35-869a-242cd9f7b804",
+    "factureId": "ade3fad7-9fef-459d-ba27-d5dd8e96b5e0",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 15,
+    "prixUnitaire": 6000,
+    "prixTotal": 90000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "170e68aa-1812-47f9-a179-0401ee68bb38",
+    "factureId": "9f5917ed-cb2a-4eb2-b8f7-b0e721188de1",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1990d061-5919-4e44-a2fe-3112f831da46",
+    "factureId": "d6c8dcb9-4083-43f6-af27-18ad58ff7d3a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 2.5,
+    "prixTotal": 32.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1b2e739c-9e4d-4f05-b042-2fa2429983bb",
+    "factureId": "18ec09e6-f8fe-48fa-857f-ca9b8b7048c2",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 11,
+    "prixTotal": 187,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1d10d432-3f9d-4d8a-ad7f-a17eb41d0223",
+    "factureId": "cf3f8391-b37e-4df9-88e7-864d84feffb5",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 18,
+    "prixUnitaire": 11,
+    "prixTotal": 198,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1dda61e5-131c-440a-b045-b9b5a35067ab",
+    "factureId": "904e351b-c334-47d9-acb8-41ba2b2ddacf",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1df8f1de-cbd3-4957-99fc-a8492df09b5d",
+    "factureId": "6a66bbd2-f74d-4018-b3b9-0765aa61bc00",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 27500,
+    "prixTotal": 247500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "1fcb73b8-6496-4428-82a3-f8ec992f75f9",
+    "factureId": "9a8dd34d-215d-4ba6-9c83-db705098e2d7",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 11,
+    "prixTotal": 88,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2045768d-ccf3-4c63-8a89-1498b3b97b08",
+    "factureId": "68e6105e-1cf2-46c5-9352-bd42de2da84d",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 11,
+    "prixTotal": 187,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2368b85c-1434-4b1b-8a5e-836df09c80b0",
+    "factureId": "0db1c7ab-2bb7-4730-9aeb-d927b562eeb6",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 2.5,
+    "prixTotal": 35,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2548aafe-a94a-4c14-b8ed-087d6bb125c0",
+    "factureId": "170085d2-ca39-448d-a2a3-c3926db47de1",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "25a9e9dc-f526-4750-a614-9c7e308ee1e2",
+    "factureId": "875d0301-7c07-458f-a565-688b8b942499",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 11,
+    "prixTotal": 55,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2666c095-ed43-4639-9441-0ccbcb356a1c",
+    "factureId": "9f5917ed-cb2a-4eb2-b8f7-b0e721188de1",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 27500,
+    "prixTotal": 165000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2788e4c0-c3e4-4e54-9c17-32981fd7dbb0",
+    "factureId": "75727478-614e-4c17-8c6d-6423b56c30b9",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 11,
+    "prixTotal": 143,
+    "remiseLigne": 0
+  },
+  {
+    "id": "27d64bb2-b176-42b7-8745-9eaf7ba041ab",
+    "factureId": "be4a0228-5bb6-40b9-bc77-390d27a520c8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "28938ba1-1494-41ab-9571-db64143f6c96",
+    "factureId": "ff301cd5-c472-4d5b-b306-819a75b02474",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 14,
+    "prixUnitaire": 11,
+    "prixTotal": 154,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2a785483-58cf-49ff-8a94-a0a04783d9f3",
+    "factureId": "875d0301-7c07-458f-a565-688b8b942499",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 2.5,
+    "prixTotal": 47.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2c276bd9-2e00-4f81-86ce-77e8e9ae38f1",
+    "factureId": "cfab8d65-4ce6-42e5-ae7f-3bb8179ff779",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 2.5,
+    "prixTotal": 22.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2db00172-9363-46c0-992f-a47f7553ce5a",
+    "factureId": "8fe3ef27-f1ac-492a-8b14-720952879309",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 6000,
+    "prixTotal": 36000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2e00aeae-0841-41a2-aa07-04874b6f4e49",
+    "factureId": "170085d2-ca39-448d-a2a3-c3926db47de1",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 11,
+    "prixTotal": 66,
+    "remiseLigne": 0
+  },
+  {
+    "id": "2f7f01e2-dbfe-4bfc-9e86-5c01b561c0ca",
+    "factureId": "ab10f69c-a165-403c-a1db-aa644004a902",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "31425b03-0965-4fbb-89b0-7f1f75f93f41",
+    "factureId": "ac23d231-e55b-479f-a7c6-b71bce940082",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 6000,
+    "prixTotal": 84000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3246408d-bdd0-48c6-9611-99d0fd9c257e",
+    "factureId": "04fbff9b-4fec-4996-85dd-38597a54bc00",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 27500,
+    "prixTotal": 440000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "33c582b9-8a0b-43de-ad61-f58e0334859a",
+    "factureId": "d4f37d21-e574-426b-bda2-9720e822548e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "34ff6440-2ba6-4afc-97fc-63986e83d5f0",
+    "factureId": "c28d0ac5-d3b5-4a32-b851-abb80c8b9b75",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 11,
+    "prixTotal": 66,
+    "remiseLigne": 0
+  },
+  {
+    "id": "36cd7522-f615-4de2-b5f8-5bfd1f62a2e5",
+    "factureId": "5bd0d737-7567-4ee5-8e71-4e96297ec85e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 27500,
+    "prixTotal": 137500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "38d52ac9-58c1-40df-8b2a-afd20672c7c2",
+    "factureId": "a0938033-eee9-40f0-b6b2-ab911778427d",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 6000,
+    "prixTotal": 36000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "39858ea6-1ef3-4e8d-ac02-e36bbe419160",
+    "factureId": "e37722bd-c1e1-4501-b414-76530673767e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 2.5,
+    "prixTotal": 35,
+    "remiseLigne": 0
+  },
+  {
+    "id": "399af66b-100a-4b86-8479-e99642c36278",
+    "factureId": "77bcaeb5-07c1-479b-8750-c933b067d142",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 6000,
+    "prixTotal": 36000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3b462b80-4486-47ba-a99d-f03a883c8182",
+    "factureId": "71fd5586-0251-4b0e-9295-48495db9b71c",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 2.5,
+    "prixTotal": 30,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3b5f37f8-82fb-41c5-8941-3f7a9dfe45e3",
+    "factureId": "cd0e044c-47d9-46d2-bf1a-97b940fa0941",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 11,
+    "prixTotal": 110,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3b891735-ad4a-4af7-9545-ab020cac5664",
+    "factureId": "03e2d5e9-80ee-440c-86d3-23ab9859c47a",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 18,
+    "prixUnitaire": 11,
+    "prixTotal": 198,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3c8d6e44-2bc3-4749-9106-d7697e030058",
+    "factureId": "9acc83aa-50bb-4ee9-a188-4c3dc79c5513",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 7,
+    "prixUnitaire": 11,
+    "prixTotal": 77,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3d428611-a300-404a-886a-e61530966696",
+    "factureId": "68e6105e-1cf2-46c5-9352-bd42de2da84d",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 2.5,
+    "prixTotal": 30,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3d8665a9-d947-4e22-9f47-7f05319e0273",
+    "factureId": "c7e4965e-078e-4865-bd61-5ec9ef31db89",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 7,
+    "prixUnitaire": 27500,
+    "prixTotal": 192500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3e01e622-6f21-4c85-a977-18129f824c00",
+    "factureId": "368b50ce-2501-4ec1-9c1c-ae7743552f3b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 11,
+    "prixTotal": 176,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3e9fd4f8-ebb2-406a-b3b3-8a1882b3cb27",
+    "factureId": "d9277c15-1ced-4a0b-9dbc-c4fde31034b4",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 11,
+    "prixTotal": 99,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3ece771a-6e6b-40f6-8737-2f0dacc88cbd",
+    "factureId": "5a9c68c4-29e2-4f62-967f-584c297aa362",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 15,
+    "prixUnitaire": 6000,
+    "prixTotal": 90000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "3fd4d201-919f-4c9f-9806-eb84a0e90af7",
+    "factureId": "26cb60f5-547e-4f66-9748-bbfd4ac97304",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 16,
+    "prixUnitaire": 2.5,
+    "prixTotal": 40,
+    "remiseLigne": 0
+  },
+  {
+    "id": "443fa548-3eea-483a-ade3-879c2ec79aec",
+    "factureId": "90111970-6d18-4c97-b7ea-53f565cf34c2",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "45800408-5f69-474b-baf6-d37b02299c0a",
+    "factureId": "4749c07f-b220-4bb4-a300-d0212eacff9d",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "461cd81c-d56e-47e8-8809-d0738dc3e0e2",
+    "factureId": "d78a6565-94fc-4240-8b9c-9e485fe99028",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 6000,
+    "prixTotal": 36000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "46303fc0-82c9-43fc-ba49-8d045f6d3329",
+    "factureId": "650e0887-2bf9-4ba6-af35-62b2d7752dc2",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 27500,
+    "prixTotal": 275000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "469a0ad0-af47-4dfa-a185-2d0da81d1c71",
+    "factureId": "cedcc45c-89fb-4113-9304-35c9c69de430",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 6000,
+    "prixTotal": 30000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "476fbb0a-27d8-4d73-9ca5-7798f4185a1a",
+    "factureId": "6e267973-287c-45d7-8327-b0896ff0d405",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 27500,
+    "prixTotal": 220000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "49fe7bd2-8b1f-4760-957e-b3d45edf5ac6",
+    "factureId": "5bd0d737-7567-4ee5-8e71-4e96297ec85e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 6000,
+    "prixTotal": 108000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4ce18ff0-d7c5-49ad-b51a-c9ab9e695ae3",
+    "factureId": "4db15657-f6fc-43c7-be57-0b4282642be6",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 11,
+    "prixTotal": 143,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4d6586ae-2dcc-4549-aafd-e4888d19256f",
+    "factureId": "d38a0478-c350-4682-b163-672f905e7baa",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 27500,
+    "prixTotal": 357500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4dec4af1-e760-4972-8bf8-af72ea97a8f4",
+    "factureId": "b6df0189-393e-4a49-ac6e-dc39a2167be3",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 18,
+    "prixUnitaire": 11,
+    "prixTotal": 198,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4e21c8b5-b067-43c0-b8fb-edb6791336fa",
+    "factureId": "d6c8dcb9-4083-43f6-af27-18ad58ff7d3a",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 11,
+    "prixTotal": 209,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4e85fd46-56b7-4e93-bfc2-d419df3cf106",
+    "factureId": "ee9eaa33-4a68-4daa-87fe-9bdcd8be1127",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 27500,
+    "prixTotal": 357500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4ea8401d-30e6-4f42-bd98-ced21944719f",
+    "factureId": "d4f37d21-e574-426b-bda2-9720e822548e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 11,
+    "prixTotal": 88,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4eb5cf16-9a37-47ef-8068-87d0975f6e5f",
+    "factureId": "b09abcfc-8159-41bd-a30a-ce1ffbc8e251",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 6000,
+    "prixTotal": 60000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "4f6c00fa-9db7-4deb-8bbe-5542c8877903",
+    "factureId": "28df9c93-ca3d-472d-8e53-029285acd013",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5210e39f-43bb-4522-9b6c-99e446a311d2",
+    "factureId": "49bb03dd-745d-402d-b4c9-775088da46e3",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 11,
+    "prixUnitaire": 6000,
+    "prixTotal": 66000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5219725f-8ef0-44a9-b6ea-ca66d148c938",
+    "factureId": "c01ea010-d24a-4c3f-8698-6a718ecddcb9",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 6000,
+    "prixTotal": 54000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "533da20b-0a2c-470f-9e84-f6623d37222d",
+    "factureId": "e6c76142-61c4-4149-b974-4a33d2c064d1",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 11,
+    "prixUnitaire": 6000,
+    "prixTotal": 66000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5535bb5a-cd0c-4b73-9f3e-4cfd42092fd7",
+    "factureId": "711629ad-fb78-4b79-af6b-58631feee7cd",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 6000,
+    "prixTotal": 72000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5649aa56-d2ad-45d2-a0e0-c70c52d80a47",
+    "factureId": "83ccfd59-747d-4a1b-8c14-fcba5c3315dc",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 6000,
+    "prixTotal": 78000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5683564d-0d9a-4cc2-8bbe-0f07f3d09689",
+    "factureId": "8e9ddba3-41ff-4bd2-8052-a5b2533941e4",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 15,
+    "prixUnitaire": 11,
+    "prixTotal": 165,
+    "remiseLigne": 0
+  },
+  {
+    "id": "56e85df2-67ef-4e81-a53f-40ea597e5dc8",
+    "factureId": "0993dc96-dd2a-479b-ab51-2cd04d532f66",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 6000,
+    "prixTotal": 72000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5710ef0e-4915-4487-bfec-03cfb15dcdf0",
+    "factureId": "782d6b6a-0b9a-4a06-ab6a-21ac63bd9d93",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 27500,
+    "prixTotal": 165000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5a13cbc7-7b9f-42c2-9434-244eddc97b17",
+    "factureId": "e3d8835d-e48c-44e3-b5f4-403df4a56f7c",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 6000,
+    "prixTotal": 42000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5a5798a9-c7f4-44f7-865e-dc8dd8bc24fe",
+    "factureId": "ac23d231-e55b-479f-a7c6-b71bce940082",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 27500,
+    "prixTotal": 137500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5b7d57f5-e235-4dde-8b05-acd3acc464a1",
+    "factureId": "6b037057-9321-4e33-93c3-681f075700ca",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 11,
+    "prixTotal": 55,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5b9b1ba7-f68e-4ab6-ac1e-a36252e2bc0a",
+    "factureId": "fe8ce062-1146-4547-8f61-7c6c70bf4a66",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 27500,
+    "prixTotal": 302500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5bc048bc-9f29-4743-9710-c39131ddc734",
+    "factureId": "42a15d86-e90f-475c-ad76-c3c169cdc65f",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 11,
+    "prixTotal": 55,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5c40f848-07f1-46f5-9a52-d7f0c7fca77c",
+    "factureId": "5ea99062-f3b7-4615-95ba-70cd836fb293",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 14,
+    "prixUnitaire": 27500,
+    "prixTotal": 385000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5ca46185-7604-4992-8888-37c3a9f30868",
+    "factureId": "4749c07f-b220-4bb4-a300-d0212eacff9d",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 14,
+    "prixUnitaire": 27500,
+    "prixTotal": 385000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5de50375-edf3-440e-abac-03a02c0e4594",
+    "factureId": "bcc8239d-7788-4f0f-b2ef-5b6affbaa908",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 27500,
+    "prixTotal": 137500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5e481ff5-0edc-445e-9b0f-9a95d47f7274",
+    "factureId": "029fffbb-d79b-4bbd-baa2-ca6f952b70e0",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 27500,
+    "prixTotal": 275000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5eff66cb-bd7e-4aa3-9621-a8f0345cad25",
+    "factureId": "cedcc45c-89fb-4113-9304-35c9c69de430",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 15,
+    "prixUnitaire": 27500,
+    "prixTotal": 412500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "5ffe3b79-a7ae-4a48-8155-a2cdae3c8f09",
+    "factureId": "47419d06-31ff-4c51-bacb-35d517bebd57",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 11,
+    "prixTotal": 209,
+    "remiseLigne": 0
+  },
+  {
+    "id": "60ead929-990c-4c6b-8104-80825273be08",
+    "factureId": "50417197-c18a-42cb-a36b-1e0d71831678",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 11,
+    "prixTotal": 110,
+    "remiseLigne": 0
+  },
+  {
+    "id": "61553e93-754f-489e-b4cf-d77b5ab494b9",
+    "factureId": "2c8ede6f-d296-484e-bed4-29dd15e5e5e9",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 2.5,
+    "prixTotal": 12.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "61df3c4c-40b9-4c80-a58a-aed4c93da8a2",
+    "factureId": "38468979-a1df-4471-9d62-ea448499b0b6",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 27500,
+    "prixTotal": 165000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "643e3063-ebcc-41d4-a54c-0825de0c0b9d",
+    "factureId": "be4a0228-5bb6-40b9-bc77-390d27a520c8",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "688e64bf-a92a-4121-ad7a-d062f9daa259",
+    "factureId": "650e0887-2bf9-4ba6-af35-62b2d7752dc2",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 6000,
+    "prixTotal": 84000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "68d608d1-580a-4e6c-921c-a4537607d1fa",
+    "factureId": "c1ee26ce-4ed8-47d2-8f9c-057b794d8017",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "68f76b1c-2514-462e-ae67-28c0fd0ed0a1",
+    "factureId": "817a351d-1948-46bf-b6f0-319b445516a6",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 6000,
+    "prixTotal": 60000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "69ca4143-8b10-487f-911d-a97a5be25ae0",
+    "factureId": "d38a0478-c350-4682-b163-672f905e7baa",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 6000,
+    "prixTotal": 114000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "6ab64676-eee9-407b-aace-b4d67ecb2422",
+    "factureId": "cae2f9bf-f18a-423b-b91e-fe9a4a0cfd54",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 14,
+    "prixUnitaire": 11,
+    "prixTotal": 154,
+    "remiseLigne": 0
+  },
+  {
+    "id": "6de2dc29-b718-4282-bc42-2fea73d65203",
+    "factureId": "817a351d-1948-46bf-b6f0-319b445516a6",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 27500,
+    "prixTotal": 467500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "6f377081-5c04-4d0c-b123-815e2e51b395",
+    "factureId": "00a2ca75-6bfe-4768-8b61-738830c68721",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 16,
+    "prixUnitaire": 2.5,
+    "prixTotal": 40,
+    "remiseLigne": 0
+  },
+  {
+    "id": "71e6f99c-0dc6-45cd-899b-e27eb2e5102a",
+    "factureId": "b6df0189-393e-4a49-ac6e-dc39a2167be3",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "72f5c7a4-8f0c-44f1-a076-8463334c119b",
+    "factureId": "2c8ede6f-d296-484e-bed4-29dd15e5e5e9",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 11,
+    "prixTotal": 143,
+    "remiseLigne": 0
+  },
+  {
+    "id": "737816f1-82a9-4cce-9002-180cdf35f01c",
+    "factureId": "48ff2c77-4882-4f32-83e3-b7c09fe4f417",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 2.5,
+    "prixTotal": 45,
+    "remiseLigne": 0
+  },
+  {
+    "id": "74159f5c-b95f-442d-9bca-29b7f5181d2c",
+    "factureId": "029fffbb-d79b-4bbd-baa2-ca6f952b70e0",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 11,
+    "prixUnitaire": 6000,
+    "prixTotal": 66000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "7448ffb4-856b-4731-a48c-12a3c2a1e700",
+    "factureId": "a91dbe71-baed-4ee5-9b12-7773d83a7ed1",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 6000,
+    "prixTotal": 30000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "7478b252-2117-4afb-b00c-2f5fda0529c1",
+    "factureId": "2bdcb792-bf91-45ac-8009-6e94f4d8ecd0",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 2.5,
+    "prixTotal": 32.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "75304c52-e6a0-4b08-b7a8-ef3500b3f4bd",
+    "factureId": "b3ee8931-073d-41d2-bb31-0e48cb358702",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 11,
+    "prixTotal": 187,
+    "remiseLigne": 0
+  },
+  {
+    "id": "76db56df-5a58-4347-a60d-f28d43bde55a",
+    "factureId": "e3830f06-b0b2-4e86-b59d-4c15121ba7a5",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 6000,
+    "prixTotal": 78000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "780fcf25-8222-4390-a21f-e6a9c44b9b2f",
+    "factureId": "c1ee26ce-4ed8-47d2-8f9c-057b794d8017",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 11,
+    "prixTotal": 176,
+    "remiseLigne": 0
+  },
+  {
+    "id": "78d98262-6ea0-4c68-8143-931be47e6ecf",
+    "factureId": "d78a6565-94fc-4240-8b9c-9e485fe99028",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 27500,
+    "prixTotal": 302500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "79181dd7-541a-4ebf-b06f-6d48b1e0e937",
+    "factureId": "5ea99062-f3b7-4615-95ba-70cd836fb293",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 16,
+    "prixUnitaire": 6000,
+    "prixTotal": 96000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "7986b4a9-ccd4-45a1-8465-674f64011d3d",
+    "factureId": "711629ad-fb78-4b79-af6b-58631feee7cd",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 27500,
+    "prixTotal": 275000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "7a3a0488-7d40-4aae-b17c-33ee931f80f8",
+    "factureId": "c7e4965e-078e-4865-bd61-5ec9ef31db89",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 6000,
+    "prixTotal": 30000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "7ac3c464-dbb8-41f5-b87b-8bba5744cec8",
+    "factureId": "eafa1471-be3f-48e7-840e-5b7ab18d9f2b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 11,
+    "prixTotal": 132,
+    "remiseLigne": 0
+  },
+  {
+    "id": "7c3b41e7-6994-41ae-9418-9c7acd1b5e5d",
+    "factureId": "e6c76142-61c4-4149-b974-4a33d2c064d1",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 27500,
+    "prixTotal": 275000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "802a3d42-c8cc-4984-9beb-b4767747b16a",
+    "factureId": "656176a0-c638-4d94-8985-0a382b43a4e3",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 2.5,
+    "prixTotal": 32.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "80a5a6ab-8998-4b43-bc0f-92fdb75b81b0",
+    "factureId": "03e2d5e9-80ee-440c-86d3-23ab9859c47a",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 2.5,
+    "prixTotal": 45,
+    "remiseLigne": 0
+  },
+  {
+    "id": "80d86bc7-035c-488f-8f0b-b3156a0999da",
+    "factureId": "54d3b71a-3a43-4459-a24c-823ad6d56f84",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 2.5,
+    "prixTotal": 15,
+    "remiseLigne": 0
+  },
+  {
+    "id": "810b7c06-60be-4d7f-a4ac-c259ec077a53",
+    "factureId": "0b87466e-9a37-4e62-9c30-d7d3c4e70504",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 27500,
+    "prixTotal": 467500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "81c248a7-a313-454a-9a4e-6c9ea645a72d",
+    "factureId": "67a48b44-5826-494f-b4f1-79c948917b47",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 2.5,
+    "prixTotal": 35,
+    "remiseLigne": 0
+  },
+  {
+    "id": "81de3eea-db0c-4663-b288-7e46dcef97b4",
+    "factureId": "3ce45ba7-f1d2-4f11-adb9-b88cd387bf7e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 15,
+    "prixUnitaire": 2.5,
+    "prixTotal": 37.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "82a024f8-6187-4188-9388-4c823cbbee4f",
+    "factureId": "85178da9-990d-4b66-a7f9-012c9b759911",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 27500,
+    "prixTotal": 137500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "836db2cc-4bde-45c2-ab31-afad7531014f",
+    "factureId": "76163ca8-8ac4-4d4a-aaf5-33205952b67d",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 6000,
+    "prixTotal": 108000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8480bc46-4866-4c34-8bcb-671dd08ffc77",
+    "factureId": "cf3f8391-b37e-4df9-88e7-864d84feffb5",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 2.5,
+    "prixTotal": 15,
+    "remiseLigne": 0
+  },
+  {
+    "id": "85812264-b3cd-4d16-9dfe-4627cba23e13",
+    "factureId": "98b082ec-9149-4a42-bba6-ad9f887e4bb8",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 2.5,
+    "prixTotal": 47.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "86b33d7a-7a63-4f4b-bad9-9fc8e9fedc83",
+    "factureId": "fe8ce062-1146-4547-8f61-7c6c70bf4a66",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 6000,
+    "prixTotal": 108000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8784221f-22ca-4d1b-949e-56d1af63a97a",
+    "factureId": "67a48b44-5826-494f-b4f1-79c948917b47",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 11,
+    "prixTotal": 176,
+    "remiseLigne": 0
+  },
+  {
+    "id": "878c024c-ba6e-47e4-99b6-2dd8ecb5faa6",
+    "factureId": "d1d3dfde-1921-4046-82ee-a3ba78b9ea5d",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 2.5,
+    "prixTotal": 12.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "88a1bb76-b58d-40d8-a797-8ea8dd2a7fa0",
+    "factureId": "26b4eaaa-253a-402f-acdc-5aa3b365cf1c",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 11,
+    "prixTotal": 187,
+    "remiseLigne": 0
+  },
+  {
+    "id": "89f2d9fb-b43b-42c5-86eb-c0fa58c2c802",
+    "factureId": "e2c75d70-0368-4c08-8426-4e2a1486b1dc",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 11,
+    "prixTotal": 55,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8a5c1ce9-edd6-4c18-9d49-9b7deafd42ee",
+    "factureId": "c936e299-ea3d-47b1-8e18-42c82e80bbf5",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 11,
+    "prixTotal": 187,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8b4f393a-04bf-4873-88c4-d9cd590d8cb8",
+    "factureId": "98ec0826-cf3a-4cc9-a452-c6f36c80fd7b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 27500,
+    "prixTotal": 165000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8c94707a-9bd3-4a84-8a2d-890422fd88bb",
+    "factureId": "b22c5bb8-a66a-4519-ae93-6d18523602d8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 11,
+    "prixTotal": 66,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8de7bc84-896c-4882-8003-86dbb8133c76",
+    "factureId": "18ec09e6-f8fe-48fa-857f-ca9b8b7048c2",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 2.5,
+    "prixTotal": 22.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8f968459-e975-4e44-9bcd-5caf222911da",
+    "factureId": "95bc2707-18c2-44e5-ae58-81ad492c4823",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 18,
+    "prixUnitaire": 27500,
+    "prixTotal": 495000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "8fac6b39-2641-4bc2-b1b6-8c6f48241a05",
+    "factureId": "75727478-614e-4c17-8c6d-6423b56c30b9",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 16,
+    "prixUnitaire": 2.5,
+    "prixTotal": 40,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9083cf49-5c3e-4c05-896c-0e4fc58991fc",
+    "factureId": "0d9ac63f-6ba2-4bea-82a2-7e7ab4f2cfde",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "908531fa-36cd-468a-b767-c3f9e3fd70d8",
+    "factureId": "26b4eaaa-253a-402f-acdc-5aa3b365cf1c",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "90f53b1c-3616-46af-a5c7-a72d6a26ae33",
+    "factureId": "cae2f9bf-f18a-423b-b91e-fe9a4a0cfd54",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 11,
+    "prixUnitaire": 2.5,
+    "prixTotal": 27.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "91cbfb5c-5650-469a-80fa-71a077910774",
+    "factureId": "f86f9e57-d569-42ef-a2cc-2f1b8a03211c",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 27500,
+    "prixTotal": 330000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "92edb9d0-8b9b-48bb-ab28-d3e8546f4773",
+    "factureId": "4db15657-f6fc-43c7-be57-0b4282642be6",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 2.5,
+    "prixTotal": 32.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "948a8c91-ad57-4b9d-aaec-c515d74d0ead",
+    "factureId": "83ccfd59-747d-4a1b-8c14-fcba5c3315dc",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 27500,
+    "prixTotal": 522500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "955a975b-0c01-4fcb-95d2-e0aac50c94a7",
+    "factureId": "9a8dd34d-215d-4ba6-9c83-db705098e2d7",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9726e379-9a83-4f58-9477-9bfc33aacb5e",
+    "factureId": "6e8f7099-99ae-4d74-957f-a7d165de5b99",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "97f7eaef-7ed3-4852-aa6d-c34f0281a38c",
+    "factureId": "cfab8d65-4ce6-42e5-ae7f-3bb8179ff779",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9937793e-dd18-4c4e-bb99-3ad11d911b41",
+    "factureId": "aa76f945-08b4-4f33-a34f-f27ad3c893e9",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 27500,
+    "prixTotal": 247500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "99c9b577-7bed-4035-88d2-3bd6221c8476",
+    "factureId": "e37722bd-c1e1-4501-b414-76530673767e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9a1ccb9e-e8f2-42cf-80ce-ffc27d664d1d",
+    "factureId": "b16973cb-43de-4d5c-83b5-d1c1f72d6b9c",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9a7d5316-d58d-4d99-8164-7f9e168cf930",
+    "factureId": "6a66bbd2-f74d-4018-b3b9-0765aa61bc00",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 6000,
+    "prixTotal": 42000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9a97369b-8a8a-4caf-8279-b876be3e3c38",
+    "factureId": "b807a8ef-1db8-43ef-9f2a-8e9577897e4f",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 2.5,
+    "prixTotal": 20,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9ac831d5-a6ce-462a-b4dd-352bebb396db",
+    "factureId": "3ce45ba7-f1d2-4f11-adb9-b88cd387bf7e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 11,
+    "prixTotal": 176,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9bb1d5ea-adb6-4be4-ad44-aa99cfaa9198",
+    "factureId": "5db59fc0-c812-47ec-bc11-22080f001716",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 2.5,
+    "prixTotal": 32.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9d69e252-e3e5-4775-b6bc-e55a5515b646",
+    "factureId": "9acc83aa-50bb-4ee9-a188-4c3dc79c5513",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 2.5,
+    "prixTotal": 45,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9dec88ab-15cf-42b3-ae91-31b2c144f13e",
+    "factureId": "aa6513d0-facf-436c-bab3-07866f834f35",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 11,
+    "prixTotal": 55,
+    "remiseLigne": 0
+  },
+  {
+    "id": "9e018055-76c4-41be-83eb-a4c5f14f8c0b",
+    "factureId": "b4e1f067-80b9-480e-88de-a6b033aa523e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 27500,
+    "prixTotal": 247500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a000fcf5-c252-4d4b-b2c7-a3b2c2b636fd",
+    "factureId": "ab10f69c-a165-403c-a1db-aa644004a902",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a078555b-e4d8-4f02-8762-fbc73ad5953d",
+    "factureId": "26cb60f5-547e-4f66-9748-bbfd4ac97304",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 11,
+    "prixTotal": 99,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a13460a7-5a89-4ee0-b478-e662048f2839",
+    "factureId": "5e5db7c2-6656-4058-a988-d3e6fb966cd4",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a2228b31-010f-475a-b041-effe866442e5",
+    "factureId": "47419d06-31ff-4c51-bacb-35d517bebd57",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 11,
+    "prixUnitaire": 2.5,
+    "prixTotal": 27.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a239e68e-891e-4f5e-a380-36ccfbc4eb41",
+    "factureId": "6737646d-20ad-47fd-ad86-8d495c71327b",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 27500,
+    "prixTotal": 330000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a4d30f27-3b5c-4835-9d3c-ac6479cb6743",
+    "factureId": "4a059ddc-abef-4a5f-aa9a-80c79e5bff54",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 6000,
+    "prixTotal": 60000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a6932d42-8456-4ba0-98f4-74bda5889799",
+    "factureId": "00a2ca75-6bfe-4768-8b61-738830c68721",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 11,
+    "prixTotal": 88,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a6a9b1ce-4cf2-4214-9861-82772815a135",
+    "factureId": "755620a7-6bef-4069-ade2-21d443c4961f",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 15,
+    "prixUnitaire": 6000,
+    "prixTotal": 90000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a6b59e7a-a0a3-40dd-bfbc-d928d98bbe1d",
+    "factureId": "376b3eb4-5f8f-41fc-a882-888a9d0f281e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 2.5,
+    "prixTotal": 20,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a78eae5c-54cf-4607-9708-2d77f6545fe6",
+    "factureId": "f565a0ca-5e97-40d7-a60f-00a2e461c232",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 27500,
+    "prixTotal": 440000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "a82de214-c98c-4a24-a71f-095577074822",
+    "factureId": "49bb03dd-745d-402d-b4c9-775088da46e3",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 27500,
+    "prixTotal": 165000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ab5e197a-b4b1-4a9a-a1a3-e3ca696623b0",
+    "factureId": "246b5ed8-f771-4272-81a1-d18f94274960",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 11,
+    "prixTotal": 209,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ad456f46-610e-43f1-b8f1-7e37a497620b",
+    "factureId": "aa6513d0-facf-436c-bab3-07866f834f35",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ad5d0bd3-4e73-4068-ab03-177641aaa2d3",
+    "factureId": "71fd5586-0251-4b0e-9295-48495db9b71c",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 11,
+    "prixTotal": 143,
+    "remiseLigne": 0
+  },
+  {
+    "id": "af9b7b2e-e762-4613-86cd-ce7146808ad2",
+    "factureId": "ff301cd5-c472-4d5b-b306-819a75b02474",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 2.5,
+    "prixTotal": 45,
+    "remiseLigne": 0
+  },
+  {
+    "id": "afbfd93d-85b4-4d8e-a3d2-dc604881b714",
+    "factureId": "4a059ddc-abef-4a5f-aa9a-80c79e5bff54",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 27500,
+    "prixTotal": 522500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "afefc189-ce97-42ec-9fbe-b3f9159366d8",
+    "factureId": "b16973cb-43de-4d5c-83b5-d1c1f72d6b9c",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 11,
+    "prixTotal": 187,
+    "remiseLigne": 0
+  },
+  {
+    "id": "affc0bae-8fc3-4091-be23-06aa895daa51",
+    "factureId": "656176a0-c638-4d94-8985-0a382b43a4e3",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 15,
+    "prixUnitaire": 11,
+    "prixTotal": 165,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b0cd5224-be5a-4f1a-9f32-2f5a6e71a641",
+    "factureId": "8731e560-24c8-4444-ba22-63240cd07e7a",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 27500,
+    "prixTotal": 137500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b0e056a0-2b00-40ab-ace2-d24a39f9c172",
+    "factureId": "01ee3f2e-5b7e-4b4f-9445-74aaf484fcb8",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 6000,
+    "prixTotal": 30000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b1454dbd-9d90-429a-9921-1cf89be00a31",
+    "factureId": "b807a8ef-1db8-43ef-9f2a-8e9577897e4f",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 11,
+    "prixTotal": 209,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b17555a6-fe54-4d1f-84d7-a18243ebe449",
+    "factureId": "c01ea010-d24a-4c3f-8698-6a718ecddcb9",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 27500,
+    "prixTotal": 247500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b32f1125-c413-43b6-8d62-406a297601d9",
+    "factureId": "f7003acf-1780-4584-ac33-bbe49498ed74",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 27500,
+    "prixTotal": 330000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b3d4da7c-9c96-4a8d-b1fb-a0a14326c55c",
+    "factureId": "994c126b-ffd0-407c-9d93-2aae48c5eb1c",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 16,
+    "prixUnitaire": 2.5,
+    "prixTotal": 40,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b45db475-433e-43c2-b59d-569be018f038",
+    "factureId": "329fe5c9-dd89-4224-9e79-7de956bc90a1",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 15,
+    "prixUnitaire": 11,
+    "prixTotal": 165,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b5f26d29-6651-41fb-8c4f-6743e980bffe",
+    "factureId": "50417197-c18a-42cb-a36b-1e0d71831678",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b60905c3-16e2-45b6-a22d-630282952e9a",
+    "factureId": "95bc2707-18c2-44e5-ae58-81ad492c4823",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 6000,
+    "prixTotal": 114000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b62e9e7e-61e4-4ca9-a1fe-de1b472c425e",
+    "factureId": "16f8a861-0168-4748-84dc-db929e4eba14",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b6f4b827-25e9-4e5d-aa0a-8e4580d53942",
+    "factureId": "0b87466e-9a37-4e62-9c30-d7d3c4e70504",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 6000,
+    "prixTotal": 54000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b85214d4-3c4c-4fe8-bea2-17d26f998b2e",
+    "factureId": "42a15d86-e90f-475c-ad76-c3c169cdc65f",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 2.5,
+    "prixTotal": 35,
+    "remiseLigne": 0
+  },
+  {
+    "id": "b8f29667-3342-4c6b-9cc1-d10b94afcf85",
+    "factureId": "2441391b-c997-4a29-9395-f83567cb0cfc",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 2.5,
+    "prixTotal": 35,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ba248a37-ad9b-4e7c-83d4-535a0e936829",
+    "factureId": "246b5ed8-f771-4272-81a1-d18f94274960",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 11,
+    "prixUnitaire": 2.5,
+    "prixTotal": 27.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ba822031-ba7e-4020-aa64-edc5a2586228",
+    "factureId": "dc72ff41-df62-49bd-8007-77df452e9dbf",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 11,
+    "prixTotal": 176,
+    "remiseLigne": 0
+  },
+  {
+    "id": "bae21bb3-fcf8-4dba-abcb-dda6aa9d599b",
+    "factureId": "e9bde88c-4e92-4f90-8037-3c5bbea3caf2",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 27500,
+    "prixTotal": 522500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "bc19009b-9a18-4bb5-9bbf-401e48949796",
+    "factureId": "5a9c68c4-29e2-4f62-967f-584c297aa362",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 27500,
+    "prixTotal": 302500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "be28c291-ee96-4041-89dc-6d46935df595",
+    "factureId": "8fe3ef27-f1ac-492a-8b14-720952879309",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 17,
+    "prixUnitaire": 27500,
+    "prixTotal": 467500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "be401cc2-d32d-4dd8-9321-80435729eac7",
+    "factureId": "17186707-37d7-4666-b128-534c3256f71d",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 11,
+    "prixTotal": 132,
+    "remiseLigne": 0
+  },
+  {
+    "id": "bf007e4c-83fe-4d7f-b7a1-04ffb8d76069",
+    "factureId": "76163ca8-8ac4-4d4a-aaf5-33205952b67d",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 27500,
+    "prixTotal": 522500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c0e349f6-6e45-4c92-92bc-3e5258098884",
+    "factureId": "1f024081-b3a5-4fab-a7c5-2f9a0060b3f8",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 6000,
+    "prixTotal": 42000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c15d8f4a-e23e-437e-833c-c0e156af815c",
+    "factureId": "376b3eb4-5f8f-41fc-a882-888a9d0f281e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 11,
+    "prixTotal": 110,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c16e9910-1492-4224-8bcc-681b8e44e1e4",
+    "factureId": "0db1c7ab-2bb7-4730-9aeb-d927b562eeb6",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 16,
+    "prixUnitaire": 11,
+    "prixTotal": 176,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c1fca601-269e-4a95-930c-20f58428c8f3",
+    "factureId": "bcc8239d-7788-4f0f-b2ef-5b6affbaa908",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 11,
+    "prixUnitaire": 6000,
+    "prixTotal": 66000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c2487a27-2cd0-484f-83c3-cb589738d982",
+    "factureId": "7f721991-32c1-4a17-8504-4aa3d46d431c",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c26a36d4-8946-4156-ab1a-011d1f13c702",
+    "factureId": "d9277c15-1ced-4a0b-9dbc-c4fde31034b4",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 2.5,
+    "prixTotal": 42.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c2c6b1c2-1266-4f6d-8892-e594ee92cf6d",
+    "factureId": "c28d0ac5-d3b5-4a32-b851-abb80c8b9b75",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 16,
+    "prixUnitaire": 2.5,
+    "prixTotal": 40,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c35a0b4c-7bb9-4471-8ca0-e1a98d36a7e5",
+    "factureId": "e2c75d70-0368-4c08-8426-4e2a1486b1dc",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 15,
+    "prixUnitaire": 2.5,
+    "prixTotal": 37.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c413f261-5720-4b9a-bb0f-6f2b4b35878b",
+    "factureId": "aa76f945-08b4-4f33-a34f-f27ad3c893e9",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 13,
+    "prixUnitaire": 6000,
+    "prixTotal": 78000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c43e25ea-71bb-46df-9e61-eaa5ccc09415",
+    "factureId": "b09abcfc-8159-41bd-a30a-ce1ffbc8e251",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 7,
+    "prixUnitaire": 27500,
+    "prixTotal": 192500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c4961dbe-b787-476a-9975-deca2529e05e",
+    "factureId": "6e8f7099-99ae-4d74-957f-a7d165de5b99",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 27500,
+    "prixTotal": 220000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c5ffb517-f7f3-4e9b-bcf7-fa7bfe812f88",
+    "factureId": "f565a0ca-5e97-40d7-a60f-00a2e461c232",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 6000,
+    "prixTotal": 36000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c60570d3-d9dc-47b2-becf-afb0aeb3e3e4",
+    "factureId": "eafa1471-be3f-48e7-840e-5b7ab18d9f2b",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 2.5,
+    "prixTotal": 42.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c61aa4ca-5e5a-4ee7-9d5a-72da5b2ad7b0",
+    "factureId": "38468979-a1df-4471-9d62-ea448499b0b6",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c688ed7c-3346-4cf8-af96-626c448db71b",
+    "factureId": "549631e0-5df0-425b-a309-d5ab56c18773",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 27500,
+    "prixTotal": 330000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c6f6b4c3-93cd-4194-80d0-31edbde8860d",
+    "factureId": "85178da9-990d-4b66-a7f9-012c9b759911",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 15,
+    "prixUnitaire": 6000,
+    "prixTotal": 90000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c710aea0-d49c-4c17-93ab-fa1514f8e0db",
+    "factureId": "368b50ce-2501-4ec1-9c1c-ae7743552f3b",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c7aecea7-8ea3-49bb-a530-84bb608d2469",
+    "factureId": "01ee3f2e-5b7e-4b4f-9445-74aaf484fcb8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 27500,
+    "prixTotal": 137500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "c7dff937-b71b-4a76-99ba-24a0070d8230",
+    "factureId": "28f249fa-750d-4c0a-b4f7-48ab45eb5d29",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 15,
+    "prixUnitaire": 27500,
+    "prixTotal": 412500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ca8689ee-e499-410a-86fd-8d966f65d21d",
+    "factureId": "782d6b6a-0b9a-4a06-ab6a-21ac63bd9d93",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 6000,
+    "prixTotal": 54000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ca88af60-a6e7-4cdc-931d-825b12ea35ed",
+    "factureId": "e3d8835d-e48c-44e3-b5f4-403df4a56f7c",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 27500,
+    "prixTotal": 302500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "caefd47f-4554-43c9-adc2-fae5f6d6b940",
+    "factureId": "4137f0ac-b89e-486b-90b8-de9c9812e0f8",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 5,
+    "prixUnitaire": 2.5,
+    "prixTotal": 12.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "cb65ef21-cf63-4869-aa95-9132c2257d39",
+    "factureId": "1f024081-b3a5-4fab-a7c5-2f9a0060b3f8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 27500,
+    "prixTotal": 275000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "cc67acfc-951e-4d60-8bdc-850b788f0b1e",
+    "factureId": "9005a9e9-8bdd-4755-a7b5-3aa9b2c8d9fa",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 11,
+    "prixTotal": 88,
+    "remiseLigne": 0
+  },
+  {
+    "id": "cc8fd923-38ea-410a-bb4c-0f7cff096aa5",
+    "factureId": "59184e14-2822-4b9f-b97e-283ff280f681",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 14,
+    "prixUnitaire": 27500,
+    "prixTotal": 385000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "cc99ca3a-eda0-4005-b604-1b7114873294",
+    "factureId": "57cf549c-bcce-41ab-8c41-b76cbea8acce",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 27500,
+    "prixTotal": 357500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "cca08051-5431-4764-8d06-52df3e7d22ff",
+    "factureId": "f25bf2b6-fc23-4919-b15f-64876f82a858",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 27500,
+    "prixTotal": 330000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ccdba051-fad6-4274-a8f3-c18269ac617a",
+    "factureId": "329fe5c9-dd89-4224-9e79-7de956bc90a1",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d0946bd6-5fc1-4e23-933d-de58bdc0ddbb",
+    "factureId": "f7003acf-1780-4584-ac33-bbe49498ed74",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 6000,
+    "prixTotal": 48000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d0aecf52-01ef-4edc-94c2-a3c50fd86280",
+    "factureId": "b3ee8931-073d-41d2-bb31-0e48cb358702",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 16,
+    "prixUnitaire": 2.5,
+    "prixTotal": 40,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d1eeda39-85fb-47dd-bfff-0968b10a3f22",
+    "factureId": "f0a044de-17e5-4a92-a33a-5a4a29cd4838",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 11,
+    "prixTotal": 132,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d2a564bf-a3c2-400c-8321-c3cb6018fb93",
+    "factureId": "0993dc96-dd2a-479b-ab51-2cd04d532f66",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 27500,
+    "prixTotal": 137500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d336e9a3-07ef-4873-a3d8-73af8c78cd67",
+    "factureId": "e57e5ee4-044f-4942-8302-e0171d2467b4",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 6000,
+    "prixTotal": 60000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d3e51b5b-6fb6-4032-924b-af4587e1fe71",
+    "factureId": "28f249fa-750d-4c0a-b4f7-48ab45eb5d29",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 6000,
+    "prixTotal": 114000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d476d09e-a39a-424c-a183-38d9eba6a3ea",
+    "factureId": "a91dbe71-baed-4ee5-9b12-7773d83a7ed1",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 12,
+    "prixUnitaire": 27500,
+    "prixTotal": 330000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d74a1fc6-36a9-4773-bb9b-7a7a181b2919",
+    "factureId": "6035f331-c408-469c-9c16-eabf7548b7d2",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 2.5,
+    "prixTotal": 30,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d751af7e-9390-4345-a1d0-1b2b034e9d30",
+    "factureId": "16f8a861-0168-4748-84dc-db929e4eba14",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 27500,
+    "prixTotal": 220000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "d9450b58-f3a9-4913-a72d-70641227907d",
+    "factureId": "57cf549c-bcce-41ab-8c41-b76cbea8acce",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 6000,
+    "prixTotal": 60000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "db984688-c611-4f8f-ac5a-994a234ea539",
+    "factureId": "6035f331-c408-469c-9c16-eabf7548b7d2",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 18,
+    "prixUnitaire": 11,
+    "prixTotal": 198,
+    "remiseLigne": 0
+  },
+  {
+    "id": "db986cf0-1306-46f0-a0c2-675b5c779542",
+    "factureId": "541fbc44-9e81-49a9-aaae-959221683c91",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 27500,
+    "prixTotal": 522500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "dcc4f1af-dac5-4d14-932f-83420d79621c",
+    "factureId": "f0a044de-17e5-4a92-a33a-5a4a29cd4838",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 2.5,
+    "prixTotal": 45,
+    "remiseLigne": 0
+  },
+  {
+    "id": "dd99a044-fe5e-483b-96ad-6a006b88307d",
+    "factureId": "1b3404ae-ecb0-4c21-9c8b-88e6de704dd3",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 2.5,
+    "prixTotal": 42.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "de1bb6c6-6d83-4045-b611-cd8dd0d7e270",
+    "factureId": "67c2f531-651f-43c9-acdf-1624caa4d4a0",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 19,
+    "prixUnitaire": 27500,
+    "prixTotal": 522500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "de6832b7-0386-42b7-9ae0-a816def1c777",
+    "factureId": "092c16b1-784a-4e8f-9b0e-624b0012282e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 5,
+    "prixUnitaire": 11,
+    "prixTotal": 55,
+    "remiseLigne": 0
+  },
+  {
+    "id": "de852dcd-c145-4342-b69f-386fe84bf5aa",
+    "factureId": "f86f9e57-d569-42ef-a2cc-2f1b8a03211c",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 6000,
+    "prixTotal": 48000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e012a2c7-98e2-4694-bcef-2c0156cf7a8b",
+    "factureId": "c936e299-ea3d-47b1-8e18-42c82e80bbf5",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 10,
+    "prixUnitaire": 2.5,
+    "prixTotal": 25,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e2394367-f289-4bcb-bdfa-c0ec9e3469a5",
+    "factureId": "be00d2af-bc59-4e11-9f8d-78179696df34",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 6000,
+    "prixTotal": 108000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e240a1d8-d81a-47b4-bcfb-48293ce2c6bd",
+    "factureId": "b4e1f067-80b9-480e-88de-a6b033aa523e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 6000,
+    "prixTotal": 54000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e296f121-0002-4ca1-aca2-77e40112e0a8",
+    "factureId": "98ec0826-cf3a-4cc9-a452-c6f36c80fd7b",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e2a93956-d098-48ad-9d68-ad8a4dd8de47",
+    "factureId": "ee9eaa33-4a68-4daa-87fe-9bdcd8be1127",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 6000,
+    "prixTotal": 36000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e2e4ae11-ff6e-4cb3-ad38-c13012d7420c",
+    "factureId": "092c16b1-784a-4e8f-9b0e-624b0012282e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 18,
+    "prixUnitaire": 2.5,
+    "prixTotal": 45,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e35d4c0d-6e45-4ee7-8fa8-f1d6e47581ca",
+    "factureId": "dfae3a4b-5fad-41e4-a2d8-39ea09be22fd",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 27500,
+    "prixTotal": 247500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e4d796c4-ee0e-469f-9e0c-d921aeab0c16",
+    "factureId": "994c126b-ffd0-407c-9d93-2aae48c5eb1c",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 11,
+    "prixTotal": 88,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e7c5393d-fa94-4468-8602-26baf5adc666",
+    "factureId": "0d9ac63f-6ba2-4bea-82a2-7e7ab4f2cfde",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 11,
+    "prixUnitaire": 11,
+    "prixTotal": 121,
+    "remiseLigne": 0
+  },
+  {
+    "id": "e8c26030-1f8e-47f2-a0e7-5dc6b3968f92",
+    "factureId": "98b082ec-9149-4a42-bba6-ad9f887e4bb8",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 6,
+    "prixUnitaire": 11,
+    "prixTotal": 66,
+    "remiseLigne": 0
+  },
+  {
+    "id": "eb66385b-afee-457d-9190-708176b14d2e",
+    "factureId": "271571c0-4e7c-411c-a55c-5f3cb188f89e",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 15,
+    "prixUnitaire": 11,
+    "prixTotal": 165,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ebd11fb8-46db-4b38-b9f2-8a01a8837a31",
+    "factureId": "549631e0-5df0-425b-a309-d5ab56c18773",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 6000,
+    "prixTotal": 114000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ec4228bb-7a8a-4133-b727-3fa62e744aa8",
+    "factureId": "6e267973-287c-45d7-8327-b0896ff0d405",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f181b38b-20a0-4fe0-83a2-e85f9b2ab0f5",
+    "factureId": "6737646d-20ad-47fd-ad86-8d495c71327b",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 17,
+    "prixUnitaire": 6000,
+    "prixTotal": 102000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f24e4e53-ad25-468a-b66f-10a686ca9d1b",
+    "factureId": "48ff2c77-4882-4f32-83e3-b7c09fe4f417",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 10,
+    "prixUnitaire": 11,
+    "prixTotal": 110,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f254853a-6d12-4138-a544-cecf5af64045",
+    "factureId": "3bc50c3b-dd0f-4439-9ace-b91bc89a430e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 6000,
+    "prixTotal": 72000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f2f7a577-1651-4780-b3f1-6c1303462542",
+    "factureId": "8e9ddba3-41ff-4bd2-8052-a5b2533941e4",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 2.5,
+    "prixTotal": 20,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f318a527-59ee-42dd-adce-2d9ebe7f8845",
+    "factureId": "77bcaeb5-07c1-479b-8750-c933b067d142",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 14,
+    "prixUnitaire": 27500,
+    "prixTotal": 385000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f523406e-741d-463b-9446-b09cc74b3698",
+    "factureId": "541fbc44-9e81-49a9-aaae-959221683c91",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 19,
+    "prixUnitaire": 6000,
+    "prixTotal": 114000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f62c5b0e-9daa-4245-bdf4-9dad209eb5dd",
+    "factureId": "54d3b71a-3a43-4459-a24c-823ad6d56f84",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 9,
+    "prixUnitaire": 11,
+    "prixTotal": 99,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f7c4c156-9095-4d23-9383-8a9ec01059e3",
+    "factureId": "755620a7-6bef-4069-ade2-21d443c4961f",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 13,
+    "prixUnitaire": 27500,
+    "prixTotal": 357500,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f7ec8072-03a1-4d52-aeb3-6384c3bbf53d",
+    "factureId": "59184e14-2822-4b9f-b97e-283ff280f681",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 6000,
+    "prixTotal": 54000,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f8d042c9-b68d-44d7-9358-37b5093bf5cd",
+    "factureId": "271571c0-4e7c-411c-a55c-5f3cb188f89e",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 9,
+    "prixUnitaire": 2.5,
+    "prixTotal": 22.5,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f8eb13a4-bf64-4503-8ea7-b280c13e7a47",
+    "factureId": "9005a9e9-8bdd-4755-a7b5-3aa9b2c8d9fa",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 14,
+    "prixUnitaire": 2.5,
+    "prixTotal": 35,
+    "remiseLigne": 0
+  },
+  {
+    "id": "f9449a88-760e-4a32-89c2-78782d45b685",
+    "factureId": "6b037057-9321-4e33-93c3-681f075700ca",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 2.5,
+    "prixTotal": 20,
+    "remiseLigne": 0
+  },
+  {
+    "id": "fbd60a2a-e880-42ee-b2ae-45a7dfc6a4b3",
+    "factureId": "904e351b-c334-47d9-acb8-41ba2b2ddacf",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 12,
+    "prixUnitaire": 2.5,
+    "prixTotal": 30,
+    "remiseLigne": 0
+  },
+  {
+    "id": "fd4d2825-db7e-480c-9ec6-55f7bde0f7c1",
+    "factureId": "17186707-37d7-4666-b128-534c3256f71d",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 6,
+    "prixUnitaire": 2.5,
+    "prixTotal": 15,
+    "remiseLigne": 0
+  },
+  {
+    "id": "fdee6aea-22a4-4154-bc3c-42e0adfbf4dc",
+    "factureId": "5db59fc0-c812-47ec-bc11-22080f001716",
+    "conditionnementId": "6a06302f-e65f-47dc-91cd-2dc30c2a95ed",
+    "quantite": 8,
+    "prixUnitaire": 11,
+    "prixTotal": 88,
+    "remiseLigne": 0
+  },
+  {
+    "id": "febd6799-898d-4a97-b283-2d516e097aaa",
+    "factureId": "b22c5bb8-a66a-4519-ae93-6d18523602d8",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 8,
+    "prixUnitaire": 2.5,
+    "prixTotal": 20,
+    "remiseLigne": 0
+  },
+  {
+    "id": "ff3fec40-be1f-48e3-9983-ba24ffd944ac",
+    "factureId": "dc72ff41-df62-49bd-8007-77df452e9dbf",
+    "conditionnementId": "cedcf6d3-d036-4241-a7f1-dc5162c4c024",
+    "quantite": 7,
+    "prixUnitaire": 2.5,
+    "prixTotal": 17.5,
+    "remiseLigne": 0
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "4cedb490-8b3d-4751-8e67-4738771c187d",
+    "nom": "Boutique",
+    "description": "Petit commerce"
+  },
+  {
+    "id": "80da77c0-34a4-42d3-848e-a70a51b1f95c",
+    "nom": "Privé",
+    "description": "Particulier"
+  },
+  {
+    "id": "9720cf96-9a53-4d3a-bd88-d7628bb9014d",
+    "nom": "Supermarché",
+    "description": "Grande surface"
+  },
+  {
+    "id": "e65d9009-2074-4491-b755-f7dddb30a20a",
+    "nom": "Distributeur",
+    "description": "Gros"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "1",
+    "nom": "Bidon 25L",
+    "capaciteL": 25,
+    "code": "B25",
+    "usage": "vente_uniquement"
+  },
+  {
+    "id": "2",
+    "nom": "Bidon 5L",
+    "capaciteL": 5,
+    "code": "B5",
+    "usage": "vente_uniquement"
+  },
+  {
+    "id": "3",
+    "nom": "Bidon 1L",
+    "capaciteL": 1,
+    "code": "B1",
+    "usage": "vente_uniquement"
+  }
+]

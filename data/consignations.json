@@ -1,0 +1,52 @@
+[
+  {
+    "quantite_retournee": 6,
+    "statut": "retourne",
+    "dateDernierRetour": "2026-12-18",
+    "date_modification": "2026-12-18T14:46:53.647897",
+    "id": "d1862387-02cb-45c3-8a32-4248441d14a5",
+    "updatedAt": "2026-12-18T14:46:53.647897"
+  },
+  {
+    "factureId": "462fdcef-32d9-4b3d-8d31-b77b6dd6725d",
+    "clientId": "c1619fa7-37f9-4aac-9bd2-2c39ac977e75",
+    "conditionnementId": "f2e65145-4904-4430-bc34-f4fa191fa9d2",
+    "quantite_attendue": 90,
+    "quantite_retournee": 90,
+    "dateLivraison": "2026-12-18",
+    "dateDernierRetour": "2026-12-18",
+    "statut": "retourne",
+    "id": "089b85d4-e822-4953-9aa3-ac868cbdd72f",
+    "dateCreation": "2026-12-18T14:15:30.183Z",
+    "updatedAt": "2026-12-18T15:17:46.899411",
+    "date_modification": "2026-12-18T15:17:46.899411"
+  },
+  {
+    "factureId": "462fdcef-32d9-4b3d-8d31-b77b6dd6725d",
+    "clientId": "c1619fa7-37f9-4aac-9bd2-2c39ac977e75",
+    "conditionnementId": "f2e65145-4904-4430-bc34-f4fa191fa9d2",
+    "quantite_attendue": 10,
+    "quantite_retournee": 10,
+    "dateLivraison": "2026-12-18",
+    "dateDernierRetour": "2026-12-18",
+    "statut": "retourne",
+    "id": "cbb4e698-361b-42b5-ad22-4c91c2443df4",
+    "dateCreation": "2026-12-18T14:15:30.201Z",
+    "updatedAt": "2026-12-18T15:17:40.156672",
+    "date_modification": "2026-12-18T15:17:40.156672"
+  },
+  {
+    "factureId": "cb86751a-a201-4ac1-92eb-b53495c23c05",
+    "clientId": "53b4a2d4-17ef-4a1f-ab15-f28450ce6641",
+    "conditionnementId": "f2e65145-4904-4430-bc34-f4fa191fa9d2",
+    "quantite_attendue": 7,
+    "quantite_retournee": 7,
+    "dateLivraison": "2026-12-18",
+    "dateDernierRetour": "2026-12-18",
+    "statut": "retourne",
+    "id": "2465eab5-3a7f-4e50-8d78-dafb1b817516",
+    "dateCreation": "2026-12-18T14:55:42.710Z",
+    "updatedAt": "2026-12-18T15:56:04.660361",
+    "date_modification": "2026-12-18T15:56:04.660361"
+  }
+]

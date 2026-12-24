@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "00401def-2275-4288-ac30-64331c0492b4",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 11,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "041e67c7-7125-41a2-9f7e-7100843e531c",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 10,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "049fea3f-3ddb-43d9-a76c-ee4d3c9fe824",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 9,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "050eaa47-cf5a-47dd-b47a-dd3adeb197c7",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 7,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "063e9a00-b6a1-45c3-adbf-67c95348d295",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 1,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "0795ad5f-2b3d-4023-9c28-880fa6140976",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 4,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "09dc9d25-5152-4719-b976-a2d0aac15482",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 2,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "0b3c3596-04ab-4d00-90a2-b8f2c31ec4e5",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 9,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "0ce1b9bf-e56c-430c-b5e3-2c4049e16867",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 7,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "0ea04c73-ae09-4af1-ab12-a7b78c898173",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 11,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "0ee4a01e-efa8-48d9-9a1f-a6cf7c0edcdf",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 8,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "11d1c8ea-96ec-4e33-9e14-c42b91815de9",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 3,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "122f2da3-b93d-4eec-abef-1169bdcdaa69",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 9,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "14edd226-5902-4991-a2ac-815969eb1b14",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 5,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "154b55fe-4915-42f8-b9b2-d57ae511529a",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 1,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "1746f1bb-d653-4084-9518-23bb8449efe0",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 12,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "177f40c0-e6ce-43ac-b94d-a86aa825fd93",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 5,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "1dc89090-f054-4a5e-b5a0-b30928fd5a84",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 3,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "20aae5a1-8605-4fbb-8c53-7912ee69c7ec",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 12,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "234975a7-bd8c-400b-b85d-cc908e119798",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 4,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "2777bd22-e289-4a7a-828e-32a045028555",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 7,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "288781bc-455b-4281-bc69-93498759cead",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 2,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "2c967b37-45ce-4028-9a88-eeea603325ed",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 7,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "2e55bbd3-466e-4fe4-b6ec-3bd2e6a84764",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 3,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "306b3f70-c2da-4baa-961f-5ea4acfc8071",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 2,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "30944322-ce3f-4230-8510-0a35ab61f900",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 3,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "336a3978-7738-4fbe-b996-1918c2a349df",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 3,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "34177aae-1469-4b2e-8bbb-a430579a0fa9",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 8,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "348852a7-c977-4148-9f3b-f0c3081949e6",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 12,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "389a3287-f7cf-405d-a074-5918eeb34bb0",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 1,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "3c2e4e4b-b1b2-43b0-90f3-109eb738598b",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 9,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "3f5e63d9-8e2a-4eab-aa08-5a585a25d4e1",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 2,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "401f8ad8-d0a2-41b2-87ce-dc295771d680",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 9,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "434ea116-2ce6-4607-aa74-f81f0c589a70",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 5,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "44cd2c46-bab5-412f-910e-2cc7aeb53edd",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 10,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "471190d1-1a8b-4a36-9651-6c65a81e628f",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 11,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "48ea1b02-0f44-49ff-b964-0fdd8864daaf",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 12,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "4d9e18b6-0a98-4573-9872-3da23e5de554",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 11,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "4ed62977-f8f6-44f5-bf9a-0e2b33e6e606",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 5,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "51effd8b-862e-4170-8345-28729fee8765",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 4,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "5239d3f3-f1d8-492b-ba1f-154d07dde98a",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 6,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "525dc3f6-d5a4-4647-82ea-dd7414888dbf",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 7,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "55accca4-483a-4399-ada1-edb6e09a77ed",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 4,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "573af575-2049-4350-bd76-b4f09548fffa",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 6,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "5a869e43-701f-4dcf-8bea-e3fa7ae077ea",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 7,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "5b241adb-816a-4af0-a300-5b2705827d2d",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 6,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "5ea8261f-f6b0-4761-b84d-8f8a0e7ecfa3",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 6,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "601f6c5a-84ca-452a-91ec-6681ef7ac612",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 6,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "611210f5-8809-4f1d-85b0-03055bafd17a",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 8,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "650dc8c7-5aba-4cf9-b88c-5c32bbbbe657",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 6,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "666f06f1-3f41-470a-a93b-85f3a95b2943",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 10,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "680a716b-5887-4560-8f40-a4bc0aeda7c7",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 1,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "689dcf95-57f7-49eb-ac44-22eef5d6346f",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 1,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "6920ca0b-30ce-4deb-8320-11c6e7757495",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 10,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "69ba234b-3bef-43bd-90d7-988188b6c023",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 10,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "6b37e3a1-e499-4edf-8c96-e31e82958917",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 9,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "6b86833b-769f-447a-a03c-a9f9f3e50567",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 10,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "6b8f5752-8b29-4084-86a1-d1b586c5e642",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 6,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "6b9ba816-dab2-4214-a456-5309935db72d",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 5,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "6c794962-0aa5-46ae-9ebf-e95657ee92cc",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 10,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "6d2acecd-b3b6-4bea-aa7c-5a78b2c3cae5",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 7,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "72d15258-c479-46e6-9619-59076562aee9",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 4,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "7406b532-11ea-447b-82da-248290c86cf4",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 5,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "74463f52-b49d-4e16-a9a8-53158ca54c08",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 1,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "746836ca-92e8-4744-9bff-ced6e60932cd",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 12,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "78d24272-9570-41ec-afe0-23aa7396a772",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 8,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "7a8d5919-92fd-4554-94f5-c749b3d83248",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 12,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "833bd624-8072-4b88-8ed6-4d740e823fec",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 4,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "88999569-c7be-4ede-ab91-3b927ff256ea",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 3,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "89532100-feb0-451f-99d9-fe8db034d9d5",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 11,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "8ae8be59-51a1-4fb4-8c9b-8f9cbd995d59",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 6,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "90f69b59-cc5b-42c5-9830-886b4b7bf83e",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 4,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "910e3b73-aa7c-4450-a446-4c87b49a7bce",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 12,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "913eb52e-d8bb-4e1d-b097-c5d8e69e03ba",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 3,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "96094009-0ff8-400b-93fc-1823807e9a3f",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 2,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "99756202-438c-4744-8757-f72850287d1e",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 8,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "9dc1f987-d712-403d-8385-ad6a5e44602b",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 7,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "9decfb19-4f34-40be-bcdf-b5456a895ebe",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 11,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "9f62c529-4f6a-4942-bcdd-2e2a7d814c64",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 12,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "a087f0d1-03b5-4c17-89a1-b469d205a210",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 8,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "a0d54444-3bed-4cc3-87d6-00b28cf28984",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 5,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "a4bd63a5-d4e6-4346-805f-ae114cc933f9",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 10,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "a4fc0565-689f-41ca-b186-8b2b7afaf592",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 6,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "aa63f26d-34f0-46be-83dc-63df4eb5c19f",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 9,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "ab1db4f1-805b-4845-80b4-beb7aa2aaf15",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 10,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "b062d154-d81d-4a59-a42c-956469f9dda2",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 12,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "b1252b9d-78be-4562-8f6e-79f413be7b8c",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 5,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "b13c52f9-0ddc-4ba7-8248-1cf096f9a41f",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 3,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "b3524c32-0647-4c3d-9f5a-68a967aa3fa0",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 1,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "b371e3fb-79b3-4069-ad6c-6e85a79f0bef",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 2,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "b59ebc11-fa4d-4ddf-85e2-9920d99ddf98",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 2,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "b6c7703e-4c08-4a59-8270-ab3057efaf56",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 2,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "b7fe94fb-2303-4f17-8275-17279976e471",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 9,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "bdfa1ca9-c200-4336-b38c-783767b07ba8",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 8,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "c07c27bb-870b-4064-966c-00b52294d41c",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 1,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "c10606eb-a046-4682-84d9-88db1a6d7433",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 10,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "c15a776a-e412-4382-b5fe-253f5cedba51",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 11,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "c15e0d19-e855-4f0e-8198-a87cfb03396e",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2026,
+    "mois": 9,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "c266c245-97ed-47a7-ab8a-eaaa72997cab",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2025,
+    "mois": 2,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "c4d51f50-b0d6-4a55-9c44-bf56addae611",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 7,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "c6175faa-60f3-45ad-8471-8f94f2d15b0b",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 6,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "c71d68b8-72f0-4684-a38f-48d5ea9e1ee8",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 4,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "cc132394-cf6b-4168-b072-04b6e611a63d",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 3,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "cf9f50cb-c655-4108-a41e-6a4d0fd03145",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 2,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "de6b86f3-f0ad-4a6d-b556-fb5ffcc7cbde",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 3,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "df405624-8a63-42aa-b1c4-93285a334063",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 4,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "e2cff4fc-6579-4995-a117-bcc8395c5d61",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 12,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "e525cf89-a01a-4330-8074-a2d3ace4b625",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2026,
+    "mois": 5,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "e6138338-41ca-4a09-9dd5-aa815fea75db",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 4,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "e83bbc0e-250e-43e0-87fc-e9a35198db1a",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2025,
+    "mois": 11,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "e8fc6c73-f4a5-45f4-8f1f-986021b2e1c8",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 11,
+    "jours_vacances": 2,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "ea9e24e5-f192-46e5-a534-47a3ff329b58",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 9,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "eb6a0d69-e232-4d10-ad76-e61a918be3f1",
+    "travailleur_id": "79a7cb0c-9d19-4eb7-b845-3fb94b13d198",
+    "annee": 2026,
+    "mois": 8,
+    "jours_vacances": 0,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "f0b244ec-9baa-4700-a961-dd18031a8ef4",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2025,
+    "mois": 1,
+    "jours_vacances": 1,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "f1197230-2108-4282-a4ed-23fbce72456a",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 8,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "f8cdfebf-2d1a-4982-8bfd-e9d7fa8622fb",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 1,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "fe241d86-ab67-4bbd-90b7-2239ffb338c8",
+    "travailleur_id": "d8f54bde-0a0e-4edb-bccd-7741a9ff7421",
+    "annee": 2026,
+    "mois": 8,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "fe8d7207-1f41-412c-8f37-7dbc83b7f5d3",
+    "travailleur_id": "fd3dacf0-ee90-40f5-8b25-6d8b92ec1404",
+    "annee": 2026,
+    "mois": 11,
+    "jours_vacances": 2,
+    "jours_maladie": 1,
+    "jours_suspension": 0,
+    "motif": ""
+  },
+  {
+    "id": "ff6e75b8-6aae-4591-86be-07d1d4f54b2b",
+    "travailleur_id": "2a26e0f1-c977-4a2e-8c08-11bd77243576",
+    "annee": 2025,
+    "mois": 7,
+    "jours_vacances": 1,
+    "jours_maladie": 0,
+    "jours_suspension": 1,
+    "motif": ""
+  },
+  {
+    "id": "ff7de35b-e005-4018-a3a0-a2604ea552d5",
+    "travailleur_id": "98427ba9-8cad-4677-b6a5-0aa487d31524",
+    "annee": 2025,
+    "mois": 5,
+    "jours_vacances": 0,
+    "jours_maladie": 0,
+    "jours_suspension": 0,
+    "motif": ""
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "transfertId": "2110fc77-30f9-4b20-ad18-5ba311e550a9",
+    "article_id": "a6a9e0c2-8ee8-48c5-abce-965d14ac15bd",
+    "quantite": 6,
+    "quantiteRecue": 0,
+    "id": "5d4595de-b8b0-42b0-bb33-149d66cb14c7",
+    "dateCreation": "2026-12-18T12:02:18.414Z",
+    "updatedAt": "2026-12-18T12:02:18.414Z"
+  },
+  {
+    "transfertId": "2028bd14-992a-4e16-9eba-1fc61c29474b",
+    "article_id": "6c9eb30f-667c-4772-8e87-ab05d01d400f",
+    "quantite": 5,
+    "quantiteRecue": 0,
+    "id": "d2914c79-1bdb-4311-8ec0-820c525f9f95",
+    "dateCreation": "2026-12-18T13:50:32.517Z",
+    "updatedAt": "2026-12-18T13:50:32.517Z"
+  },
+  {
+    "transfertId": "ceec0bb4-dfc5-408b-9212-b4384bf3fc48",
+    "article_id": "a6a9e0c2-8ee8-48c5-abce-965d14ac15bd",
+    "quantite": 15,
+    "quantiteRecue": 0,
+    "id": "e2eaabce-513d-466a-bc13-ca0e99373459",
+    "dateCreation": "2026-12-18T13:51:34.142Z",
+    "updatedAt": "2026-12-18T13:51:34.142Z"
+  },
+  {
+    "transfertId": "c7c2669f-5be9-4e01-a80c-0ad8709d2d3f",
+    "article_id": "0a4a2643-7578-40b9-8bd6-3d479ad3ced4",
+    "quantite": 3,
+    "quantiteRecue": 0,
+    "id": "8fefe01a-7429-49b0-8846-7b3adbf9a6c0",
+    "dateCreation": "2026-12-18T14:22:02.753Z",
+    "updatedAt": "2026-12-18T14:22:02.753Z"
+  },
+  {
+    "transfertId": "7dbd66d4-c066-41ec-9c63-398776de5f5a",
+    "article_id": "a6a9e0c2-8ee8-48c5-abce-965d14ac15bd",
+    "quantite": 7,
+    "quantiteRecue": 7,
+    "id": "3e5ba0a5-8b24-44b6-852c-1fe390e75feb",
+    "dateCreation": "2026-12-18T14:56:20.708Z",
+    "updatedAt": "2026-12-18T15:56:34.856364",
+    "date_modification": "2026-12-18T15:56:34.856364"
+  }
+]

@@ -1,0 +1,433 @@
+[
+  {
+    "id": "15fefb63-59e4-4c5e-8605-3138db8bddec",
+    "nom": "Marché Central SARL",
+    "type": "Supermarché",
+    "secteur": "Centre-ville",
+    "produitsAchetes": "Bidon 1L, Bidon 5L",
+    "notes": "",
+    "responsableId": "38419fe8-ebe1-43fb-be89-237f43bdbad4",
+    "adresseFacturation": {
+      "adresse": "10 Avenue Kinshasa",
+      "ville": "Kinshasa",
+      "contactIds": [
+        "9f460fa0-4fe1-4d37-998f-587d3dd49e97"
+      ]
+    },
+    "adressesLivraison": [
+      {
+        "id": "7b866d4e-6436-4abf-8098-1cce0d5f6de8",
+        "nom": "Magasin principal",
+        "adresse": "10 Avenue Kinshasa",
+        "ville": "Kinshasa",
+        "reference": "Livrer à l'entrée principale",
+        "actif": true,
+        "contactIds": [
+          "9f460fa0-4fe1-4d37-998f-587d3dd49e97",
+          "d8116784-fed9-4584-8234-acbb6d54a403"
+        ]
+      },
+      {
+        "id": "03aa27aa-4a82-451e-bcca-f19776e0772c",
+        "nom": "Dépôt Matadi",
+        "adresse": "17 Avenue Matadi",
+        "ville": "Matadi",
+        "reference": "Livrer avant 14h",
+        "actif": true,
+        "contactIds": [
+          "d8116784-fed9-4584-8234-acbb6d54a403",
+          "d8043263-ad58-41b3-b263-e7d74a44fc54"
+        ]
+      }
+    ],
+    "contacts": [
+      {
+        "id": "9f460fa0-4fe1-4d37-998f-587d3dd49e97",
+        "nom": "Jean Kabila",
+        "fonction": "Gérant",
+        "telephone": "0820000000",
+        "email": "contact0@marchécentralsarl.cd"
+      },
+      {
+        "id": "d8116784-fed9-4584-8234-acbb6d54a403",
+        "nom": "Marie Tshisekedi",
+        "fonction": "Responsable logistique",
+        "telephone": "0820111111",
+        "email": "contact1@marchécentralsarl.cd"
+      },
+      {
+        "id": "d8043263-ad58-41b3-b263-e7d74a44fc54",
+        "nom": "Paul Mukendi",
+        "fonction": "Comptable",
+        "telephone": "0820222222",
+        "email": "contact2@marchécentralsarl.cd"
+      }
+    ],
+    "dateCreation": "2026-12-20T10:42:55.747Z",
+    "updatedAt": "2026-12-20T10:42:55.747Z"
+  },
+  {
+    "id": "3d1c2505-79b1-4607-93e2-c62d51fd3cd1",
+    "nom": "Supermarché Kin Marché",
+    "type": "Supermarché",
+    "secteur": "Centre-ville",
+    "produitsAchetes": "Bidon 1L, Bidon 5L",
+    "notes": "Bon client",
+    "responsableId": "38419fe8-ebe1-43fb-be89-237f43bdbad4",
+    "adresseFacturation": {
+      "adresse": "10 Avenue Kinshasa",
+      "ville": "Kinshasa",
+      "contactIds": [
+        "d2802195-5690-486d-ac19-3f71d245c658"
+      ]
+    },
+    "adressesLivraison": [
+      {
+        "id": "30e0026c-6f0a-451b-88e4-b87f834f9b46",
+        "nom": "Magasin principal",
+        "adresse": "10 Avenue Kinshasa",
+        "ville": "Kinshasa",
+        "reference": "Livrer à l'entrée principale",
+        "actif": true,
+        "contactIds": [
+          "d2802195-5690-486d-ac19-3f71d245c658",
+          "6d3dc495-2ed6-42f8-a0ca-a8d74a9f88df"
+        ]
+      },
+      {
+        "id": "35a114dc-13e9-4ff1-b425-909a20fc5f93",
+        "nom": "Dépôt Matadi",
+        "adresse": "17 Avenue Matadi",
+        "ville": "Matadi",
+        "reference": "Livrer avant 14h",
+        "actif": true,
+        "contactIds": [
+          "6d3dc495-2ed6-42f8-a0ca-a8d74a9f88df",
+          "fe44b812-1bcb-4dcd-ad9a-7c850a62d056"
+        ]
+      }
+    ],
+    "contacts": [
+      {
+        "id": "d2802195-5690-486d-ac19-3f71d245c658",
+        "nom": "Jean Kabila",
+        "fonction": "Gérant",
+        "telephone": "0820000000",
+        "email": "contact0@supermarchékinmarché.cd"
+      },
+      {
+        "id": "6d3dc495-2ed6-42f8-a0ca-a8d74a9f88df",
+        "nom": "Marie Tshisekedi",
+        "fonction": "Responsable logistique",
+        "telephone": "0820111111",
+        "email": "contact1@supermarchékinmarché.cd"
+      },
+      {
+        "id": "fe44b812-1bcb-4dcd-ad9a-7c850a62d056",
+        "nom": "Paul Mukendi",
+        "fonction": "Comptable",
+        "telephone": "0820222222",
+        "email": "contact2@supermarchékinmarché.cd"
+      }
+    ],
+    "dateCreation": "2026-12-20T10:42:55.747Z",
+    "updatedAt": "2026-12-20T10:42:55.747Z"
+  },
+  {
+    "id": "60285741-8f45-4a1f-ad7a-297b45720a71",
+    "nom": "Épicerie du Coin",
+    "type": "Boutique",
+    "secteur": "Centre-ville",
+    "produitsAchetes": "Bidon 1L, Bidon 5L",
+    "notes": "",
+    "responsableId": "38419fe8-ebe1-43fb-be89-237f43bdbad4",
+    "adresseFacturation": {
+      "adresse": "10 Avenue Kinshasa",
+      "ville": "Kinshasa",
+      "contactIds": [
+        "9327455f-aaae-4734-ba8f-27f78b0d91f6"
+      ]
+    },
+    "adressesLivraison": [
+      {
+        "id": "79b3e6ca-2c94-4a72-b960-f0e8da1fb06d",
+        "nom": "Magasin principal",
+        "adresse": "10 Avenue Kinshasa",
+        "ville": "Kinshasa",
+        "reference": "Livrer à l'entrée principale",
+        "actif": true,
+        "contactIds": [
+          "9327455f-aaae-4734-ba8f-27f78b0d91f6",
+          "0a38eb24-f8e6-44bc-bff9-65612826e9cf"
+        ]
+      }
+    ],
+    "contacts": [
+      {
+        "id": "9327455f-aaae-4734-ba8f-27f78b0d91f6",
+        "nom": "Jean Kabila",
+        "fonction": "Gérant",
+        "telephone": "0820000000",
+        "email": "contact0@épicerieducoin.cd"
+      },
+      {
+        "id": "0a38eb24-f8e6-44bc-bff9-65612826e9cf",
+        "nom": "Marie Tshisekedi",
+        "fonction": "Responsable logistique",
+        "telephone": "0820111111",
+        "email": "contact1@épicerieducoin.cd"
+      }
+    ],
+    "dateCreation": "2026-12-20T10:42:55.747Z",
+    "updatedAt": "2026-12-20T10:42:55.747Z"
+  },
+  {
+    "id": "66677f6b-6948-455d-8fc1-240976c40623",
+    "nom": "Distributeur Saphir",
+    "type": "Distributeur",
+    "secteur": "Ouest",
+    "produitsAchetes": "Bidon 1L, Bidon 5L",
+    "notes": "Livraison hebdo",
+    "responsableId": "38419fe8-ebe1-43fb-be89-237f43bdbad4",
+    "adresseFacturation": {
+      "adresse": "10 Avenue Kinshasa",
+      "ville": "Kinshasa",
+      "contactIds": [
+        "ea1a8a31-f682-404e-8ae1-dc3e18c2818b"
+      ]
+    },
+    "adressesLivraison": [
+      {
+        "id": "a7f5127a-ca9d-433f-b755-6e940608083b",
+        "nom": "Magasin principal",
+        "adresse": "10 Avenue Kinshasa",
+        "ville": "Kinshasa",
+        "reference": "Livrer à l'entrée principale",
+        "actif": true,
+        "contactIds": [
+          "ea1a8a31-f682-404e-8ae1-dc3e18c2818b",
+          "36184659-44ab-4cbf-bcfe-4d193a239175"
+        ]
+      },
+      {
+        "id": "da0559f4-353c-4193-b281-16fde3388ef9",
+        "nom": "Dépôt Matadi",
+        "adresse": "17 Avenue Matadi",
+        "ville": "Matadi",
+        "reference": "Livrer avant 14h",
+        "actif": true,
+        "contactIds": [
+          "36184659-44ab-4cbf-bcfe-4d193a239175",
+          "a05b1f0a-02a1-4364-964f-30a8c4fb7da0"
+        ]
+      },
+      {
+        "id": "9da61f08-e7da-4e58-aa67-b88ad6f1d90a",
+        "nom": "Dépôt Lubumbashi",
+        "adresse": "24 Avenue Lubumbashi",
+        "ville": "Lubumbashi",
+        "reference": "Contacter le gardien",
+        "actif": true,
+        "contactIds": [
+          "a05b1f0a-02a1-4364-964f-30a8c4fb7da0",
+          "60cbd3fa-c0e6-488a-afeb-df2280ac6f98"
+        ]
+      }
+    ],
+    "contacts": [
+      {
+        "id": "ea1a8a31-f682-404e-8ae1-dc3e18c2818b",
+        "nom": "Jean Kabila",
+        "fonction": "Gérant",
+        "telephone": "0820000000",
+        "email": "contact0@distributeursaphir.cd"
+      },
+      {
+        "id": "36184659-44ab-4cbf-bcfe-4d193a239175",
+        "nom": "Marie Tshisekedi",
+        "fonction": "Responsable logistique",
+        "telephone": "0820111111",
+        "email": "contact1@distributeursaphir.cd"
+      },
+      {
+        "id": "a05b1f0a-02a1-4364-964f-30a8c4fb7da0",
+        "nom": "Paul Mukendi",
+        "fonction": "Comptable",
+        "telephone": "0820222222",
+        "email": "contact2@distributeursaphir.cd"
+      },
+      {
+        "id": "60cbd3fa-c0e6-488a-afeb-df2280ac6f98",
+        "nom": "Anne Ilunga",
+        "fonction": "Assistant commercial",
+        "telephone": "0820333333",
+        "email": "contact3@distributeursaphir.cd"
+      }
+    ],
+    "dateCreation": "2026-12-20T10:42:55.747Z",
+    "updatedAt": "2026-12-20T10:42:55.747Z"
+  },
+  {
+    "id": "a19388c3-b953-4f49-a6f1-80a61825670e",
+    "nom": "Boutique Mama Jeanne",
+    "type": "Boutique",
+    "secteur": "Est",
+    "produitsAchetes": "Bidon 1L, Bidon 5L",
+    "notes": "",
+    "responsableId": "0d016d25-dc24-4727-b1c2-1f4d0526d16c",
+    "adresseFacturation": {
+      "adresse": "10 Avenue Kinshasa",
+      "ville": "Kinshasa",
+      "contactIds": [
+        "399ae319-f23f-49d4-b1bc-b7a6f0cd8721"
+      ]
+    },
+    "adressesLivraison": [
+      {
+        "id": "5fd0a994-daf1-4834-b10a-e5b73df59cc2",
+        "nom": "Magasin principal",
+        "adresse": "10 Avenue Kinshasa",
+        "ville": "Kinshasa",
+        "reference": "Livrer à l'entrée principale",
+        "actif": true,
+        "contactIds": [
+          "399ae319-f23f-49d4-b1bc-b7a6f0cd8721",
+          "58b100e8-1e51-44d2-b0d1-904887a6fd31"
+        ]
+      }
+    ],
+    "contacts": [
+      {
+        "id": "399ae319-f23f-49d4-b1bc-b7a6f0cd8721",
+        "nom": "Jean Kabila",
+        "fonction": "Gérant",
+        "telephone": "0820000000",
+        "email": "contact0@boutiquemamajeanne.cd"
+      },
+      {
+        "id": "58b100e8-1e51-44d2-b0d1-904887a6fd31",
+        "nom": "Marie Tshisekedi",
+        "fonction": "Responsable logistique",
+        "telephone": "0820111111",
+        "email": "contact1@boutiquemamajeanne.cd"
+      }
+    ],
+    "dateCreation": "2026-12-20T10:42:55.747Z",
+    "updatedAt": "2026-12-20T10:42:55.747Z"
+  },
+  {
+    "id": "ccc37f1f-17d6-4584-ab54-3d6ec1c19ca2",
+    "nom": "Client Privé M. Kabila",
+    "type": "Privé",
+    "secteur": "Nord",
+    "produitsAchetes": "Bidon 1L, Bidon 5L",
+    "notes": "",
+    "responsableId": "0d016d25-dc24-4727-b1c2-1f4d0526d16c",
+    "adresseFacturation": {
+      "adresse": "10 Avenue Kinshasa",
+      "ville": "Kinshasa",
+      "contactIds": [
+        "2b3dd240-f84e-490d-b6c1-8e25ed6d9775"
+      ]
+    },
+    "adressesLivraison": [
+      {
+        "id": "3a802ef1-435b-45ff-99de-fce3b383af00",
+        "nom": "Magasin principal",
+        "adresse": "10 Avenue Kinshasa",
+        "ville": "Kinshasa",
+        "reference": "Livrer à l'entrée principale",
+        "actif": true,
+        "contactIds": [
+          "2b3dd240-f84e-490d-b6c1-8e25ed6d9775",
+          "df6dc935-7737-4758-b40c-1b53dd9257df"
+        ]
+      }
+    ],
+    "contacts": [
+      {
+        "id": "2b3dd240-f84e-490d-b6c1-8e25ed6d9775",
+        "nom": "Jean Kabila",
+        "fonction": "Gérant",
+        "telephone": "0820000000",
+        "email": "contact0@clientprivém.kabila.cd"
+      },
+      {
+        "id": "df6dc935-7737-4758-b40c-1b53dd9257df",
+        "nom": "Marie Tshisekedi",
+        "fonction": "Responsable logistique",
+        "telephone": "0820111111",
+        "email": "contact1@clientprivém.kabila.cd"
+      }
+    ],
+    "dateCreation": "2026-12-20T10:42:55.747Z",
+    "updatedAt": "2026-12-20T10:42:55.747Z"
+  },
+  {
+    "id": "ef327a87-56b7-4034-bd78-29dd90950f9b",
+    "nom": "Grossiste Matadi",
+    "type": "Distributeur",
+    "secteur": "Ouest",
+    "produitsAchetes": "Bidon 1L, Bidon 5L",
+    "notes": "",
+    "responsableId": "0d016d25-dc24-4727-b1c2-1f4d0526d16c",
+    "adresseFacturation": {
+      "adresse": "10 Avenue Kinshasa",
+      "ville": "Kinshasa",
+      "contactIds": [
+        "b0ba5501-6cf0-42f0-992f-4a1a2774b5b6"
+      ]
+    },
+    "adressesLivraison": [
+      {
+        "id": "226a33c4-46e4-4f0c-b392-1c5573895e27",
+        "nom": "Magasin principal",
+        "adresse": "10 Avenue Kinshasa",
+        "ville": "Kinshasa",
+        "reference": "Livrer à l'entrée principale",
+        "actif": true,
+        "contactIds": [
+          "b0ba5501-6cf0-42f0-992f-4a1a2774b5b6",
+          "4f270dd0-61ee-4a8a-bdc3-0f8901cbe428"
+        ]
+      },
+      {
+        "id": "cf7418ac-bdf3-4146-90be-32c14a12a93a",
+        "nom": "Dépôt Matadi",
+        "adresse": "17 Avenue Matadi",
+        "ville": "Matadi",
+        "reference": "Livrer avant 14h",
+        "actif": true,
+        "contactIds": [
+          "4f270dd0-61ee-4a8a-bdc3-0f8901cbe428",
+          "2ae66dc0-0d09-4bdb-8e8e-180cfba11761"
+        ]
+      }
+    ],
+    "contacts": [
+      {
+        "id": "b0ba5501-6cf0-42f0-992f-4a1a2774b5b6",
+        "nom": "Jean Kabila",
+        "fonction": "Gérant",
+        "telephone": "0820000000",
+        "email": "contact0@grossistematadi.cd"
+      },
+      {
+        "id": "4f270dd0-61ee-4a8a-bdc3-0f8901cbe428",
+        "nom": "Marie Tshisekedi",
+        "fonction": "Responsable logistique",
+        "telephone": "0820111111",
+        "email": "contact1@grossistematadi.cd"
+      },
+      {
+        "id": "2ae66dc0-0d09-4bdb-8e8e-180cfba11761",
+        "nom": "Paul Mukendi",
+        "fonction": "Comptable",
+        "telephone": "0820222222",
+        "email": "contact2@grossistematadi.cd"
+      }
+    ],
+    "dateCreation": "2026-12-20T10:42:55.747Z",
+    "updatedAt": "2026-12-20T10:42:55.747Z"
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "0ee56689-f2cf-4a1b-962a-56c5dd57abe4",
+    "nom": "Bidon vide 25L",
+    "type": "contenant_vide",
+    "unite": "pièce",
+    "seuil_alerte": 30,
+    "actif": true
+  },
+  {
+    "id": "22deadf7-84b1-4d68-bafb-98fad62faaeb",
+    "nom": "Étiquette 1L",
+    "type": "etiquette",
+    "unite": "pièce",
+    "seuil_alerte": 100,
+    "actif": true
+  },
+  {
+    "id": "3bc6d69a-fb4b-4193-8c9a-d184c99c2481",
+    "nom": "Bouchon standard",
+    "type": "bouchon",
+    "unite": "pièce",
+    "seuil_alerte": 200,
+    "actif": true
+  },
+  {
+    "id": "4584b067-326e-4674-8ac4-6b7060b593eb",
+    "nom": "Bidon vide 5L",
+    "type": "contenant_vide",
+    "unite": "pièce",
+    "seuil_alerte": 50,
+    "actif": true
+  },
+  {
+    "id": "91ec8888-1181-425d-89d6-06f9dbcd3c16",
+    "nom": "Étiquette 5L",
+    "type": "etiquette",
+    "unite": "pièce",
+    "seuil_alerte": 100,
+    "actif": true
+  },
+  {
+    "id": "d39c84d7-1bbe-4061-afd2-5e1c3fd0dbe4",
+    "nom": "Étiquette 25L",
+    "type": "etiquette",
+    "unite": "pièce",
+    "seuil_alerte": 50,
+    "actif": true
+  },
+  {
+    "id": "d59a231c-d08e-45df-b5c9-d263db984980",
+    "nom": "Bidon vide 1L",
+    "type": "contenant_vide",
+    "unite": "pièce",
+    "seuil_alerte": 50,
+    "actif": true
+  }
+]

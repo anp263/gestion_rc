@@ -1,0 +1,14 @@
+[
+  {
+    "date": "2026-12-14T10:16:35.997Z",
+    "utilisateurId": "6ea4a5b1-d368-4b42-9e51-89581264af39",
+    "utilisateurNom": "Admin",
+    "entite": "system",
+    "action": "réinitialisation",
+    "entityLabel": "Module TOUS",
+    "details": "{\"changes\":null,\"summary\":\"Réinitialisation module \\\"TOUS\\\" — 5178 ligne(s) supprimée(s)\",\"counts\":{\"caisses\":1,\"sous_caisses\":2,\"mouvementsCaisse\":631,\"semaines_caisse\":156,\"clotures_sous_caisse\":0,\"caisse_utilisateurs\":2,\"operationsChange\":0,\"erreurs_caisse\":0,\"stocks\":240,\"mouvements\":0,\"mouvement_lignes\":0,\"transferts\":0,\"transfert_lignes\":0,\"inventaires\":0,\"inventaire_lignes\":0,\"reconditionnements\":0,\"semaines_production\":156,\"production_consommation\":927,\"production_lot\":312,\"lots\":130,\"semaines_recolte\":156,\"recolte_journaliere\":0,\"clients\":7,\"types_clients\":4,\"factures\":220,\"facture_lignes\":440,\"bons_livraison\":75,\"bl_lignes\":150,\"postes_budgetaires\":34,\"budgets\":0,\"budget_versions\":3,\"plan_comptable\":4,\"poste_compte\":0,\"journaux\":4,\"taux_change\":1077,\"taux_change_mensuel\":36,\"travailleurs\":5,\"salaires_historique\":7,\"presence_suspension\":180,\"avances\":0,\"remboursements_avances\":0,\"primes\":55,\"objectifs_mensuels\":54,\"projets\":2,\"affectations_projet\":0,\"charges_abonnement\":0,\"parametres_analytiques\":0,\"ecritures_manuelles\":0,\"repartitions_ecritures\":0,\"imports_bancaires\":3,\"mouvements_bancaires\":105,\"regles_affectation\":0},\"detailLignes\":\"caisses : 1, sous_caisses : 2, mouvementsCaisse : 631, semaines_caisse : 156, caisse_utilisateurs : 2, stocks : 240, semaines_production : 156, production_consommation : 927, production_lot : 312, lots : 130, semaines_recolte : 156, clients : 7, types_clients : 4, factures : 220, facture_lignes : 440, bons_livraison : 75, bl_lignes : 150, postes_budgetaires : 34, budget_versions : 3, plan_comptable : 4, journaux : 4, taux_change : 1077, taux_change_mensuel : 36, travailleurs : 5, salaires_historique : 7, presence_suspension : 180, primes : 55, objectifs_mensuels : 54, projets : 2, imports_bancaires : 3, mouvements_bancaires : 105\"}",
+    "id": "1eba82a0-4915-4450-ba89-f682dfe0ef5b",
+    "dateCreation": "2026-12-14T10:16:35.997Z",
+    "updatedAt": "2026-12-14T10:16:35.997Z"
+  }
+]

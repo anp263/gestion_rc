@@ -1,0 +1,28 @@
+[
+  {
+    "id": "417b93c4-d360-4c69-b404-f250d75455cb",
+    "code": "B",
+    "devise": "CDF",
+    "prixParConditionnement": {
+      "cedcf6d3-d036-4241-a7f1-dc5162c4c024": 6000,
+      "6a06302f-e65f-47dc-91cd-2dc30c2a95ed": 27500,
+      "12068a50-9bf6-47b8-9a14-750a55163601": 125000,
+      "82454a12-bd2d-40ab-bc91-7dabd083ea5a": 950000
+    },
+    "note": "CDF",
+    "dateCreation": "2026-12-20T10:42:55.751Z"
+  },
+  {
+    "id": "ea1676b8-62f2-4e7a-8fef-3efaf274ad3f",
+    "code": "A",
+    "devise": "USD",
+    "prixParConditionnement": {
+      "cedcf6d3-d036-4241-a7f1-dc5162c4c024": 2.5,
+      "6a06302f-e65f-47dc-91cd-2dc30c2a95ed": 11,
+      "12068a50-9bf6-47b8-9a14-750a55163601": 50,
+      "82454a12-bd2d-40ab-bc91-7dabd083ea5a": 380
+    },
+    "note": "Standard USD",
+    "dateCreation": "2026-12-20T10:42:55.751Z"
+  }
+]

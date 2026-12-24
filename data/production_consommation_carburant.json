@@ -1,0 +1,482 @@
+[
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-07",
+    "carburant_type_id": "8ed96d46-54ab-4690-a918-da2a35847470",
+    "quantite": 5,
+    "utilisation_id": "99156fc6-3967-4a80-9953-6dda29af10f4",
+    "id": "df8ed458-daf7-4b40-8a0e-109001091cc3",
+    "dateCreation": "2026-12-14T11:27:37.888Z",
+    "updatedAt": "2026-12-14T11:27:37.888Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-07",
+    "carburant_type_id": "547544d1-81b2-432b-b711-42e7ada3dfeb",
+    "quantite": 24,
+    "utilisation_id": "8dafcf3e-f06b-4c81-b4b7-b35510861b9a",
+    "id": "ab40fd8c-2593-4b76-862f-d3f1492c7549",
+    "dateCreation": "2026-12-14T11:27:37.929Z",
+    "updatedAt": "2026-12-14T11:27:37.929Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-08",
+    "carburant_type_id": "8ed96d46-54ab-4690-a918-da2a35847470",
+    "quantite": 6,
+    "utilisation_id": "99156fc6-3967-4a80-9953-6dda29af10f4",
+    "id": "61f1fdf0-6ec5-40b4-acd6-1e5cf54223ce",
+    "dateCreation": "2026-12-14T11:27:37.985Z",
+    "updatedAt": "2026-12-14T11:27:37.985Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-08",
+    "carburant_type_id": "547544d1-81b2-432b-b711-42e7ada3dfeb",
+    "quantite": 25,
+    "utilisation_id": "8dafcf3e-f06b-4c81-b4b7-b35510861b9a",
+    "id": "6ea45d90-af6f-4aa7-896c-ee5a976cc022",
+    "dateCreation": "2026-12-14T11:27:38.012Z",
+    "updatedAt": "2026-12-14T11:27:38.012Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-09",
+    "carburant_type_id": "8ed96d46-54ab-4690-a918-da2a35847470",
+    "quantite": 6,
+    "utilisation_id": "99156fc6-3967-4a80-9953-6dda29af10f4",
+    "id": "93da7caa-2b5d-4494-afc1-5885d821a5ab",
+    "dateCreation": "2026-12-14T11:27:38.069Z",
+    "updatedAt": "2026-12-14T11:27:38.069Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-09",
+    "carburant_type_id": "547544d1-81b2-432b-b711-42e7ada3dfeb",
+    "quantite": 23,
+    "utilisation_id": "8dafcf3e-f06b-4c81-b4b7-b35510861b9a",
+    "id": "79a4ef81-7b27-47cb-a2a8-25cb427d5754",
+    "dateCreation": "2026-12-14T11:27:38.094Z",
+    "updatedAt": "2026-12-14T11:27:38.094Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-10",
+    "carburant_type_id": "547544d1-81b2-432b-b711-42e7ada3dfeb",
+    "quantite": 20,
+    "utilisation_id": "8dafcf3e-f06b-4c81-b4b7-b35510861b9a",
+    "id": "2ae35f0e-f2a9-4f0d-b564-e6943b7f95a1",
+    "dateCreation": "2026-12-14T11:27:38.150Z",
+    "updatedAt": "2026-12-14T11:27:38.150Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-10",
+    "carburant_type_id": "8ed96d46-54ab-4690-a918-da2a35847470",
+    "quantite": 6,
+    "utilisation_id": "99156fc6-3967-4a80-9953-6dda29af10f4",
+    "id": "621a27bc-c33a-4db8-9196-ba582cc4dab0",
+    "dateCreation": "2026-12-14T11:27:38.174Z",
+    "updatedAt": "2026-12-14T11:27:38.174Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-11",
+    "carburant_type_id": "547544d1-81b2-432b-b711-42e7ada3dfeb",
+    "quantite": 21,
+    "utilisation_id": "8dafcf3e-f06b-4c81-b4b7-b35510861b9a",
+    "id": "0a93acf5-fd87-47c0-a1c8-ec58b5a3acd1",
+    "dateCreation": "2026-12-14T11:27:38.220Z",
+    "updatedAt": "2026-12-14T11:27:38.220Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-11",
+    "carburant_type_id": "8ed96d46-54ab-4690-a918-da2a35847470",
+    "quantite": 6,
+    "utilisation_id": "99156fc6-3967-4a80-9953-6dda29af10f4",
+    "id": "f2125ec0-d041-4b97-bd03-82cc37976bef",
+    "dateCreation": "2026-12-14T11:27:38.243Z",
+    "updatedAt": "2026-12-14T11:27:38.243Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-12",
+    "carburant_type_id": "8ed96d46-54ab-4690-a918-da2a35847470",
+    "quantite": 6,
+    "utilisation_id": "99156fc6-3967-4a80-9953-6dda29af10f4",
+    "id": "fb66e7ac-ebef-435e-9640-df9e3f172c79",
+    "dateCreation": "2026-12-14T11:27:38.287Z",
+    "updatedAt": "2026-12-14T11:27:38.287Z"
+  },
+  {
+    "semaineProdId": "1a4be8dd-e0aa-4c49-a83a-5b8c68f337f7",
+    "date": "2026-12-12",
+    "carburant_type_id": "547544d1-81b2-432b-b711-42e7ada3dfeb",
+    "quantite": 22,
+    "utilisation_id": "8dafcf3e-f06b-4c81-b4b7-b35510861b9a",
+    "id": "7b9d2c6e-177c-4493-aa79-768ed2e1661b",
+    "dateCreation": "2026-12-14T11:27:38.308Z",
+    "updatedAt": "2026-12-14T11:27:38.308Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-11-30",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 7,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "fd3ab887-b4e0-4279-b9e3-90dde6d7b294",
+    "dateCreation": "2026-12-15T11:36:39.438Z",
+    "updatedAt": "2026-12-15T11:36:39.438Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-11-30",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 21,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "098eaa84-5580-47c4-b0e0-b14fd66673ad",
+    "dateCreation": "2026-12-15T11:36:39.508Z",
+    "updatedAt": "2026-12-15T11:36:39.508Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-01",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 22,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "3550a420-084c-4360-b2d0-8914c6afa233",
+    "dateCreation": "2026-12-15T11:36:39.579Z",
+    "updatedAt": "2026-12-15T11:36:39.579Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-01",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 7,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "b6b8c319-e615-4289-a0c2-caafbd29e757",
+    "dateCreation": "2026-12-15T11:36:39.613Z",
+    "updatedAt": "2026-12-15T11:36:39.613Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-02",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 22,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "ddb55eda-bdc4-48c9-9ccd-89826ca675c2",
+    "dateCreation": "2026-12-15T11:36:39.668Z",
+    "updatedAt": "2026-12-15T11:36:39.668Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-02",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 6,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "ea3266a4-687d-4ed5-b7d2-1ded1fbadb6b",
+    "dateCreation": "2026-12-15T11:36:39.713Z",
+    "updatedAt": "2026-12-15T11:36:39.713Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-03",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 23,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "d9121f26-a78a-40d7-994e-845553783cba",
+    "dateCreation": "2026-12-15T11:36:39.764Z",
+    "updatedAt": "2026-12-15T11:36:39.764Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-03",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 5,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "7afe1769-789f-4465-8968-cbace707edc7",
+    "dateCreation": "2026-12-15T11:36:39.813Z",
+    "updatedAt": "2026-12-15T11:36:39.813Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-04",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 6,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "e87b543f-90b9-4db0-a1c2-f90264530d7b",
+    "dateCreation": "2026-12-15T11:36:39.864Z",
+    "updatedAt": "2026-12-15T11:36:39.864Z"
+  },
+  {
+    "semaineProdId": "5121de8f-6e5e-4268-91ae-fda5184097b3",
+    "date": "2026-12-04",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 21,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "53eb8c41-0967-452a-b57c-fd1ef9945344",
+    "dateCreation": "2026-12-15T11:36:39.914Z",
+    "updatedAt": "2026-12-15T11:36:39.914Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-14",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 21,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "9a30619b-291d-4abc-88f5-b25dd34c7e7f",
+    "dateCreation": "2026-12-15T13:20:27.886Z",
+    "updatedAt": "2026-12-15T13:20:27.886Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-14",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 6,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "217c16b6-682e-4a3a-9522-b39d2413138d",
+    "dateCreation": "2026-12-15T13:20:27.929Z",
+    "updatedAt": "2026-12-15T13:20:27.929Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-15",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 7,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "f5a40cb0-6556-48cb-8b83-0a488fc85a05",
+    "dateCreation": "2026-12-15T13:20:27.984Z",
+    "updatedAt": "2026-12-15T13:20:27.984Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-15",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 23,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "56034db0-7e0d-422a-bbe9-438b1d70103c",
+    "dateCreation": "2026-12-15T13:20:28.011Z",
+    "updatedAt": "2026-12-15T13:20:28.011Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-14",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 6,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "935ed1f2-e912-49a7-8c43-c9e36a11a291",
+    "dateCreation": "2026-12-15T13:20:58.673Z",
+    "updatedAt": "2026-12-15T13:20:58.673Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-14",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 21,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "7d597831-fde9-4bdb-a78f-dde3a470d86e",
+    "dateCreation": "2026-12-15T13:20:58.711Z",
+    "updatedAt": "2026-12-15T13:20:58.711Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-15",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 23,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "87046d2f-684c-406d-8443-b1dcb6a19651",
+    "dateCreation": "2026-12-15T13:20:58.761Z",
+    "updatedAt": "2026-12-15T13:20:58.761Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-15",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 7,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "6ce82df0-59db-409b-a953-57372a36d247",
+    "dateCreation": "2026-12-15T13:20:58.787Z",
+    "updatedAt": "2026-12-15T13:20:58.787Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-14",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 21,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "1bc8fa35-b9d7-435b-a572-fed7ceabe2a0",
+    "dateCreation": "2026-12-15T14:37:41.417Z",
+    "updatedAt": "2026-12-15T14:37:41.417Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-14",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 6,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "448f219b-d0f0-4150-a5bd-6ba69f468a23",
+    "dateCreation": "2026-12-15T14:37:41.456Z",
+    "updatedAt": "2026-12-15T14:37:41.456Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-15",
+    "carburant_type_id": "64dd9b86-5839-4517-a094-045359188b80",
+    "quantite": 7,
+    "utilisation_id": "fb531e6a-c4f6-48a5-8f3b-23973d4c358b",
+    "id": "18da8c86-4008-4fde-852c-9d593b8d65e1",
+    "dateCreation": "2026-12-15T14:37:41.501Z",
+    "updatedAt": "2026-12-15T14:37:41.501Z"
+  },
+  {
+    "semaineProdId": "06c5f00b-4e66-4dcb-a2ea-643f5fbfbdd6",
+    "date": "2026-12-15",
+    "carburant_type_id": "2c4b1743-5aa4-41fd-9358-d77bf8a65512",
+    "quantite": 23,
+    "utilisation_id": "7cfc15c7-5487-4441-8aa8-e41711002bc8",
+    "id": "3e5850ac-c519-4e4c-8e95-73ed9b351b3d",
+    "dateCreation": "2026-12-15T14:37:41.526Z",
+    "updatedAt": "2026-12-15T14:37:41.526Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-14",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 6,
+    "utilisation_id": "8c127d1c-b33b-4b07-85aa-5173e75cf1d5",
+    "id": "f3ba85e7-a9ad-4e11-bdd6-b8753006a71a",
+    "dateCreation": "2026-12-17T13:42:50.538Z",
+    "updatedAt": "2026-12-17T13:42:50.538Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-14",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 24,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "155ca4c6-a2ef-44c0-85e2-9b4360ec3368",
+    "dateCreation": "2026-12-17T13:42:50.596Z",
+    "updatedAt": "2026-12-17T13:42:50.596Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-15",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 5,
+    "utilisation_id": "8c127d1c-b33b-4b07-85aa-5173e75cf1d5",
+    "id": "834a20d5-629c-41dd-bfb0-59144106e6e6",
+    "dateCreation": "2026-12-17T13:42:50.678Z",
+    "updatedAt": "2026-12-17T13:42:50.678Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-15",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 21,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "0f2e6864-db8a-42bc-89f2-ad38b4b0526f",
+    "dateCreation": "2026-12-17T13:42:50.713Z",
+    "updatedAt": "2026-12-17T13:42:50.713Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-16",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 23,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "edaff618-48d8-4384-93b4-792c4c162671",
+    "dateCreation": "2026-12-17T13:42:50.797Z",
+    "updatedAt": "2026-12-17T13:42:50.797Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-16",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 7,
+    "utilisation_id": "8c127d1c-b33b-4b07-85aa-5173e75cf1d5",
+    "id": "12b4261b-2bbb-47a6-b7da-7083443ab230",
+    "dateCreation": "2026-12-17T13:42:50.839Z",
+    "updatedAt": "2026-12-17T13:42:50.839Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-17",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 10,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "c9bc5d7f-2b47-4166-9635-e63c81f8c10a",
+    "dateCreation": "2026-12-17T13:42:50.891Z",
+    "updatedAt": "2026-12-17T13:42:50.891Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-14",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 24,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "170e2c6c-b7b6-4d45-a1a5-02d3274fe294",
+    "dateCreation": "2026-12-18T11:41:35.746Z",
+    "updatedAt": "2026-12-18T11:41:35.746Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-14",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 6,
+    "utilisation_id": "8c127d1c-b33b-4b07-85aa-5173e75cf1d5",
+    "id": "cec249d5-47aa-4de7-bb4a-ae856c588460",
+    "dateCreation": "2026-12-18T11:41:35.781Z",
+    "updatedAt": "2026-12-18T11:41:35.781Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-15",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 21,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "75eb1324-413f-4d0f-8a81-288fab0943a4",
+    "dateCreation": "2026-12-18T11:41:35.826Z",
+    "updatedAt": "2026-12-18T11:41:35.826Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-15",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 5,
+    "utilisation_id": "8c127d1c-b33b-4b07-85aa-5173e75cf1d5",
+    "id": "3b87be4a-dfd8-4b26-bcdb-4e5b9e4e19d8",
+    "dateCreation": "2026-12-18T11:41:35.855Z",
+    "updatedAt": "2026-12-18T11:41:35.855Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-16",
+    "carburant_type_id": "96c0efad-866c-47a8-9ed6-7194ef30e25d",
+    "quantite": 7,
+    "utilisation_id": "8c127d1c-b33b-4b07-85aa-5173e75cf1d5",
+    "id": "9a50781a-d73a-4c4f-a581-451ef761c13d",
+    "dateCreation": "2026-12-18T11:41:35.897Z",
+    "updatedAt": "2026-12-18T11:41:35.897Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-16",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 23,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "d542b032-8a38-4657-9ae5-fc263f919b23",
+    "dateCreation": "2026-12-18T11:41:35.924Z",
+    "updatedAt": "2026-12-18T11:41:35.924Z"
+  },
+  {
+    "semaineProdId": "fb153cfe-a115-4d7b-8d94-34d6a4364418",
+    "date": "2026-12-17",
+    "carburant_type_id": "132e1026-c10d-48b5-af10-0c4484eec151",
+    "quantite": 10,
+    "utilisation_id": "977e0ee5-ef51-4cb6-b64f-5c35dc85c87b",
+    "id": "812c6972-7141-4e2f-b15b-b413604ddbab",
+    "dateCreation": "2026-12-18T11:41:35.968Z",
+    "updatedAt": "2026-12-18T11:41:35.968Z"
+  }
+]
