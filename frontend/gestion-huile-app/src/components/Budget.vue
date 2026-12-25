@@ -1854,7 +1854,13 @@ export default {
         },
 
         async chargerPostes() {
-            this.postesBudgetaires = await db.postes_budgetaires.where('annee').equals(this.anneeBudget).toArray();
+            const raw = await db.postes_budgetaires.where('annee').equals(this.anneeBudget).toArray();
+            this.postesBudgetaires = raw.sort((a, b) => {
+                const oa = Number(a.ordre) || 999999;
+                const ob = Number(b.ordre) || 999999;
+                if (oa !== ob) return oa - ob;
+                return (a.nom || '').localeCompare(b.nom || '');
+            });
             if (this.postesBudgetaires.length === 0) {
                 const defaut = [
                     { id: crypto.randomUUID(), annee: this.anneeBudget, nom: "Vente d'huile", type: 'entree', lieFacture: true, actif: true, systeme: false },
@@ -1866,7 +1872,13 @@ export default {
             }
         },
         async chargerPostesSuivi() {
-            this.postesBudgetaires = await db.postes_budgetaires.where('annee').equals(this.anneeSuivi).toArray();
+            const raw = await db.postes_budgetaires.where('annee').equals(this.anneeSuivi).toArray();
+            this.postesBudgetaires = raw.sort((a, b) => {
+                const oa = Number(a.ordre) || 999999;
+                const ob = Number(b.ordre) || 999999;
+                if (oa !== ob) return oa - ob;
+                return (a.nom || '').localeCompare(b.nom || '');
+            });
             await this.chargerVersionsBudget(this.anneeSuivi, 'suivi');
             await this.chargerSousBudgets();
             await this.chargerRepartitionsSuivi();

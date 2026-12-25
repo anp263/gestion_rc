@@ -26,7 +26,7 @@ import { loadTaux } from './data/tauxReels';
 import { loadVentes } from './data/ventesReelles';
 import { loadTravailleurs, loadAvances, loadPrimes, loadPresence, loadPaiementsSalairesPasses, loadValidationsPresence } from './data/rhReelles';
 import { loadPostesBudgetaires } from './data/postesBudgetairesReelles';
-import { loadBanque, loadChanges, loadEntreesCaisse, loadSortiesCaisse } from './data/tresorerieReelles';
+import { loadBanque, loadChanges, loadEntreesCaisse, loadSortiesCaisse, pairInternalTransfers, } from './data/tresorerieReelles';
 import { loadBudget, loadObjectifs } from './data/budgetReels';
 import { convertirMontants } from './utils/taux';
 
@@ -56,6 +56,25 @@ function dimancheDe(isoLundi) {
     const d = new Date(isoLundi + 'T00:00:00Z');
     d.setUTCDate(d.getUTCDate() + 6);
     return d.toISOString().slice(0, 10);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UTILITAIRES DE NORMALISATION
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Normalise un libellé pour comparaison insensible à la casse/accents/espaces. */
+function normName(s) {
+    return String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/** Slug ASCII simple pour générer des identifiants déterministes. */
+function slug(s) {
+    return normName(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -573,55 +592,80 @@ async function ensureSoldeInitialMouvements() {
     const caisses = await db.caisses.toArray();
     const sousCaisses = await db.sous_caisses.toArray();
     let created = 0;
+    const years = [2025, 2026];
 
     for (const caisse of caisses) {
         const semaines = await db.semaines_caisse.where('caisseId').equals(caisse.id).toArray();
         if (semaines.length === 0) continue;
         semaines.sort((a, b) => new Date(a.dateDebut) - new Date(b.dateDebut));
-        // Première semaine de 2026 (année de référence pour les soldes initiaux)
-        const semaines2026 = semaines.filter(s => s.dateDebut >= '2026-01-01');
-        const firstSemaine = semaines2026[0];
-        if (!firstSemaine) continue;
 
-        const scs = sousCaisses.filter(sc => sc.caisseId === caisse.id && sc.solde_initial > 0);
-        for (const sc of scs) {
-            const existing = await db.mouvementsCaisse
-                .where('semaineId').equals(firstSemaine.id)
-                .filter(m => m.sousCaisseId === sc.id && m.posteBudgetaire === 'Solde initial')
-                .first();
-            if (existing) continue;
+        const scs = sousCaisses.filter(sc => sc.caisseId === caisse.id);
 
-            const dateRef = firstSemaine.dateDebut;
-            const { montant_cdf, montant_usd } = await convertirMontants(sc.solde_initial, sc.devise, dateRef);
+        for (const year of years) {
+            const dateRef = `${year}-01-01`;
+            const targetWeekDate = lundiDe(dateRef);
+            let targetWeek = semaines.find(s => s.dateDebut === targetWeekDate);
 
-            await db.mouvementsCaisse.add({
-                id: `mvtsoldeinit-${sc.id}`,
-                caisseId: caisse.id,
-                sousCaisseId: sc.id,
-                semaineId: firstSemaine.id,
-                date: dateRef,
-                type: 'entree',
-                montant: sc.solde_initial,
-                devise: sc.devise,
-                montant_cdf,
-                montant_usd,
-                posteBudgetaire: 'Solde initial',
-                designation: 'Solde initial',
-                justificatif: 'Solde initial au 1er janvier',
-                status: 'validé',
-                aJustifier: false,
-                estCorrection: false,
-                typeCorrection: null,
-                remplaceParCorrection: false,
-                annule: false,
-                parentId: null,
-                correctionParentId: null,
-                factureId: null,
-                commentaire: null,
-                montant_converti_facture: null,
-                dateCreation: new Date().toISOString(),
-            });
-            created++;
+            if (!targetWeek) {
+                // Fallback : première semaine qui chevauche l'année
+                const candidates = semaines
+                    .filter(s => s.dateFin >= dateRef && s.dateDebut <= `${year}-12-31`)
+                    .sort((a, b) => new Date(a.dateDebut) - new Date(b.dateDebut));
+                if (candidates.length === 0) continue;
+                targetWeek = candidates[0];
+            }
+
+            for (const sc of scs) {
+                // Déterminer le solde initial pour cette année
+                let montantInit = 0;
+                if (sc.soldes_initiaux && typeof sc.soldes_initiaux[year] === 'number') {
+                    montantInit = sc.soldes_initiaux[year];
+                } else if (year === 2026 && sc.solde_initial) {
+                    montantInit = sc.solde_initial;   // fallback ancien format
+                }
+                if (montantInit === 0) continue;
+
+                const existing = await db.mouvementsCaisse
+                    .where('semaineId').equals(targetWeek.id)
+                    .filter(m =>
+                        m.sousCaisseId === sc.id &&
+                        m.posteBudgetaire === 'Solde initial' &&
+                        m.date === dateRef
+                    )
+                    .first();
+                if (existing) continue;
+
+                const { montant_cdf, montant_usd } = await convertirMontants(montantInit, sc.devise, dateRef);
+
+                await db.mouvementsCaisse.add({
+                    id: `mvtsoldeinit-${sc.id}-${year}`,
+                    caisseId: caisse.id,
+                    sousCaisseId: sc.id,
+                    semaineId: targetWeek.id,
+                    date: dateRef,
+                    type: 'entree',
+                    montant: montantInit,
+                    devise: sc.devise,
+                    montant_cdf,
+                    montant_usd,
+                    posteBudgetaire: 'Solde initial',
+                    designation: `Solde initial ${year}`,
+                    justificatif: `Solde initial au 1er janvier ${year}`,
+                    status: 'validé',
+                    aJustifier: false,
+                    estCorrection: false,
+                    typeCorrection: null,
+                    remplaceParCorrection: false,
+                    annule: false,
+                    parentId: null,
+                    correctionParentId: null,
+                    factureId: null,
+                    commentaire: null,
+                    montant_converti_facture: null,
+                    dateCreation: new Date().toISOString(),
+                });
+                created++;
+            }
         }
     }
     console.log(`  → ${created} mouvements "Solde initial" créés`);
@@ -647,19 +691,22 @@ async function chainSemaineSoldes() {
         const scs = sousCaisses.filter(sc => sc.caisseId === caisse.id);
         const soldes = {};
         for (const sc of scs) soldes[sc.id] = 0;
-        let currentYear = null;
 
         for (let i = 0; i < semaines.length; i++) {
             const semaine = semaines[i];
-            const year = new Date(semaine.dateDebut + 'T00:00:00Z').getUTCFullYear();
-
-            // Changement d'année → reset des soldes (les soldes initiaux repartent de 2026)
-            if (currentYear !== null && year !== currentYear) {
-                for (const sc of scs) soldes[sc.id] = 0;
-            }
-            currentYear = year;
-
             const mvts = await db.mouvementsCaisse.where('semaineId').equals(semaine.id).toArray();
+
+            // 1. Détecter un mouvement "Solde initial" dans cette semaine → reset pour cette sous-caisse
+            //    (nouvelle année = nouveau départ)
+            for (const m of mvts) {
+                if (m.posteBudgetaire === 'Solde initial' && !m.annule && !m.remplaceParCorrection) {
+                    if (Object.prototype.hasOwnProperty.call(soldes, m.sousCaisseId)) {
+                        soldes[m.sousCaisseId] = 0;
+                    }
+                }
+            }
+
+            // 2. Ajouter les mouvements de la semaine (y compris le Solde initial)
             for (const m of mvts) {
                 if (m.annule || m.remplaceParCorrection) continue;
                 if (m.posteBudgetaire === 'Report solde') continue;
@@ -669,14 +716,19 @@ async function chainSemaineSoldes() {
                 soldes[m.sousCaisseId] += sign * m.montant;
             }
 
+            // 3. Créer le "Report solde" pour la semaine suivante (sauf si elle a son propre Solde initial)
             if (i < semaines.length - 1) {
                 const nextSemaine = semaines[i + 1];
-                const nextYear = new Date(nextSemaine.dateDebut + 'T00:00:00Z').getUTCFullYear();
-
-                // Pas de report cross-année
-                if (nextYear !== year) continue;
+                const nextMvts = await db.mouvementsCaisse.where('semaineId').equals(nextSemaine.id).toArray();
+                const nextInitialScs = new Set();
+                for (const m of nextMvts) {
+                    if (m.posteBudgetaire === 'Solde initial' && !m.annule && !m.remplaceParCorrection) {
+                        nextInitialScs.add(m.sousCaisseId);
+                    }
+                }
 
                 for (const sc of scs) {
+                    if (nextInitialScs.has(sc.id)) continue;   // le Solde initial va reset → pas de report
                     const solde = soldes[sc.id];
                     if (solde === 0) continue;
 
@@ -756,6 +808,36 @@ async function unlockLastWeekPerCaisse() {
 // POINT D'ENTRÉE
 // ─────────────────────────────────────────────────────────────────────────────
 
+async function ensureSystemPostes(db) {
+    const SYSTEM = [
+        { nom: 'Solde initial', type: 'entree' },
+        { nom: 'Retrait en liquide', type: 'entree' },
+        { nom: 'Dépôt en liquide', type: 'sortie' },
+        { nom: 'Transfert entre caisses', type: 'sortie' },
+        { nom: 'Change', type: 'sortie' },
+        { nom: 'Annulation écriture antérieure', type: 'sortie' },
+    ];
+    const existing = await db.postes_budgetaires.toArray();
+    const byNom = new Map(existing.map(p => [normName(p.nom), p]));
+    const toAdd = [];
+    for (const s of SYSTEM) {
+        if (!byNom.has(normName(s.nom))) {
+            toAdd.push({
+                id: `poste-sys-${slug(s.nom)}`,
+                nom: s.nom,
+                type: s.type,
+                lieFacture: false,
+                estRetraitBancaire: false,
+                actif: true,
+                systeme: true,
+                annee: null,
+            });
+        }
+    }
+    if (toAdd.length > 0) await db.postes_budgetaires.bulkAdd(toAdd);
+    console.log(`  → ${toAdd.length} poste(s) système créé(s)`);
+}
+
 export async function initTestData() {
     const confirmation = confirm(
         "⚠️ Réinitialisation complète des données.\n\n" +
@@ -789,6 +871,7 @@ export async function initTestData() {
     await loadProduction();
     await loadTaux(db);        // ✅ avant loadVentes : nécessaire pour FX mixte
     await loadVentes(db);
+    await ensureSystemPostes(db);
     await loadPostesBudgetaires(db);
     await loadBudget(db);
     await loadObjectifs(db);
@@ -796,6 +879,7 @@ export async function initTestData() {
     await loadChanges(db);
     await loadEntreesCaisse(db);
     await loadSortiesCaisse(db);
+    await pairInternalTransfers();
     await loadTravailleurs(db);
     await loadAvances(db);
     await loadPrimes(db);

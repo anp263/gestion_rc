@@ -371,7 +371,7 @@
               <div class="col-md-6"><strong>Client :</strong> {{ getClientNom(factureDetail.clientId) }}</div>
               <div class="col-md-6"><strong>Vendeur :</strong> {{ getVendeurNom(factureDetail.vendeurId) }}</div>
               <div class="col-md-6"><strong>Date :</strong> {{ formatDate(factureDetail.date) }}</div>
-              <div class="col-md-6"><strong>Devise :</strong> {{ factureDetail.devise }}</div>
+              <div class="col-md-6"><strong>Devise :</strong> {{ displayDevise(factureDetail.devise) }}</div>
               <div class="col-md-6"><strong>Tarif :</strong> {{ factureDetail.tarif || '-' }}</div>
               <div class="col-md-6"><strong>Échéance :</strong> {{ getEcheanceLabel(factureDetail) }}</div>
               <div class="col-md-6"><strong>Paiement :</strong> 
@@ -384,22 +384,29 @@
             <h6>Lignes de facture</h6>
             <table class="table table-sm">
               <thead>
-                <tr><th>Conditionnement</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr>
+                <tr><th class="text-center">Conditionnement</th><th class="text-center">Quantité</th><th class="text-center">Prix unitaire</th><th class="text-center">Total</th></tr>
               </thead>
               <tbody>
                 <tr v-for="l in factureLignes" :key="l.id">
-                  <td class="text-start">{{ l.libelle || getConditionnementNom(l.conditionnementId) }}</td>
-                  <td class="text-end">{{ l.quantite }}</td>
-                  <td class="text-end">{{ formatMontant(l.prixUnitaire, factureDetail.devise) }}</td>
-                  <td class="text-end">{{ formatMontant(l.prixTotal, factureDetail.devise) }}</td>
+                  <td class="text-center">{{ l.libelle || getConditionnementNom(l.conditionnementId) }}</td>
+                  <td class="text-center">{{ l.quantite }}</td>
+                  <td class="text-center">{{ formatMontant(l.prixUnitaire, factureDetail.devise) }}</td>
+                  <td class="text-center">{{ formatMontant(l.prixTotal, factureDetail.devise) }}</td>
                 </tr>
               </tbody>
             </table>
 
             <div class="text-end">
-              <p><strong>Sous-total :</strong> {{ formatMontant(sousTotalDetail, factureDetail.devise) }}</p>
-              <p><strong>Remise :</strong> {{ factureDetail.remise }}% ({{ formatMontant(remiseMontantDetail, factureDetail.devise) }})</p>
-              <p><strong>Total :</strong> {{ formatMontant(factureDetail.totalHT, factureDetail.devise) }}</p>
+              <p><strong>Sous-total :</strong> {{ formatMontant(sousTotalDetail, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }}</p>
+              <p><strong>Remise :</strong>
+                <template v-if="factureDetail.remiseType === 'percent'">
+                  {{ factureDetail.remise }}% ({{ formatMontant(remiseMontantDetail, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }})
+                </template>
+                <template v-else>
+                  {{ formatMontant(factureDetail.remise || factureDetail.remiseMontant || 0, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }}
+                </template>
+              </p>
+              <p><strong>Total :</strong> {{ formatMontant(factureDetail.totalHT, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }}</p>
             </div>
 
             <div class="mt-4">
@@ -407,29 +414,29 @@
               <table class="table table-sm">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Montant</th>
-                    <th>Devise</th>
-                    <th>Justificatif</th>
-                    <th>Semaine caisse</th>
+                    <th class="text-center">Date</th>
+                    <th class="text-center">Montant payé</th>
+                    <th class="text-center">Équivalent {{ displayDevise(factureDetail.devise) }}</th>
+                    <th class="text-center">Justificatif</th>
+                    <th class="text-center">Semaine caisse</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="p in paiementsFacture" :key="p.id">
-                    <td>{{ formatDate(p.date) }}</td>
-                    <td class="text-end">{{ formatMontant(p.montantConverti, factureDetail.devise) }}</td>
-                    <td>{{ p.devise }}</td>
-                    <td>{{ p.justificatif || '-' }}</td>
-                    <td>{{ getSemaineCaisse(p.semaineId) }}</td>
+                    <td class="text-center">{{ formatDate(p.date) }}</td>
+                    <td class="text-center">{{ formatMontant(p.montant, p.devise) }} {{ displayDevise(p.devise) }}</td>
+                    <td class="text-center">{{ formatMontant(p.montantConverti, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }}</td>
+                    <td class="text-center">{{ p.justificatif || '-' }}</td>
+                    <td class="text-center">{{ getSemaineCaisse(p.semaineId) }}</td>
                   </tr>
                   <tr v-if="paiementsFacture.length === 0">
                     <td colspan="5" class="text-center">Aucun paiement enregistré</td>
                   </tr>
                 </tbody>
               </table>
-              <p><strong>Total payé :</strong> {{ formatMontant(totalPaye, factureDetail.devise) }} / {{ formatMontant(factureDetail.totalHT, factureDetail.devise) }}</p>
+              <p><strong>Total payé :</strong> {{ formatMontant(totalPaye, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }} / {{ formatMontant(factureDetail.totalHT, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }}</p>
               <p v-if="factureDetail.statutPaiement === 'partiel'" class="text-warning">
-                <i class="bi bi-exclamation-triangle"></i> Paiement partiel – reste {{ formatMontant(factureDetail.totalHT - totalPaye, factureDetail.devise) }}
+                <i class="bi bi-exclamation-triangle"></i> Paiement partiel – reste {{ formatMontant(factureDetail.totalHT - totalPaye, factureDetail.devise) }} {{ displayDevise(factureDetail.devise) }}
               </p>
             </div>
 
@@ -618,7 +625,11 @@ export default {
       return this.factureLignes.reduce((acc, l) => acc + l.prixTotal, 0);
     },
     remiseMontantDetail() {
-      return this.factureDetail ? this.sousTotalDetail * (this.factureDetail.remise / 100) : 0;
+      if (!this.factureDetail) return 0;
+      if (this.factureDetail.remiseType === 'percent') {
+        return this.sousTotalDetail * (this.factureDetail.remise / 100);
+      }
+      return this.factureDetail.remise || this.factureDetail.remiseMontant || 0;
     },
     pointsDeVenteClient() {
       const client = this.clients.find(c => c.id === this.nouvelleFacture.clientId);
@@ -794,7 +805,8 @@ export default {
     // ===================== FORMATTAGE =====================
     formatMontant(montant, devise) {
       if (montant === undefined || montant === null) return '0';
-      if (devise === 'CDF') {
+      const d = String(devise || '').trim().toUpperCase();
+      if (d === 'CDF' || d === 'FC') {
         let formatted = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0, useGrouping: true }).format(Math.round(montant));
         return formatted.replace(/\s/g, "'");
       } else {
@@ -805,6 +817,12 @@ export default {
     formatDate(dateString) {
       if (!dateString) return '';
       return new Date(dateString).toLocaleDateString('fr-FR');
+    },
+    displayDevise(devise) {
+      const d = String(devise || '').trim().toUpperCase();
+      if (d === 'FC' || d === 'CDF') return 'CDF';
+      if (d === 'US$' || d === 'USD' || d === 'US') return 'USD';
+      return devise || '';
     },
 
     // ===================== GESTION LIGNES =====================
@@ -1586,12 +1604,29 @@ export default {
       this.factureDetail = await db.factures.get(id);
       this.factureLignes = await db.facture_lignes.where('factureId').equals(id).toArray();
       const paiements = await db.mouvementsCaisse.where({ factureId: id, type: 'entree', status: 'validé' }).toArray();
-      // Strategy A : recalcul du montant converti de chaque paiement
-      const paiementsEnrichis = [];
-      for (const p of paiements) {
-        const converted = await convertToFactureCurrency(p.montant, p.devise, this.factureDetail.devise, p.date);
-        paiementsEnrichis.push({ ...p, montantConverti: converted });
-      }
+
+      const normD = (d) => {
+        const s = String(d || '').trim().toUpperCase();
+        if (s === 'FC' || s === 'CDF') return 'CDF';
+        if (s === 'US$' || s === 'USD' || s === 'US') return 'USD';
+        return s;
+      };
+      const deviseFacture = normD(this.factureDetail.devise);
+
+      const paiementsEnrichis = paiements.map(p => {
+        let montantConverti;
+        // 1) Priorité : montant_converti_facture posé par linkFacturesToMouvements
+        if (p.montant_converti_facture != null) {
+          montantConverti = p.montant_converti_facture;
+        } else if (deviseFacture === 'CDF') {
+          montantConverti = p.montant_cdf != null ? p.montant_cdf : p.montant;
+        } else if (deviseFacture === 'USD') {
+          montantConverti = p.montant_usd != null ? p.montant_usd : p.montant;
+        } else {
+          montantConverti = p.montant;
+        }
+        return { ...p, montantConverti };
+      });
       this.paiementsFacture = paiementsEnrichis.sort((a, b) => new Date(a.date) - new Date(b.date));
       this.totalPaye = this.paiementsFacture.reduce((sum, p) => sum + (p.montantConverti || 0), 0);
     },

@@ -48,85 +48,141 @@ function normName(s) {
 
 export async function loadBudget(db) {
     console.log('📥 loadBudget');
-    const csv = await fetchCSV('budget-2026.csv');
-    const rows = parseCSV(csv);
-    if (rows.length < 2) { console.warn('  → CSV vide'); return; }
 
-    const anneeBudget = 2026;
-
-    // ── 1. Taux mensuels : taux_change_mensuel → fallback moyenne quotidienne → 2500
-    const tauxMensuel = Array(12).fill(0);
-    const tauxMensData = await db.taux_change_mensuel.where('annee').equals(anneeBudget).toArray();
-    for (let t of tauxMensData) tauxMensuel[t.mois - 1] = t.taux;
-
-    let dejaEnBase = 0, calcules = 0, fallback = 0;
-    for (let m = 0; m < 12; m++) {
-        if (tauxMensuel[m] && tauxMensuel[m] > 0) { dejaEnBase++; continue; }
-        const key = `${anneeBudget}-${String(m + 1).padStart(2, '0')}`;
+    // Calcul des taux mensuels pour 2025 et 2026
+    const tauxMensuel = {};
+    const allTauxMens = await db.taux_change_mensuel.toArray();
+    for (const t of allTauxMens) {
+        tauxMensuel[`${t.annee}-${String(t.mois).padStart(2, '0')}`] = t.taux;
+    }
+    const getTauxMois = async (annee, mois) => {
+        const key = `${annee}-${String(mois).padStart(2, '0')}`;
+        if (tauxMensuel[key]) return tauxMensuel[key];
         const dailyTaux = await db.taux_change.where('date').startsWith(key).toArray();
         if (dailyTaux.length > 0) {
             const avg = dailyTaux.reduce((a, b) => a + b.taux, 0) / dailyTaux.length;
-            tauxMensuel[m] = Math.round(avg * 100) / 100;
-            calcules++;
-        } else {
-            tauxMensuel[m] = 2500;
-            fallback++;
+            return Math.round(avg * 100) / 100;
+        }
+        return 2500;
+    };
+
+    const tauxParMois = {};
+    for (const year of [2025, 2026]) {
+        tauxParMois[year] = [];
+        for (let m = 1; m <= 12; m++) {
+            tauxParMois[year].push(await getTauxMois(year, m));
         }
     }
-    console.log(`  → taux mensuels : ${dejaEnBase} déjà en base, ${calcules} calculés (moyenne quotidienne), ${fallback} fallback 2500`);
-    console.log(`  → valeurs utilisées (CDF/USD) : ${tauxMensuel.map(t => Math.round(t)).join(', ')}`);
 
-    // ── 2. Persister les taux manquants (pour cohérence SaisieBudget + Objectifs)
-    for (let m = 0; m < 12; m++) {
-        const existe = await db.taux_change_mensuel.where({ annee: anneeBudget, mois: m + 1 }).first();
-        if (!existe && tauxMensuel[m] > 0) {
-            await db.taux_change_mensuel.add({
-                id: `tauxm-${anneeBudget}-${String(m + 1).padStart(2, '0')}`,
-                annee: anneeBudget,
-                mois: m + 1,
-                taux: tauxMensuel[m]
+    // Persister les taux mensuels manquants
+    for (const year of [2025, 2026]) {
+        for (let m = 1; m <= 12; m++) {
+            const existe = await db.taux_change_mensuel.where({ annee: year, mois: m }).first();
+            if (!existe && tauxParMois[year][m - 1] > 0) {
+                await db.taux_change_mensuel.add({
+                    id: `tauxm-${year}-${String(m).padStart(2, '0')}`,
+                    annee: year,
+                    mois: m,
+                    taux: tauxParMois[year][m - 1]
+                });
+            }
+        }
+    }
+
+    const postes = await db.postes_budgetaires.toArray();
+    const postesByYearName = new Map();
+    for (const p of postes) {
+        if (p.annee) {
+            postesByYearName.set(`${p.annee}|${normName(p.nom)}`, p);
+        }
+    }
+
+    // ---- 2026 ----
+    {
+        const csv = await fetchCSV('budget-2026.csv');
+        const rows = parseCSV(csv);
+        if (rows.length > 1) {
+            const donnees = {};
+            const unmatched = [];
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row || !row[0]) continue;
+                const nom = row[0];
+                const poste = postesByYearName.get(`2026|${normName(nom)}`);
+                if (!poste) { unmatched.push(nom); continue; }
+                const montantsCDF = [];
+                for (let k = 0; k < 12; k++) {
+                    const usd = num(row[k + 2]);
+                    montantsCDF.push(usd * tauxParMois[2026][k]);
+                }
+                donnees[poste.id] = montantsCDF;
+            }
+            console.log(`  → 2026: ${Object.keys(donnees).length} postes mappés, ${unmatched.length} non mappés`);
+            if (unmatched.length) console.log('  → non mappés 2026 :', unmatched);
+            await db.budget_versions.add({
+                id: 'budget-2026-v1',
+                annee: 2026,
+                version: 1,
+                estBase: true,
+                nom: 'Budget 2026 (validé 10/2025)',
+                date_creation: '2026-01-01T00:00:00.000Z',
+                donnees
             });
         }
     }
 
-    // ── 3. Conversion USD → CDF des valeurs du CSV
-    const postes = await db.postes_budgetaires.toArray();
-    const postesByName = new Map(postes.map(p => [normName(p.nom), p]));
-
-    const donnees = {};
-    const unmatched = [];
-
-    for (let i = 1; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row || !row[0]) continue;
-        const nom = row[0];
-        // ⚠️ Les montants du CSV sont en USD → on stocke en CDF (× taux mensuel)
-        const montantsCDF = [];
-        for (let k = 0; k < 12; k++) {
-            const usd = num(row[k + 2]);
-            montantsCDF.push(usd * tauxMensuel[k]);
+    // ---- 2025 (3 versions) ----
+    {
+        const csv = await fetchCSV('budget-2025.csv');
+        const rows = parseCSV(csv);
+        if (rows.length > 1) {
+            const versions = [
+                { version: 1, nom: 'Budget 2025 – 10/24', totalCol: 1, monthlyStart: null },
+                { version: 2, nom: 'Budget 2025 04/25', totalCol: 2, monthlyStart: null },
+                { version: 3, nom: 'Budget 2025 – 08/25', totalCol: 3, monthlyStart: 4 },
+            ];
+            const donneesByVersion = versions.map(() => ({}));
+            const unmatched = [];
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row || !row[0]) continue;
+                const nom = row[0];
+                const poste = postesByYearName.get(`2025|${normName(nom)}`);
+                if (!poste) { unmatched.push(nom); continue; }
+                for (let vIdx = 0; vIdx < versions.length; vIdx++) {
+                    const v = versions[vIdx];
+                    let montantsCDF = Array(12).fill(0);
+                    if (v.monthlyStart !== null) {
+                        for (let k = 0; k < 12; k++) {
+                            const usd = num(row[v.monthlyStart + k]);
+                            montantsCDF[k] = usd * tauxParMois[2025][k];
+                        }
+                    } else {
+                        const totalUSD = num(row[v.totalCol]);
+                        const perMonthUSD = totalUSD / 12;
+                        for (let k = 0; k < 12; k++) {
+                            montantsCDF[k] = perMonthUSD * tauxParMois[2025][k];
+                        }
+                    }
+                    donneesByVersion[vIdx][poste.id] = montantsCDF;
+                }
+            }
+            console.log(`  → 2025: ${Object.keys(donneesByVersion[0]).length} postes mappés, ${unmatched.length} non mappés`);
+            if (unmatched.length) console.log('  → non mappés 2025 :', unmatched);
+            for (let vIdx = 0; vIdx < versions.length; vIdx++) {
+                const v = versions[vIdx];
+                await db.budget_versions.add({
+                    id: `budget-2025-v${v.version}`,
+                    annee: 2025,
+                    version: v.version,
+                    estBase: v.version === 3,
+                    nom: v.nom,
+                    date_creation: '2025-01-01T00:00:00.000Z',
+                    donnees: donneesByVersion[vIdx]
+                });
+            }
         }
-
-        const poste = postesByName.get(normName(nom));
-        if (!poste) {
-            unmatched.push(nom);
-            continue;
-        }
-        donnees[poste.id] = montantsCDF;
     }
-
-    console.log(`  → ${Object.keys(donnees).length} postes mappés, ${unmatched.length} non mappés`);
-    if (unmatched.length) console.log('  → non mappés :', unmatched);
-
-    await db.budget_versions.add({
-        id: 'budget-2026-v1',
-        annee: anneeBudget,
-        version: 1,
-        estBase: true,
-        nom: 'Budget 2026 (validé 10/2025)',
-        date_creation: '2026-01-01T00:00:00.000Z',
-        donnees
-    });
 
     console.log('✅ loadBudget terminé');
 }
@@ -156,14 +212,9 @@ export async function loadObjectifs(db) {
         return 2500;
     };
 
-    const objectifs = {};   // objectifs[annee][domaine] = [12 values]
+    const objectifs = {};
 
-    // ── 1. Production ───────────────────────────────────────────────────────
-    // On importe UNIQUEMENT : Volume (Huile L), TauxFruits (%), TauxExtraction (%)
-    // Colonnes CSV : [0]=Mois, [1]=Objectif de production (l), [2]=% acidité,
-    //                [3]=taux extraction global, [4]=récolte (t),
-    //                [5]=taux extraction huilerie, [6]=taux fruit sur régime
-    // Le reste (acidité, taux global, récolte) est IGNORÉ.
+    // ── 1. Production 2026 (filtrer annee === 2026) ───────────────────────────
     {
         const csv = await fetchCSV('objectifs-production-2026.csv');
         const rows = parseCSV(csv);
@@ -176,21 +227,21 @@ export async function loadObjectifs(db) {
             const mois = parseInt(m[2], 10);
             let annee = parseInt(m[3], 10);
             if (annee < 100) annee += 2000;
+            if (annee !== 2026) continue;   // ← n'importe que 2026
 
             if (!objectifs[annee]) objectifs[annee] = {};
             const initDom = (d) => { if (!objectifs[annee][d]) objectifs[annee][d] = Array(12).fill(0); };
             initDom('Huile'); initDom('TauxFruits'); initDom('TauxExtraction');
 
-            objectifs[annee]['Huile'][mois - 1] = num(r[1]);   // L (Volume produit)
-            objectifs[annee]['TauxFruits'][mois - 1] = num(r[6]);   // %
-            objectifs[annee]['TauxExtraction'][mois - 1] = num(r[5]);   // %
+            objectifs[annee]['Huile'][mois - 1] = num(r[1]);
+            objectifs[annee]['TauxFruits'][mois - 1] = num(r[6]);
+            objectifs[annee]['TauxExtraction'][mois - 1] = num(r[5]);
             parsed++;
         }
-        console.log(`  → production : ${parsed} mois parsés`);
+        console.log(`  → production 2026 : ${parsed} mois parsés`);
     }
 
-    // ── 2. Ventes ───────────────────────────────────────────────────────────
-    // VolumeVentes (L) + PrixMoyenVente (CDF/L) = CA / Volume × taux_mois
+    // ── 2. Ventes 2026 (filtrer annee === 2026) ───────────────────────────────
     {
         const csv = await fetchCSV('objectifs-vente-2026.csv');
         const rows = parseCSV(csv);
@@ -205,13 +256,14 @@ export async function loadObjectifs(db) {
             const [anneeStr, moisStr] = iso.split('-');
             const annee = Number(anneeStr);
             const mois = Number(moisStr);
+            if (annee !== 2026) continue;   // ← n'importe que 2026
 
             if (!objectifs[annee]) objectifs[annee] = {};
             const initDom = (d) => { if (!objectifs[annee][d]) objectifs[annee][d] = Array(12).fill(0); };
             initDom('VolumeVentes'); initDom('PrixMoyenVente');
 
             const volume = num(r[1]);
-            const ca = num(r[2]);   // USD
+            const ca = num(r[2]);
 
             objectifs[annee]['VolumeVentes'][mois - 1] = volume;
 
@@ -224,10 +276,59 @@ export async function loadObjectifs(db) {
             }
             parsed++;
         }
-        console.log(`  → ventes : ${parsed} mois parsés (${skippedCA} sans CA → PrixMoyenVente=0)`);
+        console.log(`  → ventes 2026 : ${parsed} mois parsés (${skippedCA} sans CA → PrixMoyenVente=0)`);
     }
 
-    // ── 3. Insertion en base ────────────────────────────────────────────────
+    // ── 3. Objectifs 2025 (fichier hybride) ───────────────────────────────────
+    {
+        try {
+            const csv = await fetchCSV('objectifs-2025.csv');
+            const rows = parseCSV(csv);
+            let parsed = 0;
+            for (let i = 1; i < rows.length; i++) {
+                const r = rows[i];
+                if (!r || !r[0]) continue;
+                const serial = parseInt(r[0], 10);
+                if (isNaN(serial) || serial < 45000) continue;
+                const iso = serialToIso(serial);
+                if (!iso) continue;
+                const [anneeStr, moisStr] = iso.split('-');
+                const annee = Number(anneeStr);
+                const mois = Number(moisStr);
+                if (annee !== 2025) continue;
+
+                if (!objectifs[annee]) objectifs[annee] = {};
+                const initDom = (d) => { if (!objectifs[annee][d]) objectifs[annee][d] = Array(12).fill(0); };
+                initDom('VolumeVentes'); initDom('PrixMoyenVente'); initDom('Huile'); initDom('TauxFruits'); initDom('TauxExtraction');
+
+                // Colonnes : 0=Mois, 1=VolumeVentes (L), 2=CA (USD), 3=TauxFruits (fraction), 4=TauxExtraction régime (ignoré), 5=TauxExtraction fruit (fraction), 6=Volume produit (L)
+                const volume = num(r[1]);
+                const ca = num(r[2]);
+                const tauxFruits = num(r[3]) * 100;
+                const tauxExtraction = num(r[5]) * 100;
+                const huile = num(r[6]);
+
+                objectifs[annee]['VolumeVentes'][mois - 1] = volume;
+                objectifs[annee]['TauxFruits'][mois - 1] = tauxFruits;
+                objectifs[annee]['TauxExtraction'][mois - 1] = tauxExtraction;
+                objectifs[annee]['Huile'][mois - 1] = huile;
+
+                if (ca > 0 && volume > 0) {
+                    const prixUsd = ca / volume;
+                    const taux = await getTauxMois(annee, mois);
+                    objectifs[annee]['PrixMoyenVente'][mois - 1] = prixUsd * taux;
+                } else {
+                    objectifs[annee]['PrixMoyenVente'][mois - 1] = 0;
+                }
+                parsed++;
+            }
+            console.log(`  → objectifs 2025 : ${parsed} mois parsés`);
+        } catch (e) {
+            console.warn('  → objectifs-2025.csv introuvable ou erreur', e);
+        }
+    }
+
+    // ── 4. Insertion en base ──────────────────────────────────────────────────
     await db.objectifs_mensuels.clear();
 
     let count = 0;
@@ -247,4 +348,3 @@ export async function loadObjectifs(db) {
     console.log(`  → ${count} entrées objectifs_mensuels (années : ${Object.keys(objectifs).sort().join(', ')})`);
     console.log('✅ loadObjectifs terminé');
 }
-

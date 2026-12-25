@@ -65,6 +65,7 @@
                   <th>Sous-budget</th>
                   <th>Caisse (si retrait/dépôt)</th>
                   <th>Statut</th>
+                  <th>Rapprochement</th>
                 </tr>
               </thead>
               <tbody>
@@ -98,9 +99,23 @@
                   <td>
                     <span class="badge" :class="mvt.statut === 'valide' ? 'bg-success' : 'bg-secondary'">{{ mvt.statut }}</span>
                   </td>
+                  <td>
+                    <template v-if="mvt.estTransfertInterne">
+                      <span v-if="mvt.pairedCaisseMvtId" class="badge bg-success">🔗 Apparié</span>
+                      <template v-else>
+                        <span v-if="(rapprochementInfos[mvt.id]?.candidatesCount || 0) > 1" class="badge bg-warning text-dark">⚠ Ambigu</span>
+                        <span v-else-if="(rapprochementInfos[mvt.id]?.candidatesCount || 0) === 0" class="badge bg-danger">❌ Non apparié</span>
+                        <span v-else class="badge bg-info">Candidat unique</span>
+                        <button class="btn btn-sm btn-outline-primary ms-1" @click="ouvrirModalAppariement(mvt)" title="Apparier manuellement">
+                          <i class="bi bi-link-45deg"></i>
+                        </button>
+                      </template>
+                    </template>
+                    <span v-else class="text-muted">—</span>
+                  </td>
                 </tr>
                 <tr v-if="ecrituresBancairesFiltrees.length === 0">
-                  <td colspan="7" class="text-center py-3 text-muted">Aucune écriture trouvée.</td>
+                  <td colspan="8" class="text-center py-3 text-muted">Aucune écriture trouvée.</td>
                 </tr>
               </tbody>
             </table>
@@ -335,6 +350,48 @@
         </div>
       </div>
     </div>
+        <!-- Modal appariement manuel -->
+    <div v-if="showPairingModal" class="modal" style="display: block; background: rgba(0,0,0,0.5);">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Apparier le mouvement bancaire</h5>
+            <button type="button" class="btn-close" @click="showPairingModal = false"></button>
+          </div>
+          <div class="modal-body">
+            <p v-if="pairingMvt">
+              <strong>{{ formatDate(pairingMvt.date_operation) }}</strong> — {{ pairingMvt.libelle }} —
+              {{ formatMontant(pairingMvt.montant, pairingMvt.devise) }} {{ pairingMvt.devise }}
+            </p>
+            <table class="table table-sm" v-if="pairingCandidates.length">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Sous-caisse</th>
+                  <th class="text-end">Montant</th>
+                  <th class="text-end">Devise</th>
+                  <th>Semaine</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="c in pairingCandidates" :key="c.id">
+                  <td>{{ formatDate(c.date) }}</td>
+                  <td>{{ c.sousCaisseId }}</td>
+                  <td class="text-end">{{ formatMontant(c.montant, c.devise) }}</td>
+                  <td class="text-end">{{ c.devise }}</td>
+                  <td>{{ c.semaineId }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-success" @click="confirmerAppariement(c)">Apparier</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div v-else class="alert alert-warning">Aucun mouvement caisse candidat trouvé.</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -378,6 +435,10 @@ export default {
       filtrePosteId: '',
       filtreStatut: '',
       aDesModifications: false,
+      rapprochementInfos: {},
+      showPairingModal: false,
+      pairingMvt: null,
+      pairingCandidates: [],
     };
   },
   computed: {
@@ -673,6 +734,88 @@ export default {
       if (!this.compteActifId) return;
       this.ecrituresBancaires = await db.mouvements_bancaires.where('compte_id').equals(this.compteActifId).toArray();
       this.aDesModifications = false;
+      await this.chargerInfosRapprochement();
+    },
+    async chargerInfosRapprochement() {
+      const infos = {};
+      const normDev = (d) => {
+        const s = String(d || '').trim().toUpperCase();
+        if (s === 'FC' || s === 'CDF') return 'CDF';
+        if (s === 'US$' || s === 'USD' || s === 'US') return 'USD';
+        return s;
+      };
+      const caisseMvts = await db.mouvementsCaisse
+        .filter(m =>
+          m.estTransfertInterne === true &&
+          (m.status === 'validé' || m.status === 'valide') &&
+          !m.annule &&
+          !m.remplaceParCorrection &&
+          !m.pairedBanqueMvtId
+        )
+        .toArray();
+      for (const bank of this.ecrituresBancaires) {
+        if (!bank.estTransfertInterne) continue;
+        if (bank.pairedCaisseMvtId) { infos[bank.id] = { paired: true }; continue; }
+        const dev = normDev(bank.devise);
+        const bankTime = new Date(bank.date_operation).getTime();
+        const bankIsCredit = (bank.type === 'credit' || bank.type === 'entree');
+        const expectedType = bankIsCredit ? 'sortie' : 'entree';
+        const count = caisseMvts.filter(c => {
+          if (c.pairedBanqueMvtId) return false;
+          if (normDev(c.devise) !== dev) return false;
+          if (c.type !== expectedType) return false;
+          if (Math.abs((Number(c.montant) || 0) - (Number(bank.montant) || 0)) > 0.01) return false;
+          const t = new Date(c.date).getTime();
+          return Math.abs(t - bankTime) <= 3 * 86400000;
+        }).length;
+        infos[bank.id] = { paired: false, candidatesCount: count };
+      }
+      this.rapprochementInfos = infos;
+    },
+    async ouvrirModalAppariement(mvt) {
+      this.pairingMvt = mvt;
+      const normDev = (d) => {
+        const s = String(d || '').trim().toUpperCase();
+        if (s === 'FC' || s === 'CDF') return 'CDF';
+        if (s === 'US$' || s === 'USD' || s === 'US') return 'USD';
+        return s;
+      };
+      const dev = normDev(mvt.devise);
+      const bankTime = new Date(mvt.date_operation).getTime();
+      const bankIsCredit = (mvt.type === 'credit' || mvt.type === 'entree');
+      const expectedType = bankIsCredit ? 'sortie' : 'entree';
+      const allCaisse = await db.mouvementsCaisse
+        .filter(m =>
+          m.estTransfertInterne === true &&
+          (m.status === 'validé' || m.status === 'valide') &&
+          !m.annule &&
+          !m.remplaceParCorrection
+        )
+        .toArray();
+      this.pairingCandidates = allCaisse.filter(c => {
+        if (c.pairedBanqueMvtId) return false;
+        if (normDev(c.devise) !== dev) return false;
+        if (c.type !== expectedType) return false;
+        if (Math.abs((Number(c.montant) || 0) - (Number(mvt.montant) || 0)) > 0.01) return false;
+        const t = new Date(c.date).getTime();
+        return Math.abs(t - bankTime) <= 3 * 86400000;
+      });
+      this.showPairingModal = true;
+    },
+    async confirmerAppariement(caisseMvt) {
+      const nowIso = new Date().toISOString();
+      await db.mouvements_bancaires.update(this.pairingMvt.id, {
+        pairedCaisseMvtId: caisseMvt.id,
+        pairedAt: nowIso,
+      });
+      await db.mouvementsCaisse.update(caisseMvt.id, {
+        pairedBanqueMvtId: this.pairingMvt.id,
+        pairedAt: nowIso,
+      });
+      this.showPairingModal = false;
+      this.pairingMvt = null;
+      this.pairingCandidates = [];
+      await this.chargerToutesLesEcritures();
     },
     postesFiltresParType(typeMvt) {
       const typeRequis = typeMvt === 'credit' ? 'entree' : 'sortie';

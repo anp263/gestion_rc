@@ -445,5 +445,49 @@
     "date_modification": "2026-12-22T16:11:25.350862",
     "id": "poste-vente-huile",
     "updatedAt": "2026-12-22T16:11:25.350862"
+  },
+  {
+    "nom": "Salaire - Achat",
+    "type": "sortie",
+    "lieFacture": false,
+    "estRetraitBancaire": false,
+    "actif": true,
+    "systeme": true,
+    "id": "4d1b0e90-a51c-41cb-a7e6-d4a71b318144",
+    "dateCreation": "2026-12-25T12:53:05.833Z",
+    "updatedAt": "2026-12-25T12:53:05.833Z"
+  },
+  {
+    "nom": "Salaire - Production",
+    "type": "sortie",
+    "lieFacture": false,
+    "estRetraitBancaire": false,
+    "actif": true,
+    "systeme": true,
+    "id": "f7c24806-991b-4d8d-acd1-584cdcdbad43",
+    "dateCreation": "2026-12-25T12:53:05.860Z",
+    "updatedAt": "2026-12-25T12:53:05.860Z"
+  },
+  {
+    "nom": "Salaire - Vente",
+    "type": "sortie",
+    "lieFacture": false,
+    "estRetraitBancaire": false,
+    "actif": true,
+    "systeme": true,
+    "id": "9d0bc62d-2f68-44d1-94b4-7800da156ddf",
+    "dateCreation": "2026-12-25T12:53:05.877Z",
+    "updatedAt": "2026-12-25T12:53:05.877Z"
+  },
+  {
+    "nom": "Salaire - Admin",
+    "type": "sortie",
+    "lieFacture": false,
+    "estRetraitBancaire": false,
+    "actif": true,
+    "systeme": true,
+    "id": "0ac524ca-51a1-49af-a896-f6a78594f682",
+    "dateCreation": "2026-12-25T12:53:05.895Z",
+    "updatedAt": "2026-12-25T12:53:05.895Z"
   }
 ]

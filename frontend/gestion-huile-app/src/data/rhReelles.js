@@ -48,7 +48,7 @@ function parseCSV(text) {
     return rows;
 }
 
-function trId(nomComplet) { return `tr-${slug(nomComplet)}`; }
+function trIdFromUsuel(usuel) { return `tr-${slug(usuel)}`; }
 
 // ═══════════════════════════════════════════════════════════════════
 // TRAVAILLEURS
@@ -67,6 +67,9 @@ const _rawPostes = {
     "Superviseur": 'poste-superviseur',
     "Commerciale": 'poste-commerciale',
     "Assistant logistique": 'poste-assist-logistique',
+    "Responsable vente huile Kinshasa": 'poste-resp-vente',
+    "responsable comptable": 'poste-comptable',
+    "Mécanicien": 'poste-mecanicien',
 };
 for (const [k, v] of Object.entries(_rawPostes)) POSTE_MAP[norm(k)] = v;
 
@@ -82,6 +85,9 @@ const DEPARTEMENT_PAR_POSTE = {
     'poste-superviseur': 'Production',
     'poste-commerciale': 'Vente',
     'poste-assist-logistique': 'Vente',
+    'poste-comptable': 'Admin',
+    'poste-mecanicien': 'Production',
+    'poste-resp-vente': 'Vente',
 };
 
 function parseNomComplet(str) {
@@ -96,60 +102,150 @@ function parseSalaire(s1, s2) {
     return v2 > 0 ? v2 : (v1 > 0 ? v1 : 0);
 }
 
-function parseTravailleurs(raw) {
+function parseTravailleurs(raw, annee) {
     const rows = parseCSV(raw);
+    if (rows.length < 2) return [];
+    let headerRowIdx = 0;
+    for (let i = 0; i < Math.min(rows.length, 5); i++) {
+        const joined = (rows[i] || []).join(' ').toLowerCase();
+        if (joined.includes('nom usuel') || joined.includes('poste')) {
+            headerRowIdx = i;
+            break;
+        }
+    }
+    const header = rows[headerRowIdx] || [];
+    const idx = {};
+    header.forEach((h, i) => {
+        const hn = norm(h);
+        if (hn === 'nom usuel') idx.nomUsuel = i;
+        else if (hn.includes('nom') && hn.includes('postnom')) idx.nomComplet = i;
+        else if (hn === 'poste') idx.poste = i;
+        else if (hn === 'salaire net s1') idx.salaireS1 = i;
+        else if (hn === 'salaire net s2') idx.salaireS2 = i;
+        else if (hn.includes('date de naissance')) idx.dateNaissance = i;
+        else if (hn.includes('date de début')) idx.dateDebut = i;
+        else if (hn.includes('nb de personne')) idx.nbPersonnes = i;
+    });
+    if (idx.nomUsuel === undefined) idx.nomUsuel = 1;
+    if (idx.nomComplet === undefined) idx.nomComplet = 0;
+    if (idx.poste === undefined) idx.poste = 5;
+    if (idx.salaireS1 === undefined) idx.salaireS1 = 6;
+    if (idx.salaireS2 === undefined) idx.salaireS2 = 7;
+    if (idx.dateNaissance === undefined) idx.dateNaissance = 2;
+    if (idx.dateDebut === undefined) idx.dateDebut = 4;
+    if (idx.nbPersonnes === undefined) idx.nbPersonnes = 8;
+
     const travailleurs = [];
-    for (let i = 3; i < rows.length; i++) {
+    for (let i = headerRowIdx + 1; i < rows.length; i++) {
         const r = rows[i];
-        if (!r || r.length < 21) continue;
-        const nomComplet = (r[0] || '').trim();
-        if (!nomComplet) continue;
-        const posteRaw = (r[11] || '').trim();
+        if (!r || r.length < 2) continue;
+        const nomComplet = (r[idx.nomComplet] || '').trim();
+        const nomUsuel = (r[idx.nomUsuel] || '').trim();
+        if (!nomComplet && !nomUsuel) continue;
+        if (norm(nomComplet).startsWith('nom') || norm(nomUsuel).startsWith('nom')) continue;
+        const usuel = nomUsuel || nomComplet;
+        const posteRaw = (r[idx.poste] || '').trim();
         const posteId = POSTE_MAP[norm(posteRaw)] || null;
         const departement = posteId ? DEPARTEMENT_PAR_POSTE[posteId] : null;
-        const { nom, postnom, prenom } = parseNomComplet(nomComplet);
-        const salaire = parseSalaire(r[19], r[20]);
+        const { nom, postnom, prenom } = parseNomComplet(nomComplet || usuel);
+        const salaire = parseSalaire(r[idx.salaireS1], r[idx.salaireS2]);
         travailleurs.push({
-            id: trId(nomComplet),
+            id: trIdFromUsuel(usuel),
+            nom_usuel: usuel,
             nom, postnom, prenom,
-            date_naissance: serialToIso(r[2]),
-            date_debut: serialToIso(r[6]),
+            date_naissance: serialToIso(r[idx.dateNaissance]),
+            date_debut: serialToIso(r[idx.dateDebut]),
             departement,
             poste_travail_id: posteId,
             salaire_actuel: salaire,
             devise_salaire: 'CDF',
             actif: true,
-            nb_personnes_charge: num(r[21]),
+            nb_personnes_charge: num(r[idx.nbPersonnes]),
             salaire_net_total: salaire,
             salaire_brut_calcule: null,
             soumis_ipr: true,
             soumis_cnss: true,
+            _annee: annee,
         });
     }
     return travailleurs;
 }
 
 export async function loadTravailleurs(db) {
-    console.log('📥 loadTravailleurs — fetch travailleurs-2026.csv');
-    const csv = await fetchCSV('travailleurs-2026.csv');
-    const travailleurs = parseTravailleurs(csv);
-    console.log(`  → ${travailleurs.length} travailleurs parsés`);
+    console.log('📥 loadTravailleurs — fetch 2025 + 2026');
+    const [csv2025, csv2026] = await Promise.all([
+        fetchCSV('travailleurs-2025.csv').catch(() => ''),
+        fetchCSV('travailleurs-2026.csv').catch(() => ''),
+    ]);
+    const list2025 = parseTravailleurs(csv2025, 2025);
+    const list2026 = parseTravailleurs(csv2026, 2026);
+    console.log(`  → 2025: ${list2025.length}, 2026: ${list2026.length}`);
+
+    const map = new Map();
+    for (const t of list2025) {
+        map.set(t.id, { ...t, actif: false });
+    }
+    for (const t of list2026) {
+        const existing = map.get(t.id);
+        if (existing) {
+            map.set(t.id, { ...t, actif: true });
+        } else {
+            map.set(t.id, { ...t, actif: true });
+        }
+    }
+
+    const travailleurs = Array.from(map.values()).map(t => {
+        delete t._annee;
+        return t;
+    });
+
     const unmapped = travailleurs.filter(t => !t.poste_travail_id);
     if (unmapped.length > 0) {
-        console.warn(`  ⚠️  ${unmapped.length} poste(s) non mappé(s) :`, unmapped.map(t => `${t.nom} ${t.prenom}`));
+        console.warn(`  ⚠️  ${unmapped.length} poste(s) non mappé(s) :`, unmapped.map(t => `${t.nom_usuel}`));
     }
+
     await db.travailleurs.bulkAdd(travailleurs);
 
-    const userLinks = {
-        'user-riguene': trId('Nlandu Ndonzau Reagan'),
-        'user-gloriane': trId('Topaka Kikaka Gloriane'),
-        'user-glodie': trId('Tshibanda Mbuyi Glodie'),
-        'user-arlette': trId('Diakiese Diatondilua Arlette'),
-    };
+    const salairesHist = [];
+    for (const t of list2025) {
+        salairesHist.push({
+            id: `salhis-${t.id}-2025`,
+            travailleur_id: t.id,
+            date_effet: '2025-01-01',
+            montant: t.salaire_net_total,
+        });
+    }
+    for (const t of list2026) {
+        salairesHist.push({
+            id: `salhis-${t.id}-2026`,
+            travailleur_id: t.id,
+            date_effet: '2026-01-01',
+            montant: t.salaire_net_total,
+        });
+    }
+    if (salairesHist.length > 0) await db.salaires_historique.bulkAdd(salairesHist);
+    console.log(`  → ${salairesHist.length} entrées salaires_historique`);
+
+    const userLinks = [
+        { userId: 'user-riguene', variants: ['Riguène', 'Riguene'] },
+        { userId: 'user-gloriane', variants: ['Glorianne', 'Gloriane'] },
+        { userId: 'user-glodie', variants: ['Glodie'] },
+        { userId: 'user-arlette', variants: ['Arlette'] },
+    ];
     let linksDone = 0;
-    for (const [userId, tId] of Object.entries(userLinks)) {
-        const user = await db.utilisateurs.get(userId);
-        if (user) { await db.utilisateurs.update(userId, { travailleur_id: tId }); linksDone++; }
+    for (const link of userLinks) {
+        let tId = null;
+        for (const v of link.variants) {
+            const found = travailleurs.find(t => norm(t.nom_usuel) === norm(v));
+            if (found) { tId = found.id; break; }
+        }
+        if (tId) {
+            const user = await db.utilisateurs.get(link.userId);
+            if (user) {
+                await db.utilisateurs.update(link.userId, { travailleur_id: tId });
+                linksDone++;
+            }
+        }
     }
     console.log(`  → ${linksDone} utilisateur(s) lié(s)`);
     console.log('✅ loadTravailleurs terminé');
@@ -158,7 +254,7 @@ export async function loadTravailleurs(db) {
 // ═══════════════════════════════════════════════════════════════════
 // AVANCES MENSUELLES — 3 headers (rows[2]=serials), data à rows[3]
 // ═══════════════════════════════════════════════════════════════════
-function parseAvanceMensuel(raw, anneeCible = 2026) {
+function parseAvanceMensuel(raw, anneeCible) {
     const rows = parseCSV(raw);
     if (rows.length < 4) return [];
     const serialHeader = rows[2].slice(2);
@@ -172,8 +268,8 @@ function parseAvanceMensuel(raw, anneeCible = 2026) {
     for (let i = 3; i < rows.length; i++) {
         const r = rows[i];
         if (!r || r.length < 2) continue;
-        const nomComplet = (r[1] || '').trim();
-        if (!nomComplet || nomComplet === 'Nom') continue;
+        const nomUsuel = (r[0] || '').trim();
+        if (!nomUsuel || norm(nomUsuel) === 'nom usuel') continue;
         const totals = {};
         const details = {};
         for (const meta of weekMeta) {
@@ -187,8 +283,8 @@ function parseAvanceMensuel(raw, anneeCible = 2026) {
         }
         for (const [monthKey, montant] of Object.entries(totals)) {
             results.push({
-                id: `av-mens-${slug(nomComplet)}-${monthKey}`,
-                travailleur_id: trId(nomComplet),
+                id: `av-mens-${slug(nomUsuel)}-${monthKey}`,
+                travailleur_id: trIdFromUsuel(nomUsuel),
                 type: 'mois',
                 mois_concerne: monthKey,
                 montant,
@@ -206,7 +302,7 @@ function parseAvanceMensuel(raw, anneeCible = 2026) {
 // AVANCES ANNUELLES — 2 headers (rows[1]=serials), data à rows[2]
 // col 2-13 = emprunts ; col 14-25 = rembs ; FIFO
 // ═══════════════════════════════════════════════════════════════════
-function parseAvanceAnnuel(raw, anneeCible = 2026) {
+function parseAvanceAnnuel(raw, anneeCible) {
     const rows = parseCSV(raw);
     if (rows.length < 3) return { avances: [], rembs: [] };
     const serialHeader = rows[1].slice(2);
@@ -220,8 +316,8 @@ function parseAvanceAnnuel(raw, anneeCible = 2026) {
     for (let i = 2; i < rows.length; i++) {
         const r = rows[i];
         if (!r || r.length < 26) continue;
-        const nomComplet = (r[1] || '').trim();
-        if (!nomComplet || nomComplet === 'Nom') continue;
+        const nomUsuel = (r[0] || '').trim();
+        if (!nomUsuel || norm(nomUsuel) === 'nom usuel') continue;
         const emprunts = monthMeta.map(m => num(r[2 + m.j]));
         const rembsM = monthMeta.map(m => num(r[14 + m.j]));
 
@@ -232,7 +328,7 @@ function parseAvanceAnnuel(raw, anneeCible = 2026) {
             if (year !== anneeCible) continue;
             if (emprunts[m] > 0) {
                 outstanding.push({
-                    id: `av-ann-${slug(nomComplet)}-${year}-${String(month).padStart(2, '0')}`,
+                    id: `av-ann-${slug(nomUsuel)}-${year}-${String(month).padStart(2, '0')}`,
                     emprunt: emprunts[m], remaining: emprunts[m],
                     year, month, rembs: [],
                 });
@@ -257,7 +353,7 @@ function parseAvanceAnnuel(raw, anneeCible = 2026) {
         for (const av of workerAvances) {
             avances.push({
                 id: av.id,
-                travailleur_id: trId(nomComplet),
+                travailleur_id: trIdFromUsuel(nomUsuel),
                 type: 'annee',
                 mois_concerne: null,
                 montant: av.emprunt,
@@ -280,19 +376,32 @@ function parseAvanceAnnuel(raw, anneeCible = 2026) {
 
 export async function loadAvances(db) {
     console.log('📥 loadAvances');
-    const [csvMens, csvAnn] = await Promise.all([
-        fetchCSV('avance-mensuel-2026.csv'),
-        fetchCSV('avance-annuel-2026.csv'),
-    ]);
-    const avancesMens = parseAvanceMensuel(csvMens, 2026);
-    const { avances: avancesAnn, rembs: rembsAnn } = parseAvanceAnnuel(csvAnn, 2026);
-    console.log(`  → avances mensuelles : ${avancesMens.length}`);
-    console.log(`  → avances annuelles  : ${avancesAnn.length}, rembs : ${rembsAnn.length}`);
-    const totE = avancesAnn.reduce((s, a) => s + a.montant, 0);
-    const totR = rembsAnn.reduce((s, r) => s + r.montant_rembourse, 0);
-    console.log(`  → annuel emprunts ${totE.toLocaleString('fr-FR')} / rembs ${totR.toLocaleString('fr-FR')} ${totE === totR ? '✓' : '⚠️ ÉCART'}`);
-    await db.avances.bulkAdd([...avancesMens, ...avancesAnn]);
-    await db.remboursements_avances.bulkAdd(rembsAnn);
+    const years = [2025, 2026];
+    let allAvancesMens = [];
+    let allAvancesAnn = [];
+    let allRembsAnn = [];
+    for (const year of years) {
+        const [csvMens, csvAnn] = await Promise.all([
+            fetchCSV(`avance-mensuel-${year}.csv`).catch(() => ''),
+            fetchCSV(`avance-annuel-${year}.csv`).catch(() => ''),
+        ]);
+        if (csvMens) {
+            const avancesMens = parseAvanceMensuel(csvMens, year);
+            allAvancesMens = allAvancesMens.concat(avancesMens);
+        }
+        if (csvAnn) {
+            const { avances: avancesAnn, rembs: rembsAnn } = parseAvanceAnnuel(csvAnn, year);
+            allAvancesAnn = allAvancesAnn.concat(avancesAnn);
+            allRembsAnn = allRembsAnn.concat(rembsAnn);
+        }
+    }
+    console.log(`  → avances mensuelles : ${allAvancesMens.length}`);
+    console.log(`  → avances annuelles  : ${allAvancesAnn.length}, rembs : ${allRembsAnn.length}`);
+    const totE = allAvancesAnn.reduce((s, a) => s + a.montant, 0);
+    const totR = allRembsAnn.reduce((s, r) => s + r.montant_rembourse, 0);
+    console.log(`  → annuel emprunts ${totE.toLocaleString('fr-FR')} / rembs ${totR.toLocaleString('fr-FR')} ${Math.abs(totE - totR) < 1 ? '✓' : '⚠️ ÉCART'}`);
+    await db.avances.bulkAdd([...allAvancesMens, ...allAvancesAnn]);
+    await db.remboursements_avances.bulkAdd(allRembsAnn);
     console.log('✅ loadAvances terminé');
 }
 
@@ -313,15 +422,15 @@ function parsePrimes(raw) {
     for (let i = 2; i < rows.length; i++) {
         const r = rows[i];
         if (!r || r.length < 2) continue;
-        const nomComplet = (r[1] || '').trim();
-        if (!nomComplet || nomComplet === 'Nom') continue;
+        const nomUsuel = (r[0] || '').trim();
+        if (!nomUsuel || norm(nomUsuel) === 'nom usuel') continue;
         for (const meta of monthMeta) {
             const montant = num(r[2 + meta.j]);
             if (montant <= 0) continue;
             const isLastMonth = meta.month === 12;
             results.push({
-                id: `prime-${slug(nomComplet)}-${meta.year}-${String(meta.month).padStart(2, '0')}`,
-                travailleur_id: trId(nomComplet),
+                id: `prime-${slug(nomUsuel)}-${meta.year}-${String(meta.month).padStart(2, '0')}`,
+                travailleur_id: trIdFromUsuel(nomUsuel),
                 annee: meta.year,
                 mois: meta.month,
                 montant,
@@ -335,42 +444,48 @@ function parsePrimes(raw) {
 
 export async function loadPrimes(db) {
     console.log('📥 loadPrimes');
-    const csv = await fetchCSV('prime-2026.csv');
-    const primes = parsePrimes(csv);
+    const years = [2025, 2026];
+    let allPrimes = [];
+    for (const year of years) {
+        try {
+            const csv = await fetchCSV(`prime-${year}.csv`);
+            const primes = parsePrimes(csv);
+            allPrimes = allPrimes.concat(primes);
+        } catch (e) { /* absent */ }
+    }
     const travailleurs = await db.travailleurs.toArray();
     const trById = new Map(travailleurs.map(t => [t.id, t]));
-    for (const p of primes) {
+    for (const p of allPrimes) {
         if (p.libelle === 'Prime 13ème mois') {
             const t = trById.get(p.travailleur_id);
             const salaire = t?.salaire_net_total || 0;
             if (salaire > 0 && Math.abs(p.montant - salaire) < 100) p.montant = salaire;
         }
     }
-    await db.primes.bulkAdd(primes);
-    console.log(`  → ${primes.length} primes (dont ${primes.filter(p => p.libelle === 'Prime 13ème mois').length} 13ème mois)`);
+    await db.primes.bulkAdd(allPrimes);
+    console.log(`  → ${allPrimes.length} primes (dont ${allPrimes.filter(p => p.libelle === 'Prime 13ème mois').length} 13ème mois)`);
     console.log('✅ loadPrimes terminé');
 }
 
 // ═══════════════════════════════════════════════════════════════════
 // PRÉSENCE — 3 headers, 4 colonnes / mois (maladie, congé, suspension, control)
 // ═══════════════════════════════════════════════════════════════════
-function parsePresence(raw, anneeCible = 2026) {
+function parsePresence(raw, anneeCible) {
     const rows = parseCSV(raw);
     if (rows.length < 3) return [];
     const headerRow = rows[0];
     const monthMeta = [];
-    // 3 colonnes par mois à partir de col 2 (serial → maladie, +1 → congé, +2 → suspension)
     for (let j = 2; j < headerRow.length; j += 3) {
         const iso = serialToIso(headerRow[j]);
         if (!iso) continue;
         monthMeta.push({ colIdx: j, year: +iso.slice(0, 4), month: +iso.slice(5, 7) });
     }
     const results = [];
-    for (let i = 2; i < rows.length; i++) {           // ⚠️ i=2 (2 lignes header)
+    for (let i = 2; i < rows.length; i++) {
         const r = rows[i];
         if (!r || r.length < 3) continue;
-        const nomComplet = (r[1] || '').trim();        // ⚠️ col 1 = nom complet
-        if (!nomComplet || nomComplet === 'Nom') continue;
+        const nomUsuel = (r[0] || '').trim();
+        if (!nomUsuel || norm(nomUsuel) === 'nom usuel') continue;
         for (const meta of monthMeta) {
             if (meta.year !== anneeCible) continue;
             const maladie = num(r[meta.colIdx] ?? '');
@@ -378,8 +493,8 @@ function parsePresence(raw, anneeCible = 2026) {
             const suspension = num(r[meta.colIdx + 2] ?? '');
             if (maladie > 0 || conge > 0 || suspension > 0) {
                 results.push({
-                    id: `pres-${slug(nomComplet)}-${anneeCible}-${String(meta.month).padStart(2, '0')}`,
-                    travailleur_id: trId(nomComplet),
+                    id: `pres-${slug(nomUsuel)}-${anneeCible}-${String(meta.month).padStart(2, '0')}`,
+                    travailleur_id: trIdFromUsuel(nomUsuel),
                     annee: anneeCible,
                     mois: meta.month,
                     jours_maladie: maladie,
@@ -395,10 +510,17 @@ function parsePresence(raw, anneeCible = 2026) {
 
 export async function loadPresence(db) {
     console.log('📥 loadPresence');
-    const csv = await fetchCSV('presence-2026.csv');
-    const lignes = parsePresence(csv, 2026);
-    console.log(`  → ${lignes.length} lignes de présence`);
-    await db.presence_suspension.bulkAdd(lignes);
+    const years = [2025, 2026];
+    let allLignes = [];
+    for (const year of years) {
+        try {
+            const csv = await fetchCSV(`presence-${year}.csv`);
+            const lignes = parsePresence(csv, year);
+            allLignes = allLignes.concat(lignes);
+        } catch (e) { /* absent */ }
+    }
+    console.log(`  → ${allLignes.length} lignes de présence`);
+    await db.presence_suspension.bulkAdd(allLignes);
     console.log('✅ loadPresence terminé');
 }
 

@@ -159,6 +159,36 @@ db.version(10).stores({
     sous_caisses: 'id, caisseId, nom, devise, solde_initial, typePaiement, actif, sousBudgetId'
 });
 
+// ==================== v11 : Colonnes de synchronisation sur sous_budgets ====================
+// Ajoute les colonnes nécessaires à la synchronisation :
+//   - rev         : numéro de révision serveur (0 = jamais poussé)
+//   - updated_at  : horodatage de la dernière modif (info / tri)
+//   - deleted_at  : suppression logique (tombstone pour propager les suppressions)
+//   - _dirty      : 1 = modification locale à pousser, 0 = synchronisé
+db.version(11).stores({
+    sous_budgets: 'id, nom, actif, ordre, rev, updated_at, deleted_at'
+}).upgrade(tx => {
+    return tx.table('sous_budgets').toCollection().modify(record => {
+        if (record.rev === undefined) record.rev = 0;
+        if (record.updated_at === undefined) record.updated_at = new Date().toISOString();
+        if (record.deleted_at === undefined) record.deleted_at = null;
+        if (record._dirty === undefined) record._dirty = 1;
+    });
+});
+
+// ─── Hooks : marquer automatiquement les écritures locales comme "à synchroniser" ───
+// Ces hooks s'attachent APRÈS la déclaration des versions.
+// Ils ne se déclenchent PAS lors des écritures de synchronisation (qui passent _dirty: 0).
+db.sous_budgets.hook('creating', function (primKey, obj) {
+    if (obj._dirty === undefined) obj._dirty = 1;
+    if (obj.rev === undefined) obj.rev = 0;
+    if (obj.deleted_at === undefined) obj.deleted_at = null;
+});
+
+db.sous_budgets.hook('updating', function (mods) {
+    if (mods._dirty === undefined) return { _dirty: 1 };
+});
+
 // ==================== POPULATE : Données initiales ====================
 db.on('populate', async () => {
     console.log("Première ouverture de la base v4 – initialisation");

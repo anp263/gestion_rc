@@ -69,6 +69,9 @@ export const POSTES_TRAVAIL = [
     { id: 'poste-superviseur', nom: 'Superviseur' },
     { id: 'poste-commerciale', nom: 'Commerciale' },
     { id: 'poste-assist-logistique', nom: 'Assistant logistique' },
+    { id: 'poste-comptable', nom: 'Responsable comptable' },
+    { id: 'poste-mecanicien', nom: 'Mécanicien' },
+    { id: 'poste-resp-vente', nom: 'Responsable vente huile Kinshasa' },
 ];
 
 // ══════════ VILLES ══════════
@@ -92,13 +95,37 @@ export const CAISSES = [
 
 export const SOUS_CAISSES = [
     // Kinshasa (4 sous-caisses)
-    { id: 'sc-kinshasa-fc', caisseId: 'caisse-kinshasa', nom: 'FC', devise: 'CDF', solde_initial: 735800, typePaiement: 'especes', actif: true },
-    { id: 'sc-kinshasa-usd', caisseId: 'caisse-kinshasa', nom: 'US$', devise: 'USD', solde_initial: 174, typePaiement: 'especes', actif: true },
-    { id: 'sc-kinshasa-mpesa-fc', caisseId: 'caisse-kinshasa', nom: 'Mpesa FC', devise: 'CDF', solde_initial: 0, typePaiement: 'mobile', actif: true },
-    { id: 'sc-kinshasa-mpesa-usd', caisseId: 'caisse-kinshasa', nom: 'Mpesa US$', devise: 'USD', solde_initial: 77, typePaiement: 'mobile', actif: true },
+    {
+        id: 'sc-kinshasa-fc', caisseId: 'caisse-kinshasa', nom: 'FC', devise: 'CDF',
+        solde_initial: 735800, soldes_initiaux: { 2025: 426500, 2026: 735800 },
+        typePaiement: 'especes', actif: true
+    },
+    {
+        id: 'sc-kinshasa-usd', caisseId: 'caisse-kinshasa', nom: 'US$', devise: 'USD',
+        solde_initial: 174, soldes_initiaux: { 2025: 2560.38, 2026: 174 },
+        typePaiement: 'especes', actif: true
+    },
+    {
+        id: 'sc-kinshasa-mpesa-fc', caisseId: 'caisse-kinshasa', nom: 'Mpesa FC', devise: 'CDF',
+        solde_initial: 0, soldes_initiaux: { 2025: 0, 2026: 0 },
+        typePaiement: 'mobile', actif: true
+    },
+    {
+        id: 'sc-kinshasa-mpesa-usd', caisseId: 'caisse-kinshasa', nom: 'Mpesa US$', devise: 'USD',
+        solde_initial: 77, soldes_initiaux: { 2025: 0, 2026: 77 },
+        typePaiement: 'mobile', actif: true
+    },
     // Kapangu (2 sous-caisses)
-    { id: 'sc-kapangu-fc', caisseId: 'caisse-kapangu', nom: 'FC', devise: 'CDF', solde_initial: 551100, typePaiement: 'especes', actif: true },
-    { id: 'sc-kapangu-usd', caisseId: 'caisse-kapangu', nom: 'US$', devise: 'USD', solde_initial: 0, typePaiement: 'especes', actif: true },
+    {
+        id: 'sc-kapangu-fc', caisseId: 'caisse-kapangu', nom: 'FC', devise: 'CDF',
+        solde_initial: 551100, soldes_initiaux: { 2025: 1505000, 2026: 551100 },
+        typePaiement: 'especes', actif: true
+    },
+    {
+        id: 'sc-kapangu-usd', caisseId: 'caisse-kapangu', nom: 'US$', devise: 'USD',
+        solde_initial: 0, soldes_initiaux: { 2025: 7500, 2026: 0 },
+        typePaiement: 'especes', actif: true
+    },
 ];
 
 // ══════════ UTILISATEURS ══════════
@@ -227,68 +254,68 @@ export const UTILISATEURS = [
 // ⚠️ Le champ `enVrac` (prix par litre) n'existe qu'en 2025-A → à utiliser si tu as
 //    des ventes « en vrac », sinon ignoré.
 export const TARIFS = [
-    // 2025 — FC
+    // 2025 — CDF
     {
-        id: 'tarif-2025-A-FC', annee: 2025, code: 'A', devise: 'FC',
+        id: 'tarif-2025-A-FC', annee: 2025, code: 'A25CDF', devise: 'CDF',
         libelle: 'Kinshasa trimestre 1',
         prixParConditionnement: { 'cond-B1': 7000, 'cond-B5': 25000, 'cond-B25': 75000 },
         enVrac: 3000
     },
     {
-        id: 'tarif-2025-B-FC', annee: 2025, code: 'B', devise: 'FC',
+        id: 'tarif-2025-B-FC', annee: 2025, code: 'B25CDF', devise: 'CDF',
         libelle: 'Kapangu trimestre 1',
         prixParConditionnement: { 'cond-B1': 8000, 'cond-B5': 23500, 'cond-B25': 75000 }
     },
     {
-        id: 'tarif-2025-C-FC', annee: 2025, code: 'C', devise: 'FC',
+        id: 'tarif-2025-C-FC', annee: 2025, code: 'C25CDF', devise: 'CDF',
         libelle: 'Kinshasa trimestre 2 (25L)',
         prixParConditionnement: { 'cond-B25': 90000 }
     },
     {
-        id: 'tarif-2025-D-FC', annee: 2025, code: 'D', devise: 'FC',
+        id: 'tarif-2025-D-FC', annee: 2025, code: 'D25CDF', devise: 'CDF',
         libelle: 'Utmost',
         prixParConditionnement: { 'cond-B1': 5000, 'cond-B5': 20000 }
     },
     {
-        id: 'tarif-2025-E-FC', annee: 2025, code: 'E', devise: 'FC',
+        id: 'tarif-2025-E-FC', annee: 2025, code: 'E25CDF', devise: 'CDF',
         libelle: 'Kapangu trimestre 2',
         prixParConditionnement: { 'cond-B1': 8000, 'cond-B5': 25000, 'cond-B25': 80000 }
     },
     {
-        id: 'tarif-2025-F-FC', annee: 2025, code: 'F', devise: 'FC',
+        id: 'tarif-2025-F-FC', annee: 2025, code: 'F25CDF', devise: 'CDF',
         libelle: 'Hyper saro',
         prixParConditionnement: { 'cond-B1': 4200, 'cond-B5': 19600 }
     },
     {
-        id: 'tarif-2025-G-FC', annee: 2025, code: 'G', devise: 'FC',
+        id: 'tarif-2025-G-FC', annee: 2025, code: 'G25CDF', devise: 'CDF',
         libelle: 'G (à définir — jamais utilisé dans le facturier)',
         prixParConditionnement: { 'cond-B1': 5000, 'cond-B5': 20000 }
     },
-    // 2026 — FC
+    // 2026 — CDF
     {
-        id: 'tarif-2026-A-FC', annee: 2026, code: 'A', devise: 'FC',
+        id: 'tarif-2026-A-FC', annee: 2026, code: 'A26CDF', devise: 'CDF',
         libelle: 'Tarif A 2026',
         prixParConditionnement: { 'cond-B1': 5000, 'cond-B5': 20000, 'cond-B25': 80000 }
     },
     {
-        id: 'tarif-2026-B-FC', annee: 2026, code: 'B', devise: 'FC',
+        id: 'tarif-2026-B-FC', annee: 2026, code: 'B26CDF', devise: 'CDF',
         libelle: 'Tarif B 2026',
         prixParConditionnement: { 'cond-B1': 7000, 'cond-B5': 25000, 'cond-B25': 90000 }
     },
-    // 2026 — US$
+    // 2026 — USD
     {
-        id: 'tarif-2026-A-USD', annee: 2026, code: 'A', devise: 'US$',
-        libelle: 'Tarif A 2026 (US$)',
+        id: 'tarif-2026-A-USD', annee: 2026, code: 'A26USD', devise: 'USD',
+        libelle: 'Tarif A 2026 (USD)',
         prixParConditionnement: { 'cond-B1': 1.50, 'cond-B5': 7.00, 'cond-B25': 40.00 }
     },
     {
-        id: 'tarif-2026-B-USD', annee: 2026, code: 'B', devise: 'US$',
-        libelle: 'Tarif B 2026 (US$)',
+        id: 'tarif-2026-B-USD', annee: 2026, code: 'B26USD', devise: 'USD',
+        libelle: 'Tarif B 2026 (USD)',
         prixParConditionnement: { 'cond-B1': 1.65, 'cond-B5': 7.50, 'cond-B25': 45.00 }
     },
     {
-        id: 'tarif-2026-C-USD', annee: 2026, code: 'C', devise: 'US$',
-        libelle: 'Tarif C 2026 (US$)',
+        id: 'tarif-2026-C-USD', annee: 2026, code: 'C26USD', devise: 'USD',
+        libelle: 'Tarif C 2026 (USD)',
         prixParConditionnement: { 'cond-B1': 1.79, 'cond-B5': 8.00 }
     },
 ];

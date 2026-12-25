@@ -159,5 +159,71 @@
       "Logistique": "ecriture",
       "Administration": "lecture"
     }
+  },
+  {
+    "nom": "Marie-Hélène",
+    "login": "marie-helene",
+    "role": "superviseur",
+    "travailleur_id": null,
+    "permissions": {
+      "recolte": "ecriture",
+      "production": "ecriture",
+      "stocks": "ecriture",
+      "clientsFactures": "ecriture",
+      "caisses": "ecriture_apres_cloture",
+      "budgets": "ecriture",
+      "analyse_couts": "ecriture",
+      "reglages": "ecriture",
+      "travailleurs": "ecriture",
+      "banque": "ecriture",
+      "ventes": "ecriture",
+      "comptabilite": "ecriture",
+      "manuel": "ecriture",
+      "clients et Factures": "aucun"
+    },
+    "groupes": {
+      "admin": "ecriture",
+      "production": "ecriture",
+      "stock": "ecriture",
+      "ventes": "ecriture",
+      "finance": "ecriture",
+      "travailleurs": "ecriture",
+      "*": "ecriture"
+    },
+    "caissesAccessibles": {
+      "caisse-kapangu": "aucun",
+      "caisse-kinshasa": "aucun",
+      "*": "aucun"
+    },
+    "clientGroups": {
+      "user-deborah": "ecriture",
+      "user-diane": "ecriture",
+      "user-glodie": "ecriture",
+      "user-gloriane": "ecriture",
+      "user-lois": "ecriture",
+      "user-marie-helene": "ecriture",
+      "*": "ecriture"
+    },
+    "travailleursDepartements": {
+      "Achat": "ecriture",
+      "Production": "ecriture",
+      "Vente": "ecriture",
+      "Admin": "ecriture",
+      "*": "ecriture"
+    },
+    "accesSites": {
+      "site-entrepot": {
+        "lecture": false,
+        "ecriture": false
+      },
+      "site-kapangu": {
+        "lecture": true,
+        "ecriture": true
+      }
+    },
+    "mot_de_passe": "mh",
+    "date_modification": "2026-12-25T13:53:22.162352",
+    "id": "user-marie-helene",
+    "updatedAt": "2026-12-25T13:53:22.162352"
   }
 ]

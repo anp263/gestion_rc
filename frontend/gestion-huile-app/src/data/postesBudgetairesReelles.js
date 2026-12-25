@@ -28,6 +28,13 @@ const SYSTEM_NAMES = new Set([
     'solde initial', 'annulation ecriture anterieure', 'annulation ecriture a justifier',
     'transfert entre caisses', 'change', 'recuperation sur justification',
     'regularisation justification', 'retrait en liquide', 'depot en liquide',
+    // Variantes singulier / pluriel / abrégées
+    'retrait liquide', 'depot liquide',
+    'transfert entre caisse', 'transfert caisse',
+    // Variantes bancaires
+    'retrait rawbank', 'depot rawbank', 'retrait banque', 'depot banque',
+    'retrait bancaire', 'depot bancaire', 'retrait cash', 'depot cash',
+    'transfert rawbank', 'transfert banque', 'transfert bancaire',
 ]);
 
 function parseCSV(text) {
@@ -58,60 +65,96 @@ const isEntree = (nom) => {
 export async function loadPostesBudgetaires(db) {
     console.log('📥 loadPostesBudgetaires');
 
-    const files = ['operation-banque-2026.csv', 'entree-caisse-2026.csv', 'sortie-caisse-2026.csv'];
-    const csvs = await Promise.all(files.map(fetchCSV));
-
-    // 1. Extraire tous les postes uniques
-    const posteSet = new Set();
-    for (const csv of csvs) {
-        const rows = parseCSV(csv);
-        for (let i = 1; i < rows.length; i++) {
-            const p = (rows[i][2] || '').trim();
-            if (p) posteSet.add(p);
+    const years = [2025, 2026];
+    const existing = await db.postes_budgetaires.toArray();
+    const existingByYearNom = new Map();
+    for (const p of existing) {
+        let annee = p.annee;
+        if (!annee && p.id) {
+            const m = p.id.match(/^poste-(\d{4})-/);
+            if (m) annee = Number(m[1]);
+        }
+        if (annee) {
+            existingByYearNom.set(`${annee}|${normName(p.nom)}`, p);
         }
     }
 
-    // 2. Postes existants (système + éventuel placeholder "poste-vente-huile")
-    const existing = await db.postes_budgetaires.toArray();
-    const existingByNom = {};
-    for (const p of existing) existingByNom[normName(p.nom)] = p;
-
-    // 3. Renommer placeholder "poste-vente-huile" → "Vente huile de palme" (cohérence)
+    // Placeholder 2026
     const placeholder = await db.postes_budgetaires.get('poste-vente-huile');
     if (placeholder && normName(placeholder.nom) === 'vente huile') {
         await db.postes_budgetaires.update('poste-vente-huile', {
             nom: 'Vente huile de palme',
             annee: 2026,
         });
-        existingByNom['vente huile de palme'] = { ...placeholder, nom: 'Vente huile de palme' };
-        delete existingByNom['vente huile'];
+        existingByYearNom.set(`2026|${normName('Vente huile de palme')}`, { ...placeholder, nom: 'Vente huile de palme', annee: 2026 });
+        existingByYearNom.delete(`2026|${normName('Vente huile')}`);
         console.log('  → placeholder "Vente huile" renommé en "Vente huile de palme"');
     }
 
-    // 4. Créer les postes manquants
-    const toCreate = [];
-    let skippedSystem = 0, skippedSolde = 0, skippedExisting = 0;
+    for (const year of years) {
+        // 1) Budget d'abord (pour l'ordre de référence)
+        const orderedPostes = [];
+        const seen = new Set();
+        try {
+            const csv = await fetchCSV(`budget-${year}.csv`);
+            const rows = parseCSV(csv);
+            for (let i = 1; i < rows.length; i++) {
+                const r = rows[i];
+                if (!r) continue;
+                const p = (r[0] || '').trim();
+                if (!p) continue;
+                if (!seen.has(p)) { seen.add(p); orderedPostes.push(p); }
+            }
+        } catch (e) { /* fichier absent */ }
 
-    for (const p of posteSet) {
-        const np = normName(p);
-        if (np === 'solde 2025' || np === 'solde 2024') { skippedSolde++; continue; }
-        if (SYSTEM_NAMES.has(np)) { skippedSystem++; continue; }
-        if (existingByNom[np]) { skippedExisting++; continue; }
-        toCreate.push(p);
+        // 2) Puis trésorerie, pour les postes non présents dans le budget
+        const trFiles = [
+            `operation-banque-${year}.csv`,
+            `entree-caisse-${year}.csv`,
+            `sortie-caisse-${year}.csv`,
+        ];
+        for (const f of trFiles) {
+            try {
+                const csv = await fetchCSV(f);
+                const rows = parseCSV(csv);
+                for (let i = 1; i < rows.length; i++) {
+                    const p = (rows[i]?.[2] || '').trim();
+                    if (!p) continue;
+                    if (!seen.has(p)) { seen.add(p); orderedPostes.push(p); }
+                }
+            } catch (e) { /* fichier absent */ }
+        }
+
+        const toCreate = [];
+        let ordreCounter = 1;
+        let skippedSystem = 0, skippedSolde = 0, skippedExisting = 0;
+        const ordreMap = new Map();
+
+        for (const p of orderedPostes) {
+            const np = normName(p);
+            if (np === `solde ${year - 1}` || np === `solde ${year}`) { skippedSolde++; continue; }
+            if (SYSTEM_NAMES.has(np)) { skippedSystem++; continue; }
+            const key = `${year}|${np}`;
+            if (existingByYearNom.has(key)) { skippedExisting++; continue; }
+            toCreate.push(p);
+            ordreMap.set(p, ordreCounter++);
+        }
+
+        const postes = toCreate.map(p => ({
+            id: `poste-${year}-${slug(p)}`,
+            nom: p,
+            type: isEntree(p) ? 'entree' : 'sortie',
+            lieFacture: normName(p).includes('vente huile de palme'),
+            estRetraitBancaire: false,
+            actif: true,
+            systeme: false,
+            annee: year,
+            ordre: ordreMap.get(p) || 999,
+        }));
+
+        if (postes.length > 0) await db.postes_budgetaires.bulkAdd(postes);
+        console.log(`  → ${year}: ${postes.length} postes créés (${skippedSystem} système, ${skippedSolde} solde, ${skippedExisting} déjà existants)`);
     }
 
-    const postes = toCreate.map(p => ({
-        id: `poste-2026-${slug(p)}`,
-        nom: p,
-        type: isEntree(p) ? 'entree' : 'sortie',
-        lieFacture: normName(p).includes('vente huile de palme'),
-        estRetraitBancaire: false,
-        actif: true,
-        systeme: false,
-        annee: 2026,
-    }));
-
-    if (postes.length > 0) await db.postes_budgetaires.bulkAdd(postes);
-    console.log(`  → ${postes.length} postes créés (${skippedSystem} système, ${skippedSolde} solde, ${skippedExisting} déjà existants)`);
     console.log('✅ loadPostesBudgetaires terminé');
 }

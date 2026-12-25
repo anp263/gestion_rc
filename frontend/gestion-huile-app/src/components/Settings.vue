@@ -1226,10 +1226,18 @@
               <div class="alert alert-info">
                 <i class="bi bi-info-circle"></i> Les postes de salaire (ex: "Salaire - Production") sont automatiquement créés et synchronisés avec les départements. Ils apparaissent ici en lecture seule.
               </div>
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <button class="btn btn-success" @click="ajouterPosteBudget">
-                  <i class="bi bi-plus-circle me-1"></i>Ajouter un poste
-                </button>
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn btn-success" @click="ajouterPosteBudget">
+                    <i class="bi bi-plus-circle me-1"></i>Ajouter un poste
+                  </button>
+                  <div class="d-flex align-items-center gap-2">
+                    <label class="mb-0">Année :</label>
+                    <select v-model.number="anneePostes" class="form-select form-select-sm" style="width: auto;">
+                      <option v-for="a in anneesAvecPostes" :key="a" :value="a">{{ a }}</option>
+                    </select>
+                  </div>
+                </div>
                 <div>
                   <button class="btn btn-secondary me-2" @click="annulerModificationsPostes">Annuler</button>
                   <button class="btn btn-primary" @click="sauvegarderPostesBudget">Sauvegarder</button>
@@ -2342,6 +2350,7 @@ export default {
       reglesAffectation: [],
       postesBudgetaires: [],
       postesBudgetairesSettings: [],
+      anneePostes: new Date().getFullYear(),
       carburantTypes: [],
       carburantUtilisations: [],
       coordonnees: { nom: '', adresse: '', telephone: '', email: '', logo: '', legalInfo: '' },
@@ -2628,7 +2637,11 @@ export default {
       return logs;
     },
     postesDepenses() {
-        let liste = this.postesBudgetairesSettings.filter(p => p.type === 'sortie');
+        const defaultYear = new Date().getFullYear();
+        let liste = this.postesBudgetairesSettings.filter(p =>
+            p.type === 'sortie' &&
+            (Number(p.annee || defaultYear) === Number(this.anneePostes))
+        );
         const col = this.triDepensesCol;
         const ordre = this.triDepensesOrdre;
         return liste.sort((a, b) => {
@@ -2640,7 +2653,11 @@ export default {
         });
     },
     postesRevenus() {
-        let liste = this.postesBudgetairesSettings.filter(p => p.type === 'entree');
+        const defaultYear = new Date().getFullYear();
+        let liste = this.postesBudgetairesSettings.filter(p =>
+            p.type === 'entree' &&
+            (Number(p.annee || defaultYear) === Number(this.anneePostes))
+        );
         const col = this.triRevenusCol;
         const ordre = this.triRevenusOrdre;
         return liste.sort((a, b) => {
@@ -2683,6 +2700,9 @@ async mounted() {
   await this.chargerParamsCharges();
   await this.chargerSousBudgets();
   await this.chargerAnneesAvecPostes();
+  if (!this.anneesAvecPostes.includes(Number(this.anneePostes))) {
+    this.anneePostes = this.anneesAvecPostes[0] || new Date().getFullYear();
+  }
   await this.chargerRepartitions();
 },
   methods: {
@@ -4509,12 +4529,16 @@ async mounted() {
         }
 
         // --- Enregistrement des nouvelles sous-caisses ---
+        const currentYear = new Date().getFullYear();
         for (let sc of this.caisseForm.sousCaisses) {
+          const soldesInitiaux = { ...(sc.soldes_initiaux || {}) };
+          soldesInitiaux[currentYear] = sc.solde_initial || 0;
           await apiService.ajouter('sous_caisses', {
             caisseId: caisseId,
             nom: sc.nom,
             devise: sc.devise,
             solde_initial: sc.solde_initial || 0,
+            soldes_initiaux: soldesInitiaux,
             typePaiement: sc.typePaiement,
             actif: true
           }, { audit: true });
@@ -4920,6 +4944,10 @@ async mounted() {
     },
 
     ajouterPosteBudget() {
+      const year = this.anneePostes;
+      const maxOrdre = this.postesBudgetairesSettings
+        .filter(p => Number(p.annee) === Number(year))
+        .reduce((max, p) => Math.max(max, Number(p.ordre) || 0), 0);
       const nouveau = {
         id: 'temp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
         nom: 'Nouveau poste',
@@ -4928,13 +4956,14 @@ async mounted() {
         estRetraitBancaire: false,
         actif: true,
         systeme: false,
-        typeComptable: 'charge',   // valeur par défaut cohérente avec type 'sortie'
+        typeComptable: 'charge',
         estSalaire: false,
-        isNew: true
+        isNew: true,
+        annee: year,
+        ordre: maxOrdre + 1
       };
       this.postesBudgetairesSettings.push(nouveau);
     },
-
 
     async sauvegarderPostesBudget() {
       // 1. Récupérer une copie des postes avant modification pour détecter les renommages

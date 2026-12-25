@@ -126,6 +126,7 @@
       <!-- Footer utilisateur -->
       <div class="sidebar-footer">
         <div class="sidebar-footer-row">
+          <SyncBadge />
           <router-link to="/profil" class="footer-icon-btn" @click="closeMobileSidebar" :title="currentUser?.nom + ' — ' + currentUser?.role">
             <div class="user-avatar">
               <i class="bi bi-person-circle"></i>
@@ -178,11 +179,13 @@
 import { getUserPermissions } from './utils/permissions';
 import notificationService from './services/notificationService';
 import HelpDrawer from './components/HelpDrawer.vue';
+import SyncBadge from './components/SyncBadge.vue';
 import { ouvrirAide } from './services/helpService';
+import { startAutoSync, stopAutoSync } from './services/syncService';
 
 export default {
   name: 'App',
-  components: { HelpDrawer },
+  components: { HelpDrawer, SyncBadge },
   data() {
     return {
       currentUser: null,
@@ -214,6 +217,7 @@ export default {
       try {
         await this.loadPermissions();
         await this.rafraichirCompteurMessages();
+        startAutoSync();
       } catch (e) {
         console.error('[App] Erreur initialisation:', e);
       }
@@ -279,8 +283,10 @@ export default {
       this.currentUser = user;
       await this.loadPermissions();
       await this.rafraichirCompteurMessages();
+      startAutoSync();
     },
     logout() {
+      stopAutoSync();
       localStorage.removeItem('currentUser');
       this.currentUser = null;
       this.permissionsCache = {};

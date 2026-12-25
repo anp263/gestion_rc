@@ -3,6 +3,10 @@ import { db } from '../db';
 
 const API_URL = 'http://localhost:5000/api/';
 
+// Tables dont la synchronisation est gérée par syncService.js (PHP+MySQL)
+// → on n'appelle plus le serveur localhost:5000 pour ces tables.
+const SKIP_REMOTE_TABLES = ['sous_budgets'];
+
 class ApiService {
     constructor() {
         this.api = axios.create({
@@ -151,11 +155,13 @@ class ApiService {
             const maintenant = new Date().toISOString();
             const dataToAdd = { ...donneesNettoyees, id: newId, dateCreation: maintenant, updatedAt: maintenant };
             await db[fichier].add(dataToAdd);
-            try {
-                await this.api.post(fichier, dataToAdd);
-            } catch (error) {
-                console.error(`⚠️ Sync serveur ${fichier}:`, error);
-                alert(`Enregistré localement mais pas synchronisé avec le serveur.`);
+            if (!SKIP_REMOTE_TABLES.includes(fichier)) {
+                try {
+                    await this.api.post(fichier, dataToAdd);
+                } catch (error) {
+                    console.error(`⚠️ Sync serveur ${fichier}:`, error);
+                    alert(`Enregistré localement mais pas synchronisé avec le serveur.`);
+                }
             }
             if (audit) {
                 await this.logAudit({
@@ -179,6 +185,22 @@ class ApiService {
 
             let ancien = null;
             if (audit) ancien = await db[fichier].get(id);
+
+            if (SKIP_REMOTE_TABLES.includes(fichier)) {
+                // Sync gérée par syncService.js → pas d'appel HTTP ici
+                dataToUpdate.updatedAt = new Date().toISOString();
+                await db[fichier].update(id, dataToUpdate);
+                if (audit && ancien) {
+                    const changes = this.buildChanges(ancien, dataToUpdate);
+                    const entityLabel = this.getEntityLabel(fichier, { ...ancien, ...dataToUpdate });
+                    await this.logAudit({
+                        fichier, action: 'modification', entiteId: id,
+                        entityLabel, changes,
+                        summary: changes.length > 0 ? `${changes.length} champ(s) modifié(s)` : 'Aucune modification'
+                    });
+                }
+                return { success: true };
+            }
 
             try {
                 const response = await this.api.put(`${fichier}/${id}`, dataToUpdate);

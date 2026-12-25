@@ -123,6 +123,12 @@ function num(v) {
     const n = parseFloat(String(v).trim().replace(/\s/g, '').replace(',', '.'));
     return isNaN(n) ? 0 : n;
 }
+function normDevise(d) {
+    const s = String(d || '').trim().toUpperCase();
+    if (s === 'FC' || s === 'CDF') return 'CDF';
+    if (s === 'US$' || s === 'USD' || s === 'US') return 'USD';
+    return s;
+}
 function serialToIso(serial) {
     const s = num(serial);
     if (!s || s < 1) return null;     // accepte dates avant 2023 (naissances, embauches…)
@@ -185,8 +191,8 @@ function detectLieu(rawLieu, tarifCode) {
 function enrichFacture(f, rawLieu, tarifCode, slugNum) {
     const clientId = `client-${slug(f.clientNom)}`;
     const siteId = f.lieuVente === 'Kimpese' ? 'site-kapangu' : 'site-entrepot';
-    const montant_cdf = f.devise === 'FC' ? f.total : null;
-    const montant_usd = f.devise === 'US$' ? f.total : null;
+    const montant_cdf = f.devise === 'CDF' ? f.total : null;
+    const montant_usd = f.devise === 'USD' ? f.total : null;
     const totalHT = Math.max(0, f.sousTotal - f.remise);
     return {
         ...f,
@@ -228,7 +234,7 @@ function parseFacturier2025(raw) {
             id: `fac-${slugNum}`, numero: numRaw, annee: 2025, date: dateIso,
             clientNom: resolveClientName(clientNomBrut),
             lieuVente, vendeurId: resolveVendeur(r[4]),
-            tarifCode, devise: 'FC',
+            tarifCode, devise: 'CDF',
             sousTotal, remise, fraisLivraison: num(r[8]),
             total: Math.max(0, totalBrut),
         }, rawLieu, tarifCode, slugNum);
@@ -276,7 +282,7 @@ function parseFacturier2026(raw) {
             id: `fac-${slugNum}`, numero: numRaw, annee: 2026, date: dateIso,
             clientNom: resolveClientName(clientNomBrut),
             lieuVente, vendeurId: resolveVendeur(r[5]),
-            tarifCode, devise: (r[7] || 'FC').trim(),
+            tarifCode, devise: normDevise(r[7] || 'FC'),
             sousTotal: num(r[8]), remise: num(r[9]),
             fraisLivraison: num(r[10]),
             total: Math.max(0, num(r[11])),
@@ -321,7 +327,7 @@ function parsePaiements(raw) {
             date: serialToIso(r[0]),
             clientNom: resolveClientName((r[2] || '').trim()),
             montant,
-            devise: (r[5] || 'FC').trim(),
+            devise: normDevise(r[5] || 'FC'),
             vendeurId: resolveVendeur(r[4]),
             modePaiement: 'liquide',
         });
@@ -413,6 +419,31 @@ export async function loadVentes(db) {
     const factures = [...p2025.factures, ...p2026.factures];
     const lignes = [...p2025.lignes, ...p2026.lignes];
     const clients = buildClients(factures, nomsTypes);
+
+    // ── Mapping des codes tarif (A, B, E...) vers les nouveaux codes uniques
+    //    (A25CDF, A26USD, ...) ──────────────────────────────────────────────
+    const tarifs = await db.tarifs.toArray();
+    const tarifCodes = new Set(tarifs.map(t => t.code));
+    let tarifMapped = 0, tarifUnmapped = 0;
+    const unmappedCodes = new Set();
+
+    for (const f of factures) {
+        const raw = (f.tarif || '').trim().toUpperCase();
+        if (!raw) continue;
+        const dev = normDevise(f.devise);
+        const anneeSuf = f.annee === 2025 ? '25' : f.annee === 2026 ? '26' : '';
+        const devSuf = dev === 'CDF' ? 'CDF' : dev === 'USD' ? 'USD' : '';
+        const candidate = `${raw}${anneeSuf}${devSuf}`;
+        if (tarifCodes.has(candidate)) {
+            f.tarif = candidate;
+            tarifMapped++;
+        } else {
+            // Pas de correspondance → on garde le code brut pour ne pas casser l'affichage
+            tarifUnmapped++;
+            if (unmappedCodes.size < 10) unmappedCodes.add(`${raw}/${anneeSuf}${devSuf}`);
+        }
+    }
+    console.log(`  → tarifs : ${tarifMapped} mappés, ${tarifUnmapped} non mappés${unmappedCodes.size ? ' (' + [...unmappedCodes].join(', ') + ')' : ''}`);
 
     // Regroupe les paiements par facture
     const paiementsByFacture = new Map();
