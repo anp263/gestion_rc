@@ -492,7 +492,7 @@ export default {
     async chargerCaisses() { this.caisses = await db.caisses.toArray(); },
     async chargerSousBudgets() {
       try {
-        this.sousBudgets = await db.sous_budgets.toArray() || [];
+        this.sousBudgets = await db.sous_budgets.filter(r => !r.deleted_at).toArray() || [];
       } catch (e) {
         console.warn('[Banque] Chargement sous-budgets échoué', e);
         this.sousBudgets = [];

@@ -185,8 +185,16 @@ db.sous_budgets.hook('creating', function (primKey, obj) {
     if (obj.deleted_at === undefined) obj.deleted_at = null;
 });
 
+// Drapeau interne : true pendant les écritures de synchronisation (pull/push/resolve)
+db._isSyncing = false;
+
+// Drapeau interne : true pendant les écritures de synchronisation (pull/push/resolve)
+db._isSyncing = false;
+
 db.sous_budgets.hook('updating', function (mods) {
-    if (mods._dirty === undefined) return { _dirty: 1 };
+    if (db._isSyncing) return; // écriture de sync → ne jamais marquer dirty
+    if (mods && (mods._dirty !== undefined || mods._conflict !== undefined || mods.rev !== undefined)) return;
+    return { _dirty: 1 };
 });
 
 // ==================== POPULATE : Données initiales ====================

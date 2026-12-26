@@ -489,5 +489,27 @@
     "id": "0ac524ca-51a1-49af-a896-f6a78594f682",
     "dateCreation": "2026-12-25T12:53:05.895Z",
     "updatedAt": "2026-12-25T12:53:05.895Z"
+  },
+  {
+    "nom": "Salaire - Achat",
+    "type": "sortie",
+    "lieFacture": false,
+    "estRetraitBancaire": false,
+    "actif": true,
+    "systeme": true,
+    "id": "4e90f619-ab30-44e5-bb9f-4f13683dbda2",
+    "dateCreation": "2026-12-26T06:13:36.719Z",
+    "updatedAt": "2026-12-26T06:13:36.719Z"
+  },
+  {
+    "nom": "Salaire - Admin",
+    "type": "sortie",
+    "lieFacture": false,
+    "estRetraitBancaire": false,
+    "actif": true,
+    "systeme": true,
+    "id": "0c61d2c1-4aec-47c6-bac5-7e60001ef713",
+    "dateCreation": "2026-12-26T06:13:36.740Z",
+    "updatedAt": "2026-12-26T06:13:36.740Z"
   }
 ]

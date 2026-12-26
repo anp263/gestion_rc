@@ -246,6 +246,22 @@ class ApiService {
             let entiteSupprimee = null;
             if (audit) entiteSupprimee = await db[fichier].get(id);
 
+            if (SKIP_REMOTE_TABLES.includes(fichier)) {
+                // Suppression logique : marquer deleted_at + _dirty pour que syncService la pousse
+                await db[fichier].update(id, {
+                    deleted_at: new Date().toISOString(),
+                    _dirty: 1,
+                });
+                if (audit && entiteSupprimee) {
+                    await this.logAudit({
+                        fichier, action: 'suppression', entiteId: id,
+                        entityLabel: this.getEntityLabel(fichier, entiteSupprimee),
+                        summary: 'Suppression (logique)'
+                    });
+                }
+                return true;
+            }
+
             await db[fichier].delete(id);
             try {
                 await this.api.delete(`${fichier}/${id}`);

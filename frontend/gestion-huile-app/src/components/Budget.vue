@@ -1888,7 +1888,7 @@ export default {
         },
         async chargerSousBudgets() {
             try {
-                this.sousBudgets = await db.sous_budgets.toArray() || [];
+                this.sousBudgets = await db.sous_budgets.filter(r => !r.deleted_at).toArray() || [];
             } catch (e) {
                 console.error('[Budget] Erreur chargement sous-budgets', e);
                 this.sousBudgets = [];

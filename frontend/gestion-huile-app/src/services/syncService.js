@@ -35,6 +35,7 @@ export const syncState = reactive({
     lastSyncAt: null,
     conflictCount: 0,
     error: null,
+    notices: [], // notifications de conflits résolus par d'autres utilisateurs
 });
 
 function userHeaders() {
@@ -61,22 +62,36 @@ async function push() {
         ordre: r.ordre || 0,
         deleted_at: r.deleted_at || null,
         rev: r.rev || 0,
+        updated_at: r.updated_at || null,
     }));
 
-    const { data } = await api.post('/sous_budgets.php',
+    const response = await api.post('/sous_budgets.php',
         { action: 'push', client_id: CLIENT_ID, records: payload },
         { headers: userHeaders() }
     );
-    if (!data.ok) throw new Error(data.error || 'Push failed');
-
-    // Enregistrements acceptés → rev à jour, dirty=0
-    for (const acc of data.accepted || []) {
-        await db.sous_budgets.update(acc.id, { rev: acc.rev, _dirty: 0, _conflict: 0 });
+    const data = response.data;
+    if (!data || typeof data !== 'object' || !data.ok) {
+        const raw = typeof data === 'string' ? data : JSON.stringify(data);
+        throw new Error(
+            (data && data.error)
+                ? data.error
+                : `Push failed (HTTP ${response.status}) — ${raw.slice(0, 400)}`
+        );
     }
 
-    // Conflits → marquer localement _conflict=1 (on ne re-pousse plus tant que non résolu)
-    for (const cf of data.conflicts || []) {
-        await db.sous_budgets.update(cf.record_id, { _conflict: 1 });
+    db._isSyncing = true;
+    try {
+        // Enregistrements acceptés → rev à jour, dirty=0
+        for (const acc of data.accepted || []) {
+            await db.sous_budgets.update(acc.id, { rev: acc.rev, _dirty: 0, _conflict: 0 });
+        }
+
+        // Conflits → marquer localement _conflict=1 (on ne re-pousse plus tant que non résolu)
+        for (const cf of data.conflicts || []) {
+            await db.sous_budgets.update(cf.record_id, { _conflict: 1 });
+        }
+    } finally {
+        db._isSyncing = false;
     }
 
     return { pushed: data.accepted?.length || 0, conflicts: data.conflicts || [] };
@@ -95,36 +110,96 @@ async function pull() {
     const records = data.records || [];
     const serverTime = data.server_time;
 
-    for (const rec of records) {
-        const local = await db.sous_budgets.get(rec.id);
-        // Règle : ne pas écraser un local "dirty" (conflit non résolu ou modif locale en attente)
-        if (local && (local._dirty === 1 || local._conflict === 1)) continue;
+    db._isSyncing = true;
+    try {
+        for (const rec of records) {
+            const local = await db.sous_budgets.get(rec.id);
+            // Règle : ne pas écraser un local "dirty" (conflit non résolu ou modif locale en attente)
+            if (local && (local._dirty === 1 || local._conflict === 1)) continue;
 
-        const normalized = {
-            id: rec.id,
-            nom: rec.nom,
-            responsable: rec.responsable || '',
-            responsableId: rec.responsableId || rec.responsable_id || null,
-            couleur: rec.couleur || '#0d6efd',
-            actif: rec.actif ? 1 : 0,
-            ordre: rec.ordre || 0,
-            rev: rec.rev || 1,
-            updated_at: rec.updated_at,
-            deleted_at: rec.deleted_at || null,
-            created_at: rec.created_at,
-            created_by: rec.created_by,
-            updated_by: rec.updated_by,
-            _dirty: 0,
-            _conflict: 0,
-        };
-        await db.sous_budgets.put(normalized);
+            const normalized = {
+                id: rec.id,
+                nom: rec.nom,
+                responsable: rec.responsable || '',
+                responsableId: rec.responsableId || rec.responsable_id || null,
+                couleur: rec.couleur || '#0d6efd',
+                actif: rec.actif ? 1 : 0,
+                ordre: rec.ordre || 0,
+                rev: rec.rev || 1,
+                updated_at: rec.updated_at,
+                deleted_at: rec.deleted_at || null,
+                created_at: rec.created_at,
+                created_by: rec.created_by,
+                updated_by: rec.updated_by,
+                _dirty: 0,
+                _conflict: 0,
+            };
+            await db.sous_budgets.put(normalized);
+        }
+    } finally {
+        db._isSyncing = false;
     }
 
     if (serverTime) localStorage.setItem('sousBudgets_lastSync', serverTime);
     return { pulled: records.length };
 }
 
+// ─── Récupération des conflits résolus par d'autres clients (notifications) ───
+async function pullResolvedNotices() {
+    try {
+        const since = localStorage.getItem('sousBudgets_resolvedSince') || '1970-01-01 00:00:00';
+        const { data } = await api.get('/sous_budgets.php', {
+            params: { action: 'resolved_conflicts', since, client_id: CLIENT_ID },
+            headers: userHeaders(),
+        });
+        if (!data || !data.ok) return;
+        const list = data.resolved_conflicts || [];
+        if (list.length > 0) {
+            const existing = new Set(syncState.notices.map(n => n.id));
+            for (const item of list) {
+                if (!existing.has(item.id)) {
+                    syncState.notices.push(item);
+                }
+            }
+        }
+        if (data.server_time) {
+            localStorage.setItem('sousBudgets_resolvedSince', data.server_time);
+        }
+    } catch (e) {
+        console.warn('[syncService] pullResolvedNotices failed:', e.message);
+    }
+}
+
+export function dismissNotice(id) {
+    const idx = syncState.notices.findIndex(n => n.id === id);
+    if (idx !== -1) syncState.notices.splice(idx, 1);
+}
+
+export function dismissAllNotices() {
+    syncState.notices.splice(0, syncState.notices.length);
+}
+
 // ─── SYNC ALL (push puis pull) ───
+async function runWithCrossTabLock(fn) {
+    // API moderne : Web Locks (Chrome/Edge/Firefox récents)
+    if (navigator.locks && navigator.locks.request) {
+        return navigator.locks.request('gestion_huile_sync_lock', { ifAvailable: true }, async (lock) => {
+            if (!lock) return null; // un autre onglet est en train de synchroniser
+            return await fn();
+        });
+    }
+    // Fallback : verrou simple via localStorage (15s max)
+    const now = Date.now();
+    const lockedAt = Number(localStorage.getItem('sync_lock_at') || 0);
+    if (now - lockedAt < 15000) return null;
+    localStorage.setItem('sync_lock_at', String(now));
+    try {
+        return await fn();
+    } finally {
+        localStorage.removeItem('sync_lock_at');
+    }
+}
+
 export async function syncAll({ silent = false } = {}) {
     if (syncState.syncing) return;
     if (!navigator.onLine) { syncState.online = false; return; }
@@ -132,12 +207,25 @@ export async function syncAll({ silent = false } = {}) {
     syncState.syncing = true;
     syncState.error = null;
     try {
-        const p1 = await push();
-        const p2 = await pull();
+        const result = await runWithCrossTabLock(async () => {
+            let pushResult = { pushed: 0, conflicts: [] };
+            let pushError = null;
+            try {
+                pushResult = await push();
+            } catch (e) {
+                pushError = e;
+            }
+            const p2 = await pull();
+            await pullResolvedNotices();
+            await refreshConflictCount();
+            if (pushError) throw pushError;
+            return { pushed: pushResult.pushed, pulled: p2.pulled, conflicts: pushResult.conflicts.length };
+        });
+
         syncState.lastSyncAt = new Date();
         syncState.online = true;
-        await refreshConflictCount();
-        return { pushed: p1.pushed, pulled: p2.pulled, conflicts: p1.conflicts.length };
+        // Si un autre onglet avait le verrou, result === null → on ne fait rien
+        return result || { pushed: 0, pulled: 0, conflicts: 0, skipped: true };
     } catch (e) {
         syncState.error = e.message || 'Sync error';
         if (e.code === 'ERR_NETWORK' || /network/i.test(e.message)) syncState.online = false;
@@ -151,7 +239,7 @@ export async function syncAll({ silent = false } = {}) {
 // ─── Conflits ───
 export async function fetchConflicts() {
     const { data } = await api.get('/sous_budgets.php',
-        { params: { action: 'conflicts' }, headers: userHeaders() });
+        { params: { action: 'conflicts', client_id: CLIENT_ID }, headers: userHeaders() });
     if (!data.ok) throw new Error(data.error || 'Failed to fetch conflicts');
     return data.conflicts || [];
 }
@@ -176,23 +264,28 @@ export async function resolveConflict(conflictId, choice, mergedPayload = null) 
     // Synchroniser le local avec l'état serveur final
     if (data.server_state) {
         const ss = data.server_state;
-        await db.sous_budgets.put({
-            id: ss.id,
-            nom: ss.nom,
-            responsable: ss.responsable || '',
-            responsableId: ss.responsableId || ss.responsable_id || null,
-            couleur: ss.couleur || '#0d6efd',
-            actif: ss.actif ? 1 : 0,
-            ordre: ss.ordre || 0,
-            rev: ss.rev,
-            updated_at: ss.updated_at,
-            deleted_at: ss.deleted_at || null,
-            created_at: ss.created_at,
-            created_by: ss.created_by,
-            updated_by: ss.updated_by,
-            _dirty: 0,
-            _conflict: 0,
-        });
+        db._isSyncing = true;
+        try {
+            await db.sous_budgets.put({
+                id: ss.id,
+                nom: ss.nom,
+                responsable: ss.responsable || '',
+                responsableId: ss.responsableId || ss.responsable_id || null,
+                couleur: ss.couleur || '#0d6efd',
+                actif: ss.actif ? 1 : 0,
+                ordre: ss.ordre || 0,
+                rev: ss.rev,
+                updated_at: ss.updated_at,
+                deleted_at: ss.deleted_at || null,
+                created_at: ss.created_at,
+                created_by: ss.created_by,
+                updated_by: ss.updated_by,
+                _dirty: 0,
+                _conflict: 0,
+            });
+        } finally {
+            db._isSyncing = false;
+        }
     }
     await refreshConflictCount();
     return data;

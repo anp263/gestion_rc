@@ -2677,7 +2677,7 @@ export default {
       });
     },
     sousBudgetsActifs() {
-      return this.sousBudgetsTries.filter(sb => sb.actif !== false);
+      return this.sousBudgetsTries.filter(sb => sb.actif !== false && sb.actif !== 0);
     },
     modalMensuelTotal() {
       return this.modalMensuelValues.reduce((s, v) => s + (Number(v) || 0), 0);
@@ -2699,13 +2699,63 @@ async mounted() {
   }
   await this.chargerParamsCharges();
   await this.chargerSousBudgets();
+
+  // Rafraîchissement auto quand Dexie change (sync, résolution de conflit, autres onglets)
+  this._onDexieChange = (changes) => {
+    if (changes.some(ch => ch.table === 'sous_budgets')) {
+      this.chargerSousBudgets();
+      if (typeof this.chargerRepartitions === 'function') this.chargerRepartitions();
+    }
+  };
+
+  // Nettoyer un éventuel abonnement précédent (re-mount / HMR)
+  if (this._changesSub && typeof this._changesSub.unsubscribe === 'function') {
+    this._changesSub.unsubscribe();    this._changesSub = null;
+  }
+  if (this._pollHandle) {
+    clearInterval(this._pollHandle);
+    this._pollHandle = null;
+  }
+
+  // Tenter l'abonnement natif Dexie ; en cas d'échec, repli sur un polling
+  try {
+    this._changesSub = db.on('changes', this._onDexieChange);
+  } catch (e) {
+    console.warn('[Settings] db.on("changes") indisponible, repli sur polling :', e);
+    this._changesSub = null;
+    this._pollHandle = setInterval(() => {
+      if (typeof this.chargerSousBudgets === 'function') this.chargerSousBudgets();
+    }, 3000);
+  }
+
   await this.chargerAnneesAvecPostes();
   if (!this.anneesAvecPostes.includes(Number(this.anneePostes))) {
     this.anneePostes = this.anneesAvecPostes[0] || new Date().getFullYear();
   }
   await this.chargerRepartitions();
 },
-  methods: {
+
+beforeUnmount() {
+  // Désabonnement défensif : ne jamais appeler db.on('changes') ici
+  if (this._changesSub) {
+    try {
+      if (typeof this._changesSub.unsubscribe === 'function') {
+        this._changesSub.unsubscribe();
+      } else if (typeof this._changesSub === 'function') {
+        this._changesSub();
+      }
+    } catch (_) {
+      /* désabonnement non bloquant */
+    }
+  }
+  this._changesSub = null;
+  this._onDexieChange = null;
+  if (this._pollHandle) {
+    clearInterval(this._pollHandle);
+    this._pollHandle = null;
+  }
+},
+methods: {
 
   async chargerParametresAnalytiques() {
       if (!this.projetAnalyseId) { this.parametresEnCours = []; return; }
@@ -5156,7 +5206,7 @@ async mounted() {
     // ==================== SOUS-BUDGETS ====================
     async chargerSousBudgets() {
       try {
-        this.sousBudgets = await db.sous_budgets.toArray() || [];
+        this.sousBudgets = await db.sous_budgets.filter(r => !r.deleted_at).toArray() || [];
       } catch (e) {
         console.error('Erreur chargement sous-budgets', e);
         this.sousBudgets = [];
@@ -5351,7 +5401,12 @@ async mounted() {
       if (!confirm(msg)) return;
 
       try {
-        await db.sous_budgets.delete(id);
+        // Suppression logique (tombstone) : la ligne reste dans Dexie avec deleted_at rempli
+        // et _dirty=1 pour que syncService la pousse vers MySQL (nécessaire pour la synchro multi-postes)
+        await db.sous_budgets.update(id, {
+          deleted_at: new Date().toISOString(),
+          _dirty: 1
+        });
         await db.budget_repartitions.where('sousBudgetId').equals(id).delete();
         await db.caisses.where('sousBudgetId').equals(id).modify({ sousBudgetId: null });
         await db.sous_caisses.where('sousBudgetId').equals(id).modify({ sousBudgetId: null });
